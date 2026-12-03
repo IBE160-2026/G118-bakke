@@ -33,7 +33,7 @@ En webapplikasjon for mobil, nettbrett og PC, bygget rundt rask registrering og 
 
 ## Hva gjør dette annerledes
 
-Det finnes ingen teknisk vollgrav, og etablerte babylogg-apper dekker mye av samme registrering. Styrken ligger i:
+Det finnes ingen teknisk vollgrav, og etablerte babylogg-apper (f.eks. Huckleberry og Baby Tracker) dekker mye av samme registrering. Styrken ligger i:
 
 - **Fokus der bruken er:** søvn og måltider utgjør hele kjernen og får all kvalitet; bleier er en bevisst senere utvidelse, ikke en nødvendighet nå.
 - **Matvarekatalog og førstegangsmat:** man ser hvilke matvarer barnet har fått, hvor ofte og når de først ble introdusert — mer presist enn frie notatfelt.

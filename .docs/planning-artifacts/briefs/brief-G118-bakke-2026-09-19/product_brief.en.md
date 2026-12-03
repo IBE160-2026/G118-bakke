@@ -34,7 +34,7 @@ A web application for mobile, tablet and PC, built around fast logging and a cle
 
 ## What Makes This Different
 
-There is no technical moat, and established baby-log apps cover much of the same logging. The strength lies in:
+There is no technical moat, and established baby-log apps (e.g. Huckleberry and Baby Tracker) cover much of the same logging. The strength lies in:
 
 - **Focus where the usage is:** sleep and meals make up the whole core and get all the quality; diapers are a deliberate later addition, not a necessity now.
 - **Food catalogue and first foods:** you can see which foods the child has had, how often and when they were first introduced — more precisely than free-text notes.
