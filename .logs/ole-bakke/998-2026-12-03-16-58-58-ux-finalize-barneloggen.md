@@ -30,7 +30,7 @@ Workspace: `.docs/planning-artifacts/ux-designs/ux-G118-bakke-2026-12-03/`.
   - **New in EXPERIENCE.md:** a Data Labels table (nb → PRD values), required meal fields, a Modal Layers section, error/loading states, a checkable Accessibility Floor, and the rule that an entry is listed under the day it started.
 - 7 key-screen mockups plus the palette sheet are in `mockups/` and linked from the spines.
 - Follow-up: "Lagret" badge set to 1.5 s (user). PRD FR-2 updated to "create, view, and edit" the Child profile, logged in the PRD memlog.
-- UX + PRD changes committed in `675d377`.
+- UX + PRD changes committed in `675d377`, pushed to `origin/main` (`c225f8a..276b8f0`).
 
 ### Åpne punkter
 - Defaults Claude chose under the user's "fix the fixes" approval, still open to change:
