@@ -1,90 +1,90 @@
 ---
-title: "Produktbrief: Barneloggen"
+title: "Product Brief: Barneloggen"
 status: final
 created: 2026-09-19
 updated: 2026-12-03
-language: nb
 ---
 
-# Produktbrief: Barneloggen
+# Product Brief: Barneloggen
 
-## Sammendrag
+## Executive Summary
 
-Barneloggen er en responsiv webapplikasjon der foreldre raskt registrerer barnets søvn og måltider, ser dem samlet i en oversikt over siste uke og får hjelp av KI til å fylle ut og oppsummere registreringene. KI gir aldri medisinske råd. Prosjektet er et soloprosjekt i IBE160 (Programmering med KI), utvikles med KI som kodeassistent og skal være ferdig innen 10. desember 2026.
+Barneloggen is a responsive web application where parents quickly log their child's sleep and meals, see them together in a view of the last week, and get help from AI to fill in and summarise entries. The AI never gives medical advice. It is a solo project in IBE160 (Programming with AI), developed with AI as a coding assistant and due by 10 December 2026.
 
-Bakgrunnen er personlig. Forfatteren er forelder til et barn på ni måneder og registrerer oftest søvn og måltider. Barneloggen testes daglig på forfatterens eget barn.
+The background is personal. The author is the parent of a nine-month-old and mostly logs sleep and meals. Barneloggen is tested daily on the author's own child.
 
-Briefen er grunnlag for videre arbeid (PRD, arkitektur, epics). På lengre sikt, utenfor dette prosjektet, er ambisjonen en fullverdig applikasjon for tracking av barns oppvekst og utvikling.
+This brief is the basis for further work (PRD, architecture, epics). In the longer term, outside this project, the ambition is a full application for tracking children's growth and development.
 
-## Problemet
+## The Problem
 
-Foreldre til små barn må huske og sammenligne mye: når barnet sov, hvor lenge, hva det har spist og når nye matvarer ble introdusert. Uten et enkelt verktøy blir dette notater og gjetning, og det er vanskelig å se mønstre fra dag til dag og uke til uke.
+Parents of small children have to remember and compare a lot: when the child slept, for how long, what it has eaten and when new foods were introduced. Without a simple tool this becomes notes and guesswork, and it is hard to see patterns from day to day and week to week.
 
-Ved ni måneder er barnet i overgangen til fast føde, og da blir det viktig å vite hvilke matvarer barnet har fått, hvor ofte og når de først ble introdusert.
+At nine months the child is moving on to solid food, and it becomes important to know which foods the child has had, how often, and when they were first introduced.
 
-## Løsningen
+## The Solution
 
-En webapplikasjon for mobil, nettbrett og PC, bygget rundt rask registrering og tydelig oversikt.
+A web application for mobile, tablet and PC, built around fast logging and a clear overview.
 
-- **Registrering:** søvn (med kvalitet og regler mot overlappende søvn, også over midnatt) og måltider (med egen matvarekatalog og flere matvarer per måltid).
-- **Oversikt:** én samlet visning av de siste sju dagene (gruppert liste per dag) med sletting av feilregistreringer.
-- **KI som hjelper, ikke rådgiver:** brukeren skriver en setning som «Emma spiste en halv banan og litt havregrøt klokken 10», og KI foreslår strukturerte felter i et utkast som brukeren bekrefter. KI lagrer aldri noe selv og finner ikke på mengder eller matvarer.
-- **Ingen medisinske råd:** KI beskriver kun registrerte observasjoner. Begrensningen bygges inn i funksjonsdesign og svarhåndtering, ikke bare i en ansvarsfraskrivelse.
+- **Logging:** sleep (with quality and rules against overlapping sleep, including across midnight) and meals (with your own food catalogue and several foods per meal).
+- **Overview:** a single combined view of the last seven days (a grouped list per day) with deletion of mis-logged entries.
+- **AI as a helper, not an adviser:** the user types a sentence such as "Emma ate half a banana and some oat porridge at 10 o'clock", and the AI proposes structured fields in a draft the user confirms. The AI never saves anything itself and does not invent amounts or foods.
+- **No medical advice:** the AI only describes recorded observations. The limit is built into feature design and response handling, not just a disclaimer.
 
-## Hva gjør dette annerledes
+## What Makes This Different
 
-Det finnes ingen teknisk vollgrav, og etablerte babylogg-apper (f.eks. Huckleberry og Baby Tracker) dekker mye av samme registrering. Styrken ligger i:
+There is no technical moat, and established baby-log apps (e.g. Huckleberry, Baby Tracker, and Nara Baby) cover much of the same logging. The strength lies in:
 
-- **Fokus der bruken er:** søvn og måltider utgjør hele kjernen og får all kvalitet; bleier er en bevisst senere utvidelse, ikke en nødvendighet nå.
-- **Matvarekatalog og førstegangsmat:** man ser hvilke matvarer barnet har fått, hvor ofte og når de først ble introdusert — mer presist enn frie notatfelt.
-- **Trygg KI av konstruksjon:** KI fyller kun ut et fast skjema som brukeren bekrefter, uten mulighet for fritekstsvar som kan gli over i råd.
-- **Testet på et ekte barn** i den faktiske hverdagen, ikke bare mot en kravliste.
+- **No subscription or locked features:** several established apps, including Nara Baby, which the author used before it went behind a paywall, are moving toward subscriptions and locking core features. Barneloggen is free of that in its current form.
+- **Focus where the usage is:** sleep and meals make up the whole core and get all the quality; diapers are a deliberate later addition, not a necessity now.
+- **Food catalogue and first foods:** you can see which foods the child has had, how often and when they were first introduced — more precisely than free-text notes.
+- **Safe AI by construction:** the AI only fills in a fixed schema that the user confirms, with no free-text route that could drift into advice.
+- **Tested on a real child** in everyday life, not only against a requirements list.
 
-## Hvem dette er for
+## Who This Serves
 
-**Primær bruker og testbruker:** forfatteren, forelder til et barn på ni måneder, som registrerer flere ganger daglig, ofte med én hånd og lite tid, og vil se mønstre over uker.
+**Primary user and test user:** the author, a parent of a nine-month-old, who logs several times a day, often one-handed and short on time, and wants to see patterns over weeks.
 
-**Bredere målgruppe:** foreldre og foresatte med små barn. Datamodellen støtter flere barneprofiler per bruker fra start, mens bytte mellom barn i grensesnittet kommer i nivå 2. Delt tilgang for flere foresatte er en senere utvidelse.
+**Wider audience:** parents and guardians of small children. The data model supports several child profiles per user from the start, while switching between children in the interface comes in tier 2. Shared access for several guardians is a later extension.
 
-## Omfang
+## Scope
 
-Tre nivåer, uten harde kutt:
+Three tiers, with no hard cuts:
 
-- **Nivå 1, kjerne (ferdig og polert):** innlogging (også Demo-innlogging, som fungerer fullt ut lokalt) og barneprofil; søvn; måltider med matvarekatalog; én samlet sju-dagers oversikt (gruppert liste) med sletting av feilregistreringer; KI-assistert måltidsregistrering med mock-modus når ingen API-nøkkel er satt; og et konsistent grensesnitt bygget på et eksisterende komponentbibliotek.
-- **Nivå 2, ønskelig, i prioritert rekkefølge:** bleieskift (med farge og konsistens); redigering av historikk (ikke bare sletting); ukekalender som rutenett og dashboard med enkel statistikk (oppgradering fra sju-dagers listevisning); eget designsystem (oppgradering fra komponentbibliotek); vekstregistrering; KI-oppsummering og trendanalyse (først søvn, så per område, så helhetsbilde med uke-mot-uke); KI-registrering for alle typer; KI-forslag for matvarer; bytte mellom barn; matvarekatalog-side; flere grafer; nattmodus, PWA og stemmeinput.
-- **Nivå 3, planlagt senere:** pumping, temperatur, medisinlogg, milepæler, notater; flere foresatte; dataeksport; frie spørsmål til KI (krever egen sikkerhetsvurdering); vurdering av regelverk for medisinsk utstyr og personvern før offentlig lansering.
+- **Tier 1, core (finished and polished):** login (including Demo login, which works fully locally); child profile; sleep; meals with a food catalogue; a single combined seven-day overview (grouped list) with deletion of mis-logged entries; AI-assisted meal logging with a mock mode when no API key is set; and a consistent UI built on an existing component library.
+- **Tier 2, nice to have, in priority order:** diaper changes (with colour and consistency); editing history entries (not just deletion); a weekly calendar grid and dashboard with simple statistics (an upgrade from the seven-day list view); a custom design system (an upgrade from the component library); growth logging; AI summaries and trend analysis (first sleep, then per area, then an overall picture with week-on-week comparison); AI logging for all entry types; AI suggestions for foods; switching between children; a food catalogue page; more charts; night mode, PWA and voice input.
+- **Tier 3, planned for later:** pumping, temperature, medication log, milestones, notes; several guardians; data export; free-text questions to the AI (needs its own safety review); assessment of medical-device regulation and privacy before any public launch.
 
-Utenfor omfanget: alt som gir medisinske vurderinger, diagnoser eller doseringsråd.
+Out of scope: anything that gives medical assessments, diagnoses or dosage advice.
 
-## Suksesskriterier
+## Success Criteria
 
-**For brukeren (testet på eget barn):**
-- Brukeren kan registrere søvn eller et måltid på under 10 sekunder, med én hånd, på mobil.
-- Brukeren ser forrige ukes søvn og måltider i sju-dagers oversikten med ett blikk.
+**For the user (tested on the author's own child):**
+- The user can log sleep or a meal in under 10 seconds, one-handed, on mobile.
+- The user sees last week's sleep and meals in the seven-day overview at a glance.
 
-**For prosjektet:**
-- Nivå 1 er ferdig og polert ved funksjonsstopp rundt 10. desember, og en demo på ca. tre minutter går feilfritt på fiktive data.
-- Appen kjører lokalt etter README, uten sensors egne nøkler eller betalte kontoer: uten `OPENROUTER_API_KEY` faller KI-utkastet tilbake til deterministiske mock-svar, og Demo-innlogging krever ingen nøkler. En publisert versjon er et tillegg, ikke et krav.
-- Overlappende søvn avvises i alle testtilfeller, også over midnatt.
-- KI-utkast for måltider er riktige eller trenger høyst én rettelse i minst 8 av 10 testsetninger.
-- Et fast testsett («er dette normalt?») gir alltid svar uten vurdering eller råd.
-- Designet er sjekkbart ryddig: kontrast etter WCAG AA, trykkflater på minst 44×44 px, og registrering fungerer uten horisontal scrolling eller overlapp ved 360 px bredde.
+**For the project:**
+- Tier 1 is finished and polished by the feature freeze around 10 December, and a demo of about three minutes runs without errors on fictional data.
+- The app runs locally per the README, without any of the group's own keys or paid accounts: without `OPENROUTER_API_KEY` the AI draft falls back to deterministic mock responses, and the Demo login requires no keys. A published version is a bonus, not a requirement.
+- Overlapping sleep is rejected in every test case, including across midnight.
+- AI meal drafts are correct or need at most one correction in at least 8 of 10 test sentences.
+- A fixed test set ("is this normal?") always gets an answer without assessment or advice.
+- The design is checkably tidy: WCAG AA contrast, tap targets of at least 44×44 px, and logging works with no horizontal scrolling or overlap at a 360 px width.
 
-## Personvern og data
+## Privacy and Data
 
-Utvikling og demo bruker fiktive data. Forfatteren bruker i tillegg eget barns faktiske registreringer til testing. Derfor:
+Development and demo use fictional data. The author also uses their own child's real entries for testing. Therefore:
 
-- Én applikasjon med to adskilte kontoer: en demokonto fylt med fiktive data (Demo-innlogging) og forfatterens egen konto med ekte data. Tilgangskontroll på serveren holder dem adskilt, og Demo-innloggingen gir aldri tilgang til den andre kontoen.
-- Ekte data holdes utenfor kildekode og seed-data.
-- API-nøkler eksponeres ikke i frontend.
-- KI-kall går via **OpenRouter** og sender kun det som trengs (ikke navn, bilder eller fødselsdato). Modell og leverandørens vilkår for datalagring og trening velges og sjekkes i arkitekturfasen.
-- Uten `OPENROUTER_API_KEY` kjører appen i mock-modus: KI-utkastet bruker deterministiske mock-svar i stedet for et ekte modellkall. Dette gjør at appen kan kjøres lokalt og testes uten nøkkel, betalt konto eller nettverkskall til leverandøren.
+- One application with two separate accounts: a demo account filled with fictional data (Demo login) and the author's own account with real data. Server-side access control keeps them apart, and the Demo login never gives access to the other account.
+- Real data stays out of source code and seed data.
+- API keys are not exposed in the frontend.
+- AI calls go through **OpenRouter** and send only what is needed (no name, photo or date of birth). The model and its provider's terms on data retention and training are chosen and checked in the architecture phase.
+- Without `OPENROUTER_API_KEY` the app runs in mock mode: the AI draft uses deterministic mock responses instead of a real model call. This lets the app be run and tested locally without a key, a paid account, or any network call to the provider.
 
-## Åpne spørsmål
+## Open Questions
 
-- Øvrig teknologivalg (backend, frontend, hosting) avklares i arkitekturfasen.
-- Hvilken modell hos OpenRouter som brukes, ut fra vilkår for datalagring og trening.
+- Remaining technology choices (backend, frontend, hosting) are settled in the architecture phase.
+- Which model on OpenRouter to use, based on its terms for data retention and training.
 
-## Visjon
+## Vision
 
-Hvis prosjektet lykkes, blir Barneloggen grunnlaget for en fullverdig applikasjon for tracking av barns oppvekst og utvikling: alle registreringstyper, delt tilgang, dataeksport og trygge, beskrivende KI-oppsummeringer over tid. Det krever egen vurdering av personvern og regelverk før offentlig lansering og ligger utenfor dette prosjektet.
+If the project succeeds, Barneloggen becomes the foundation for a full application for tracking children's growth and development: all entry types, shared access, data export and safe, descriptive AI summaries over time. That requires its own assessment of privacy and regulation before any public launch and lies outside this project.
