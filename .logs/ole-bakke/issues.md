@@ -1,0 +1,5 @@
+# Åpne punkter
+
+- [ ] 2026-12-03 [ux-finalize-barneloggen](998-2026-12-03-16-58-58-ux-finalize-barneloggen.md) — Update PRD FR-2 to "create, view and edit" (Child profile is editable after setup per the final UX)
+- [ ] 2026-12-03 [ux-finalize-barneloggen](998-2026-12-03-16-58-58-ux-finalize-barneloggen.md) — Review the defaults Claude picked in the UX (error/loading copy, 10 s AI timeout, ~3 s "Lagret", profile required fields, "Hva spiste barnet?" label)
+- [ ] 2026-12-03 [ux-finalize-barneloggen](998-2026-12-03-16-58-58-ux-finalize-barneloggen.md) — Run `bmad-architecture` (stack, OpenRouter model, component library), with `architecture/technology.md` as input
