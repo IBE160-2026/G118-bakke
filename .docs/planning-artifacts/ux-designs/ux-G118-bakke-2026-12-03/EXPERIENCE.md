@@ -20,13 +20,15 @@ Responsive web, mobile-first: phone is the primary surface (one-handed use is th
 
 | Surface | Reached from | Purpose |
 |---|---|---|
-| Login / Demo login | App open (cold) | Sign in to the Real Account, or one-tap into the seeded Demo Account |
-| Child profile | First login (setup) | Create/view the child profile (name, birth date, optional nickname/photo/comment) |
-| 7-Day Overview | App open (authenticated) | Home surface — last 7 days of Sleep and Meal Entries, grouped per day |
-| New entry | "+" from 7-Day Overview | Pick a type (Sleep or Meal); Meal flow includes the AI-assisted draft |
-| Entry detail | Tap a row in 7-Day Overview | View one entry; complete an open Sleep Entry (add end time); delete |
+| Login / Create account | App open (cold) | Login (default-expanded) or Create account (email+password), accordion-style; a Demo-login button sits above both, always visible |
+| Child profile | First login after account creation | Create/view the child profile (name, birth date, optional nickname/photo/comment) |
+| Oversikt (7-Day Overview) | App open (authenticated) **and** its own nav-bar tab | Home surface — last 7 days of Sleep and Meal Entries, grouped per day; always reachable |
+| Søvn | Nav-bar tab | Start/end a Sleep Entry; see and edit Sleep Quality |
+| Mat | Nav-bar tab | Log a Meal Entry, AI-assisted by default, manual as a fallback |
+| Bleie | Nav-bar tab, disabled | Tier 2 — visible now in a greyed-out state, not functional in Tier 1 |
+| Entry detail | Tap a row in Oversikt (bottom sheet) | View one entry; complete an open Sleep Entry (add end time); edit Sleep Quality; delete |
 
-No separate dashboard, history, or statistics surface in Tier 1 — those are Tier 2 upgrades layered onto this same overview later. Five surfaces total; no tab bar, no drawer, no hamburger menu needed at this size. Modal/sheet stacks one level deep, never two.
+No separate dashboard, history, or statistics surface in Tier 1 — those are Tier 2 upgrades layered onto Oversikt later. A persistent nav bar (Oversikt / Søvn / Mat / Bleie) replaces the earlier generic "+" idea: each functional tab *is* its entry point, no intermediate type-picker screen. Entry detail is a bottom sheet over Oversikt, not a separate full screen — it stacks exactly one level, never two.
 
 ## Voice and Tone
 
@@ -38,6 +40,7 @@ Microcopy only — brand posture lives in `DESIGN.md.Brand & Style`. Norwegian, 
 | "Søvn overlapper med en annen registrering." | "Oops, noe gikk galt." |
 | "Ingen registreringer denne uken ennå." | "Tomt her inne 😢" |
 | "Kunne ikke hente KI-forslag. Fyll inn manuelt." | "AI error: request failed" |
+| "Slett" / "Behold" on a delete confirmation | "Ja" / "Nei" or "OK" / "Avbryt" on any confirm step |
 | Short, complete Norwegian sentences. | Exclamation marks, emoji, apologetic filler. |
 
 ## Component Patterns
@@ -46,28 +49,39 @@ Behavioral; visual specs live in `DESIGN.md.Components`.
 
 | Component | Use | Behavioral rules |
 |---|---|---|
-| Primary button | Confirm/save actions | Disabled until the action is valid (e.g. an AI Draft can't be confirmed with a field the parent hasn't resolved). Never double-submits. |
-| Secondary button | Edit / cancel | Always available alongside the primary action; never the only way forward. |
-| Entry row | 7-Day Overview, per entry | Tap → opens Entry detail. No swipe gesture — tap-to-open is the only interaction, chosen deliberately as the natively understood pattern. |
-| AI Draft confirm card | New entry → Meal | Shows the parent's original sentence next to the editable structured fields. Primary button reads "Bekreft"; nothing is saved until it's tapped. Works identically whether a real AI call or Mock Mode produced the draft — the parent never sees which. |
-| Entry detail | Opened from a row | Shows the entry's fields and a delete action. For an open Sleep Entry (no end time yet), shows an "add end time" action instead of general field editing — editing an already-completed entry's saved values is a Tier 2 item, not available here. |
+| Login/Create-account accordion | Cold open | Two headers, "Login" default-expanded, "Create account" collapsed. Opening one collapses the other (mutually exclusive). Login: email+password. Create account: email+password only. A Demo-login button sits above the accordion, always visible, unaffected by which header is open. |
+| Nav bar | Every authenticated screen | Four tabs: Oversikt, Søvn, Mat, Bleie. Oversikt is both the default landing surface *and* its own tab, so it's reachable from anywhere. Bleie renders disabled (color-only, no label change) — Tier 2. |
+| Søvn state button | Søvn tab | One primary button whose label and action depend on state: **no open Sleep Entry →** "Start søvn" (taps starts immediately, at the current time). **open Sleep Entry exists →** "Avslutt søvn" (shows elapsed time so far; tap ends it at the current time). |
+| Backdate action | Søvn tab, both states | A smaller secondary action near the state button ("Startet/avsluttet på et annet tidspunkt?") opens a time picker to set a past start or end time — opt-in, not the default, since parents don't always have their phone the moment something happens. |
+| Søvnkvalitet accordion | Søvn tab, after "Avslutt søvn" | Auto-expands immediately once sleep ends (no tap needed to reveal it). Shows the three Sleep Quality options. Remains editable afterward from Entry detail — the one field exempted from the no-in-place-editing rule (PRD FR-6). |
+| Mat accordion | Mat tab | Two headers, mirroring Login exactly: "Beskriv måltidet" (default-expanded, the free-text/voice AI-entry field, submit button reads "Fortsett" — deliberately not "Lagre," since nothing is saved yet at this step) and "Velg selv" (collapsed, three plain buttons — Amming / Flaske / Fast føde — each swapping the field area below when tapped, not nested accordions). Opening one collapses the other. |
+| AI Draft confirm card | Result of tapping "Fortsett" | Shows the parent's original sentence next to the editable structured fields, for whichever Meal Type the AI inferred. Primary button reads "Bekreft" — the actual save step (PRD FR-14: an AI Draft is never saved without this explicit confirmation). Works identically whether a real AI call or Mock Mode produced the draft — the parent never sees which. |
+| Day group | Oversikt | One section per day, most recent day first ("I dag" at top, oldest of the 7 at bottom). Label: "I dag" / "I går" for the two most recent days; weekday + date (e.g. "Man 1. des") for older ones — same weekday+date convention as the Tier 2 chart target in `addendum.md`. An empty day still renders with a no-entries message, never skipped. |
+| Entry row | Oversikt, per entry, within a day group | Sorted most-recent-first within the day (latest entry at the top). Shape: time (or time range for sleep) + type label + short detail — e.g. "22:40–03:15 · Søvn · Rolig", "22:40– · Søvn · Pågår" (open), "10:00 · Fast føde · Banan, havregrøt". No per-type color — type is conveyed by the text label, per `DESIGN.md`'s one-accent rule. Tap → opens Entry detail as a bottom sheet. No swipe gesture — tap-to-open is the only interaction, chosen deliberately as the natively understood pattern over swipe-to-delete. |
+| Entry detail (bottom sheet) | Opened from a row | Shows the entry's fields. For an open Sleep Entry, shows the "add end time" action (same as the Søvn tab) rather than general field editing. Sleep Quality is editable here via its accordion. A "Slett" button triggers the delete confirm dialog. Dismiss by tapping outside — no mandatory save step. |
+| Confirm dialog | Any destructive action (currently: delete) | Buttons always name the action — "Slett" / "Behold." Never "Ja"/"Nei" or "OK"/"Avbryt." |
 
 ## State Patterns
 
 | State | Surface | Treatment |
 |---|---|---|
-| Empty week | 7-Day Overview | "Ingen registreringer denne uken ennå." with the "+" entry point prominent. |
-| Open Sleep Entry | 7-Day Overview, Entry detail | Visibly marked as in progress (e.g. "Pågår") until an end time is added — never shown identically to a completed entry. |
-| Overlapping sleep rejected | New entry → Sleep | Inline `alert-error`: "Søvn overlapper med en annen registrering." Entry is not saved; nothing already logged is changed. Stays visible until the parent changes the input — never auto-dismisses. |
-| AI call failure | New entry → Meal | Falls back to an empty, manually-fillable draft (PRD FR-16): "Kunne ikke hente KI-forslag. Fyll inn manuelt." The entry flow is never blocked. |
-| Saved | Any entry flow | Brief `badge-success` confirmation, then returns to the 7-Day Overview. |
+| Empty week | Oversikt | All 7 day groups render with the empty-day message — no special "whole week is empty" variant needed beyond that. |
+| Empty day | Oversikt, one day group | "Ingen registreringer." under that day's label — shown explicitly, never skipped, so the week's shape stays visible even on quiet days. |
+| Open Sleep Entry | Oversikt, Søvn tab, Entry detail | Visibly marked as in progress (e.g. "Pågår") until an end time is added — never shown identically to a completed entry. The Søvn tab's primary button reflects this state everywhere it's checked. |
+| Overlapping sleep rejected | Søvn tab (start or backdated end) | Inline `alert-error`: "Søvn overlapper med en annen registrering." Entry is not saved; nothing already logged is changed. Stays visible until the parent changes the input — never auto-dismisses. |
+| AI call failure | Mat tab, "Beskriv måltidet" | Falls back to an empty, manually-fillable draft (PRD FR-16): "Kunne ikke hente KI-forslag. Fyll inn manuelt." The entry flow is never blocked — the parent can still finish via the same draft card, just empty. |
+| Delete requested | Entry detail | Confirm dialog appears: "Slett" / "Behold." Nothing is removed until "Slett" is tapped. |
+| Bleie tab tapped | Nav bar | No screen change, no error — the tab is inert while disabled. (Not a Tier 1 state to design further; just don't let it do anything broken.) |
+| Saved | Søvn or Mat flow | Brief `badge-success` confirmation, then returns to Oversikt. |
 
 ## Interaction Primitives
 
-- Tap to act. No swipe gestures anywhere in Tier 1 (delete goes through Entry detail, confirmed as the natively understood pattern over swipe-to-delete).
-- The AI Draft's free-text field accepts the device keyboard's native voice-to-text directly — no custom in-app microphone button in Tier 1 (that's the distinct, deferred Tier 2 "dedicated voice input bar").
-- Deleting an entry asks one lightweight confirmation, not a second screen.
-- **Avoid:** swipe-to-delete, multi-step wizards for logging an entry (logging must stay fast and one-handed — PRD SM-1), auto-dismissing toasts for any blocking validation message.
+- Tap to act. No swipe gestures anywhere in Tier 1 — delete goes through Entry detail → confirm dialog, deliberately chosen over swipe-to-delete as the natively understood pattern.
+- The Mat tab's free-text field accepts the device keyboard's native voice-to-text directly — no custom in-app microphone button in Tier 1 (that's the distinct, deferred Tier 2 "dedicated voice input bar").
+- Exactly one accordion panel open at a time, everywhere the accordion component is used (Login/Create-account, Søvnkvalitet, Beskriv måltidet/Velg selv) — opening one always collapses its sibling(s).
+- Backdating (start/end time, on Søvn) is always a secondary, smaller action next to the primary one-tap default — never the default path itself.
+- Any destructive action asks exactly one confirmation, with action-naming buttons, never a second full screen.
+- **Avoid:** swipe-to-delete, multi-step wizards for logging an entry (logging must stay fast and one-handed — PRD SM-1), auto-dismissing toasts for any blocking validation message, generic Yes/No confirm buttons anywhere.
 
 ## Accessibility Floor
 
@@ -81,7 +95,9 @@ Behavioral; visual contrast is specified and verified in `DESIGN.md.Colors`.
 
 ## Responsive & Platform
 
-Single breakpoint behavior: one column at every width. Phone renders edge-to-edge with `{spacing.4}` side margins; tablet and PC render the same column centered with more surrounding whitespace, not a second column or sidebar. No platform-specific navigation chrome — this is a plain responsive web app, not a native-feeling per-OS experience.
+One column at every width — phone renders edge-to-edge with `{spacing.4}` side margins; tablet and PC render the same column centered with more surrounding whitespace, never a second column or sidebar.
+
+The nav bar is the one piece that does reposition by width: bottom-anchored on mobile/narrow viewports (thumb's natural reach), repositioned to the top of the screen as a header-style bar on tablet/laptop/desktop widths, where a bottom bar would sit far from the pointer/hand. Same four tabs, same active/inactive/disabled treatment either way — only the anchor edge changes. No other platform-specific navigation chrome.
 
 ## Key Flows
 
@@ -89,28 +105,28 @@ Mirrors PRD UJ-1 / UJ-2 / UJ-3 verbatim by ID; see `prd.md` §2.3 for the full p
 
 ### UJ-1 — Logging a meal in seconds, AI fills in the rest
 
-1. Parent opens the app (already authenticated), lands on **7-Day Overview**.
-2. Taps **"+"** → **New entry** → selects "Måltid".
+1. Parent opens the app (already authenticated), lands on **Oversikt**.
+2. Taps the **Mat** tab — opens directly on "Beskriv måltidet" (expanded by default).
 3. Types or dictates (device keyboard voice-to-text) a sentence describing the meal.
-4. **AI Draft confirm card** appears beside the original sentence, fields filled in.
+4. **AI Draft confirm card** appears beside the original sentence, fields filled in for whichever Meal Type the AI inferred.
 5. **Climax:** parent glances at the draft, sees it's right, taps **"Bekreft"** (`button-primary`).
-6. Returns to **7-Day Overview**; the new entry appears in today's group.
+6. Returns to **Oversikt**; the new entry appears in today's group.
 
-Edge case: a misread amount/food is corrected directly in the draft's fields before confirming — nothing is invented, nothing saves until confirmed.
+Edge case: a misread amount/food is corrected directly in the draft's fields before confirming — nothing is invented, nothing saves until confirmed. If the parent would rather not use AI this time, expanding "Velg selv" collapses the text field and offers the three manual meal-type buttons instead.
 
 ### UJ-2 — Logging a sleep that crosses midnight, in two steps
 
-1. Child falls asleep; parent opens **New entry** → "Søvn", logs only the start time.
-2. Entry appears in **7-Day Overview** marked **"Pågår"** (open state).
-3. Next morning, parent taps that row → **Entry detail** → adds the end time.
-4. **Climax:** duration computes automatically; the entry now reads as complete, no longer "Pågår".
-5. Sets Sleep Quality (calm / restless / not rated) if desired.
+1. Child falls asleep; parent taps the **Søvn** tab, taps **"Start søvn"** — logs the start time immediately, no further input needed.
+2. The entry appears in **Oversikt** marked **"Pågår"** (open state); the Søvn tab's button now reads **"Avslutt søvn"** with elapsed time shown.
+3. Next morning, parent taps **Søvn** → **"Avslutt søvn"** (or backdates the end time via the secondary action if they didn't catch it right away).
+4. **Climax:** duration computes automatically; the **Søvnkvalitet accordion auto-expands** right there, letting the parent set quality without a separate step.
+5. Entry now reads as complete, no longer "Pågår". Quality can be changed again later from Entry detail if needed.
 
-Edge case: if the new interval would overlap an existing Sleep Entry, the `alert-error` message appears and the entry is rejected — nothing silently overwritten.
+Edge case: if the new interval would overlap an existing Sleep Entry, the `alert-error` message appears on the Søvn tab and the entry is rejected — nothing silently overwritten. Same for a backdated start/end that would overlap.
 
 ### UJ-3 — Checking last week before a pattern conversation
 
-1. Parent opens the app, lands directly on **7-Day Overview**.
+1. Parent opens the app, lands directly on **Oversikt** (also reachable anytime via its nav-bar tab).
 2. Scans the last 7 days, grouped per day, in one list — no navigation needed.
 3. **Climax:** spots a pattern (e.g. solid-food introductions clustering on weekends) at a glance.
-4. If an entry looks wrong, taps it → **Entry detail** → deletes it, right from this review.
+4. If an entry looks wrong, taps it → **Entry detail** bottom sheet → taps **"Slett"** → confirms via **"Slett"** in the dialog (not "Behold") → entry is removed, sheet closes back to Oversikt.

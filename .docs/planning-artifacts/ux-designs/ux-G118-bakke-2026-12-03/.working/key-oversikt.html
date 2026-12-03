@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<title>Barneloggen - Oversikt (nokkelskjerm)</title>
+<style>
+/*
+  Illustrates: EXPERIENCE.md Information Architecture -> Oversikt row;
+  Component Patterns -> "Day group", "Entry row" rows; State Patterns ->
+  "Empty day" row. DESIGN.md Components -> card, nav-bar. Day order:
+  most recent day at top. Row order within a day: most recent entry at top.
+*/
+</style>
+</head>
+<body style="margin:0; padding:0; background:#EFEFEF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+
+<div style="max-width:460px; margin:0 auto; padding:32px 24px 64px;">
+  <h1 style="color:#3F3B45; font-size:18px; margin:0 0 4px;">Oversikt &mdash; n&oslash;kkelskjerm</h1>
+  <p style="color:#6B6474; font-size:13px; margin:0 0 24px;">360px telefonramme. Dagsgrupper nyest f&oslash;rst; rader innad i en dag nyest f&oslash;rst.</p>
+
+  <div style="width:360px; min-height:720px; background:#FFFFFF; border:1px solid #E9E5EE; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+
+    <!-- screen header -->
+    <div style="padding:18px 20px 14px; border-bottom:1px solid #E9E5EE;">
+      <p style="margin:0; font-size:18px; font-weight:600; color:#3F3B45;">Oversikt</p>
+    </div>
+
+    <!-- content -->
+    <div style="flex:1; padding:16px 18px 0; overflow-y:auto;">
+
+      <!-- I DAG -->
+      <p style="margin:0 0 8px; font-size:11px; letter-spacing:.03em; text-transform:uppercase; color:#6B6474;">I dag</p>
+
+      <div style="background:#FFFFFF; border:1px solid #E9E5EE; border-radius:10px; padding:12px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:baseline;">
+        <span style="font-size:14px; color:#3F3B45;">13:15&ndash; &middot; S&oslash;vn</span>
+        <span style="font-size:12px; color:#73619C; font-weight:600;">P&aring;g&aring;r</span>
+      </div>
+      <div style="background:#FFFFFF; border:1px solid #E9E5EE; border-radius:10px; padding:12px 14px; margin-bottom:20px;">
+        <span style="font-size:14px; color:#3F3B45;">10:00 &middot; Fast f&oslash;de &middot; Banan, havregr&oslash;t</span>
+      </div>
+
+      <!-- I GAR -->
+      <p style="margin:0 0 8px; font-size:11px; letter-spacing:.03em; text-transform:uppercase; color:#6B6474;">I g&aring;r</p>
+
+      <div style="background:#FFFFFF; border:1px solid #E9E5EE; border-radius:10px; padding:12px 14px; margin-bottom:8px;">
+        <span style="font-size:14px; color:#3F3B45;">20:00&ndash;21:30 &middot; S&oslash;vn &middot; Urolig</span>
+      </div>
+      <div style="background:#FFFFFF; border:1px solid #E9E5EE; border-radius:10px; padding:12px 14px; margin-bottom:8px;">
+        <span style="font-size:14px; color:#3F3B45;">13:00 &middot; Fast f&oslash;de &middot; Gr&oslash;nnsaksmos</span>
+      </div>
+      <div style="background:#FFFFFF; border:1px solid #E9E5EE; border-radius:10px; padding:12px 14px; margin-bottom:20px;">
+        <span style="font-size:14px; color:#3F3B45;">08:00 &middot; Amming &middot; 15 min, venstre</span>
+      </div>
+
+      <!-- OLDER DAY, EMPTY -->
+      <p style="margin:0 0 8px; font-size:11px; letter-spacing:.03em; text-transform:uppercase; color:#6B6474;">S&oslash;n 30. nov</p>
+      <div style="background:#FAF9FC; border:1px dashed #E9E5EE; border-radius:10px; padding:12px 14px; margin-bottom:20px;">
+        <span style="font-size:14px; color:#938C9B; font-style:italic;">Ingen registreringer.</span>
+      </div>
+
+      <div style="text-align:center; padding-bottom:12px;">
+        <span style="font-size:12px; color:#938C9B;">&hellip; 4 dager til</span>
+      </div>
+    </div>
+
+    <!-- nav bar -->
+    <div style="display:flex; border-top:1px solid #E9E5EE; min-height:56px;">
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#73619C; font-weight:600;">Oversikt</span></div>
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#6B6474;">S&oslash;vn</span></div>
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#6B6474;">Mat</span></div>
+      <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#E9E5EE;">Bleie</span></div>
+    </div>
+  </div>
+
+  <p style="margin:28px 0 0; font-size:11px; color:#999;">Statisk n&oslash;kkelskjerm-referanse &mdash; ingen funksjonalitet. Listen fortsetter nedover for resten av de 7 dagene.</p>
+</div>
+
+</body>
+</html>

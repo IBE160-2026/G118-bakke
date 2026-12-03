@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<title>Barneloggen - Mat (nokkelskjerm)</title>
+<style>
+/*
+  Illustrates: EXPERIENCE.md Component Patterns -> "Mat accordion" row,
+  "Nav bar" row; DESIGN.md Components -> accordion-group, nav-bar,
+  button-primary/secondary. Two states of the same screen, side by side:
+  left = default (Beskriv maltidet expanded), right = Velg selv expanded.
+  All colors/spacing/radii from DESIGN.md tokens (Pastell ro, AA-checked).
+*/
+</style>
+</head>
+<body style="margin:0; padding:0; background:#EFEFEF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+
+<div style="max-width:900px; margin:0 auto; padding:32px 24px 64px;">
+  <h1 style="color:#3F3B45; font-size:18px; margin:0 0 4px;">Mat &mdash; n&oslash;kkelskjerm, to tilstander</h1>
+  <p style="color:#6B6474; font-size:13px; margin:0 0 28px;">360px telefonramme. Venstre: standard (&laquo;Beskriv m&aring;ltidet&raquo; &aring;pen). H&oslash;yre: &laquo;Velg selv&raquo; &aring;pen.</p>
+
+  <div style="display:flex; gap:28px; flex-wrap:wrap;">
+
+    <!-- ===================== STATE 1: Beskriv maltidet (default) ===================== -->
+    <div>
+      <p style="margin:0 0 8px; font-size:12px; color:#938C9B;">Standard &mdash; &laquo;Beskriv m&aring;ltidet&raquo; &aring;pen</p>
+      <div style="width:360px; min-height:640px; background:#FFFFFF; border:1px solid #E9E5EE; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+
+        <!-- screen header -->
+        <div style="padding:18px 20px 14px; border-bottom:1px solid #E9E5EE;">
+          <p style="margin:0; font-size:18px; font-weight:600; color:#3F3B45;">Mat</p>
+        </div>
+
+        <!-- content -->
+        <div style="flex:1; padding:18px 18px 0;">
+
+          <!-- accordion header 1: active -->
+          <div style="border:1px solid #E9E5EE; border-radius:14px; margin-bottom:10px;">
+            <div style="min-height:44px; display:flex; align-items:center; padding:0 16px; border-bottom:1px solid #E9E5EE;">
+              <span style="font-size:15px; font-weight:600; color:#3F3B45;">Beskriv m&aring;ltidet</span>
+              <span style="margin-left:auto; color:#73619C; font-size:13px;">&#9650;</span>
+            </div>
+            <div style="padding:16px;">
+              <div style="background:#FAF9FC; border:1px solid #E9E5EE; border-radius:10px; padding:14px; min-height:64px;">
+                <p style="margin:0; font-size:14px; color:#938C9B; font-style:italic;">Skriv eller bruk tale: &laquo;Emma spiste en halv banan og litt havregr&oslash;t klokken 10&raquo;</p>
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+                <button style="display:inline-flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; background:#73619C; color:#FFFFFF; border:none; border-radius:9px; padding:0 22px; font-size:14px; font-weight:600;">Fortsett</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- accordion header 2: inactive/collapsed -->
+          <div style="border:1px solid #E9E5EE; border-radius:14px;">
+            <div style="min-height:44px; display:flex; align-items:center; padding:0 16px;">
+              <span style="font-size:15px; font-weight:600; color:#6B6474;">Velg selv</span>
+              <span style="margin-left:auto; color:#6B6474; font-size:13px;">&#9660;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- nav bar -->
+        <div style="display:flex; border-top:1px solid #E9E5EE; min-height:56px;">
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+            <span style="font-size:13px; color:#6B6474;">Oversikt</span>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+            <span style="font-size:13px; color:#6B6474;">S&oslash;vn</span>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+            <span style="font-size:13px; color:#73619C; font-weight:600;">Mat</span>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+            <span style="font-size:13px; color:#E9E5EE;">Bleie</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== STATE 2: Velg selv (expanded) ===================== -->
+    <div>
+      <p style="margin:0 0 8px; font-size:12px; color:#938C9B;">Alternativ &mdash; &laquo;Velg selv&raquo; &aring;pen (tekstfelt kollapset)</p>
+      <div style="width:360px; min-height:640px; background:#FFFFFF; border:1px solid #E9E5EE; border-radius:20px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+
+        <div style="padding:18px 20px 14px; border-bottom:1px solid #E9E5EE;">
+          <p style="margin:0; font-size:18px; font-weight:600; color:#3F3B45;">Mat</p>
+        </div>
+
+        <div style="flex:1; padding:18px 18px 0;">
+
+          <!-- accordion header 1: now collapsed -->
+          <div style="border:1px solid #E9E5EE; border-radius:14px; margin-bottom:10px;">
+            <div style="min-height:44px; display:flex; align-items:center; padding:0 16px;">
+              <span style="font-size:15px; font-weight:600; color:#6B6474;">Beskriv m&aring;ltidet</span>
+              <span style="margin-left:auto; color:#6B6474; font-size:13px;">&#9660;</span>
+            </div>
+          </div>
+
+          <!-- accordion header 2: now active -->
+          <div style="border:1px solid #E9E5EE; border-radius:14px;">
+            <div style="min-height:44px; display:flex; align-items:center; padding:0 16px; border-bottom:1px solid #E9E5EE;">
+              <span style="font-size:15px; font-weight:600; color:#3F3B45;">Velg selv</span>
+              <span style="margin-left:auto; color:#73619C; font-size:13px;">&#9650;</span>
+            </div>
+            <div style="padding:16px; display:flex; flex-direction:column; gap:10px;">
+              <button style="display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; background:transparent; color:#73619C; border:1px solid #9B8AC4; border-radius:9px; font-size:14px; font-weight:600;">Amming</button>
+              <button style="display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; background:transparent; color:#73619C; border:1px solid #9B8AC4; border-radius:9px; font-size:14px; font-weight:600;">Flaske</button>
+              <button style="display:flex; align-items:center; justify-content:center; min-height:44px; box-sizing:border-box; background:transparent; color:#73619C; border:1px solid #9B8AC4; border-radius:9px; font-size:14px; font-weight:600;">Fast f&oslash;de</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; border-top:1px solid #E9E5EE; min-height:56px;">
+          <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#6B6474;">Oversikt</span></div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#6B6474;">S&oslash;vn</span></div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#73619C; font-weight:600;">Mat</span></div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center;"><span style="font-size:13px; color:#E9E5EE;">Bleie</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p style="margin:28px 0 0; font-size:11px; color:#999;">Statisk n&oslash;kkelskjerm-referanse &mdash; ingen funksjonalitet. &#9650; = &aring;pen, &#9660; = lukket.</p>
+</div>
+
+</body>
+</html>

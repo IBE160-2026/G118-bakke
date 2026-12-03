@@ -79,6 +79,29 @@ components:
     background: '{colors.success}'
     text: '{colors.ink-primary}'
     radius: '{rounded.full}'
+  accordion-group:
+    background: '{colors.surface-base}'
+    border: '1px solid {colors.border-hairline}'
+    radius: '{rounded.lg}'
+    headerMinHeight: 44px
+    activeHeaderColor: '{colors.ink-primary}'
+    inactiveHeaderColor: '{colors.ink-secondary}'
+  nav-bar:
+    background: '{colors.surface-base}'
+    borderTop: '1px solid {colors.border-hairline}'
+    activeColor: '{colors.accent-strong}'
+    inactiveColor: '{colors.ink-secondary}'
+    disabledColor: '{colors.border-hairline}'
+    minHeight: 56px
+  bottom-sheet:
+    background: '{colors.surface-base}'
+    radius: '{rounded.lg}'
+    cornersAffected: top-only
+  confirm-dialog:
+    background: '{colors.surface-base}'
+    radius: '{rounded.lg}'
+    primaryAction: '{components.button-primary}'
+    secondaryAction: '{components.button-secondary}'
 ---
 
 ## Brand & Style
@@ -124,6 +147,10 @@ No drop shadows. Every surface (card, alert, confirm card) is distinguished from
 - **Surface block** (`surface-block`) — a lighter inset block inside a card (the structured field list inside an AI draft card).
 - **Error alert** (`alert-error`) — `warning-surface` background, `warning-text` text, used for the sleep-overlap rejection and any other blocking validation message. Always visible until the parent acts — never a toast that disappears on its own.
 - **Success badge** (`badge-success`) — a small filled circle with a checkmark glyph, `success` background, `ink-primary` glyph color (not white — the light success tone doesn't clear AA with white text at that size).
+- **Accordion group** (`accordion-group`) — Barneloggen's single recurring disclosure pattern, reused everywhere two or three mutually-exclusive options need their own fields: Login/Create-account, the Søvnkvalitet panel after ending sleep, and Mat's "Beskriv måltidet"/"Velg selv" choice. Exactly one header is expanded at a time (opening one collapses the others); each header is a 44px-minimum tap target in `label` type; the active header's text uses `ink-primary`, inactive headers use `ink-secondary`.
+- **Nav bar** (`nav-bar`) — persistent, four tabs (Oversikt / Søvn / Mat / Bleie). Bottom-anchored on mobile; repositioned to the top of the screen on tablet/desktop widths (see `EXPERIENCE.md.Responsive & Platform` for the behavioral rule — the visual tokens are identical, only the anchor edge changes). Active tab in `accent-strong`, inactive tabs in `ink-secondary`, a disabled tab (Bleie, until Tier 2) in `border-hairline` — greyed out by color alone, no label text change.
+- **Bottom sheet** (`bottom-sheet`) — slides up from the bottom over the current screen; rounded only on its top corners (`rounded.lg`). Used for Entry detail. Dismiss by tapping outside it or a close affordance — never a mandatory save step to close.
+- **Confirm dialog** (`confirm-dialog`) — a small centered dialog for any destructive confirmation (currently: delete). Buttons always name the action (e.g. "Slett" / "Behold") — never generic "Ja"/"Nei."
 
 ## Do's and Don'ts
 
@@ -135,3 +162,5 @@ No drop shadows. Every surface (card, alert, confirm card) is distinguished from
 | 44px minimum height on every tappable control | Smaller "compact" buttons to fit more on screen |
 | Errors as a persistent inline alert | Auto-dismissing toasts for validation errors (the sleep-overlap message must stay until acknowledged) |
 | Single column at every width | A second column or sidebar on tablet/desktop |
+| Confirmation buttons that name the action ("Slett" / "Behold") | Generic "Ja"/"Nei" or "OK"/"Avbryt" on any confirm step |
+| One accordion component, reused everywhere a mutually-exclusive choice appears | A different disclosure pattern (tabs, dropdowns, modals) for the same kind of choice |
