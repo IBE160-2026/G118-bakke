@@ -120,13 +120,13 @@ The system rejects any new or completed Sleep Entry whose interval overlaps an e
 - Rejection shows a clear message; no entry is silently modified or dropped.
 
 #### FR-6: Set sleep quality
-A parent can set a Sleep Entry's Sleep Quality to `calm`, `restless`, or `not rated`.
+A parent can set a Sleep Entry's Sleep Quality to `calm`, `restless`, or `not rated`, and can change it again at any later time — Sleep Quality is the one field exempt from the no-in-place-editing rule in FR-7, since it never touches the overlap-sensitive start/end timestamps.
 
 **Consequences (testable):**
 - `not rated` is never computed or displayed as equivalent to `calm` anywhere in the app.
 
 #### FR-7: Delete a sleep entry
-A parent can delete a Sleep Entry. Correcting a mistake is done by deleting and re-logging — in-place editing of an already-completed Sleep Entry's values is Tier 2.
+A parent can delete a Sleep Entry. Correcting a mistake in the start or end time is done by deleting and re-logging — in-place editing of those timestamps is Tier 2. Sleep Quality (FR-6) is the sole exception and remains editable in place.
 
 ### 4.3 Meal Logging
 **Description:** A parent logs a Child's feeding as one of three Meal Types, each with its own fields. Food items build a personal Food Catalog over time.
@@ -228,7 +228,7 @@ A parent can delete a mis-logged Sleep Entry or Meal Entry directly from the 7-D
 
 - No medical advice, diagnosis, or dosage recommendation, in v1 or any later tier — see §6.1 Safety for how this is enforced.
 - No free-text question-and-answer path to the AI about a Child's records in v1 — only the fixed-schema AI Draft (FR-13–16). Open-ended AI Q&A is Tier 3 and needs its own safety review first.
-- No in-place editing of an already-saved Sleep Entry or Meal Entry's values in v1 — only start/complete (sleep) and delete-and-re-log (both).
+- No in-place editing of an already-saved Sleep Entry or Meal Entry's values in v1 — only start/complete (sleep) and delete-and-re-log (both), with one exception: Sleep Quality (FR-6) can always be changed after save, since it never touches the overlap-sensitive timestamps.
 - No shared/multi-guardian access in v1 — one account, one data owner. Tier 3.
 - No public launch in v1 — this PRD does not consider regulatory requirements (EU medical-device or privacy rules) for a public release; that review happens, if ever, before any launch outside the course context.
 - No monetization, subscription, or feature-gating — Barneloggen is free of this by design, distinguishing it from several established competitor apps named in the brief.
