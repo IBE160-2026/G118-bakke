@@ -11,7 +11,7 @@ translation_of: product_brief.md
 
 ## Executive Summary
 
-Barneloggen is a responsive web application where parents quickly log their child's sleep and meals, see them together in a view of the last week, and get help from AI to record and summarise. The AI never gives medical advice. It is a solo project in IBE160 (Programming with AI), developed with AI as a coding assistant and due by 10 December 2026.
+Barneloggen is a responsive web application where parents quickly log their child's sleep and meals, see them together in a view of the last week, and get help from AI to fill in and summarise entries. The AI never gives medical advice. It is a solo project in IBE160 (Programming with AI), developed with AI as a coding assistant and due by 10 December 2026.
 
 The background is personal. The author is the parent of a nine-month-old and mostly logs sleep and meals. Barneloggen is tested daily on the author's own child.
 
@@ -34,11 +34,11 @@ A web application for mobile, tablet and PC, built around fast logging and a cle
 
 ## What Makes This Different
 
-There is no technical moat, and established baby-log apps (e.g. Huckleberry and Baby Tracker) cover much of the same logging. The strength lies in:
+There is no technical moat, and established baby-log apps cover much of the same logging. The strength lies in:
 
-- **Focus where the usage is:** sleep and meals are the entire core and get all the quality; diapers are a deliberate later addition, not a necessity now.
-- **Food catalogue and first foods:** you can see which foods the child has had, how often and when they were first logged — more precisely than the free-text notes in many existing apps.
-- **Safe AI by construction:** the AI only fills in a fixed schema that the user confirms, with no free-text route that could drift into advice. Most baby-log apps have no AI help in logging at all.
+- **Focus where the usage is:** sleep and meals make up the whole core and get all the quality; diapers are a deliberate later addition, not a necessity now.
+- **Food catalogue and first foods:** you can see which foods the child has had, how often and when they were first introduced — more precisely than free-text notes.
+- **Safe AI by construction:** the AI only fills in a fixed schema that the user confirms, with no free-text route that could drift into advice.
 - **Tested on a real child** in everyday life, not only against a requirements list.
 
 ## Who This Serves
@@ -51,7 +51,7 @@ There is no technical moat, and established baby-log apps (e.g. Huckleberry and 
 
 Three tiers, with no hard cuts:
 
-- **Tier 1, core (finished and polished):** login (including Demo login, which works fully locally) and child profile, sleep, meals with a food catalogue, a single combined seven-day overview (grouped list) with deletion of mis-logged entries, AI-assisted meal logging with a mock mode when no API key is set, and a consistent UI built on an existing component library.
+- **Tier 1, core (finished and polished):** login (including Demo login, which works fully locally); child profile; sleep; meals with a food catalogue; a single combined seven-day overview (grouped list) with deletion of mis-logged entries; AI-assisted meal logging with a mock mode when no API key is set; and a consistent UI built on an existing component library.
 - **Tier 2, nice to have, in priority order:** diaper changes (with colour and consistency); editing history entries (not just deletion); a weekly calendar grid and dashboard with simple statistics (an upgrade from the seven-day list view); a custom design system (an upgrade from the component library); growth logging; AI summaries and trend analysis (first sleep, then per area, then an overall picture with week-on-week comparison); AI logging for all entry types; AI suggestions for foods; switching between children; a food catalogue page; more charts; night mode, PWA and voice input.
 - **Tier 3, planned for later:** pumping, temperature, medication log, milestones, notes; several guardians; data export; free-text questions to the AI (needs its own safety review); assessment of medical-device regulation and privacy before any public launch.
 

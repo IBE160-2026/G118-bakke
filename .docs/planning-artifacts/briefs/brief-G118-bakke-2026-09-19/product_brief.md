@@ -10,7 +10,7 @@ language: nb
 
 ## Sammendrag
 
-Barneloggen er en responsiv webapplikasjon der foreldre raskt registrerer barnets søvn og måltider, ser dem samlet i en oversikt over siste uke og får hjelp av KI til å registrere og oppsummere. KI gir aldri medisinske råd. Prosjektet er et soloprosjekt i IBE160 (Programmering med KI), utvikles med KI som kodeassistent og skal være ferdig innen 10. desember 2026.
+Barneloggen er en responsiv webapplikasjon der foreldre raskt registrerer barnets søvn og måltider, ser dem samlet i en oversikt over siste uke og får hjelp av KI til å fylle ut og oppsummere registreringene. KI gir aldri medisinske råd. Prosjektet er et soloprosjekt i IBE160 (Programmering med KI), utvikles med KI som kodeassistent og skal være ferdig innen 10. desember 2026.
 
 Bakgrunnen er personlig. Forfatteren er forelder til et barn på ni måneder og registrerer oftest søvn og måltider. Barneloggen testes daglig på forfatterens eget barn.
 
@@ -33,11 +33,11 @@ En webapplikasjon for mobil, nettbrett og PC, bygget rundt rask registrering og 
 
 ## Hva gjør dette annerledes
 
-Det finnes ingen teknisk vollgrav, og etablerte babylogg-apper (f.eks. Huckleberry og Baby Tracker) dekker mye av samme registrering. Styrken ligger i:
+Det finnes ingen teknisk vollgrav, og etablerte babylogg-apper dekker mye av samme registrering. Styrken ligger i:
 
-- **Fokus der bruken er:** søvn og måltider er alt som er med i kjernen og får all kvalitet; bleier er en bevisst senere utvidelse, ikke en nødvendighet nå.
-- **Matvarekatalog og førstegangsmat:** man ser hvilke matvarer barnet har fått, hvor ofte og når de først ble registrert — mer presist enn de frie notatfeltene i mange eksisterende apper.
-- **Trygg KI av konstruksjon:** KI fyller kun ut et fast skjema som brukeren bekrefter, uten vei for fritekstsvar som kan gli over i råd. De fleste babylogg-apper har ingen KI-hjelp i registreringen.
+- **Fokus der bruken er:** søvn og måltider utgjør hele kjernen og får all kvalitet; bleier er en bevisst senere utvidelse, ikke en nødvendighet nå.
+- **Matvarekatalog og førstegangsmat:** man ser hvilke matvarer barnet har fått, hvor ofte og når de først ble introdusert — mer presist enn frie notatfelt.
+- **Trygg KI av konstruksjon:** KI fyller kun ut et fast skjema som brukeren bekrefter, uten mulighet for fritekstsvar som kan gli over i råd.
 - **Testet på et ekte barn** i den faktiske hverdagen, ikke bare mot en kravliste.
 
 ## Hvem dette er for
@@ -50,7 +50,7 @@ Det finnes ingen teknisk vollgrav, og etablerte babylogg-apper (f.eks. Huckleber
 
 Tre nivåer, uten harde kutt:
 
-- **Nivå 1, kjerne (ferdig og polert):** innlogging (også Demo-innlogging, som fungerer fullt ut lokalt) og barneprofil, søvn, måltider med matvarekatalog, én samlet sju-dagers oversikt (gruppert liste) med sletting av feilregistreringer, KI-assistert måltidsregistrering med mock-modus når ingen API-nøkkel er satt, og et konsistent grensesnitt bygget på et eksisterende komponentbibliotek.
+- **Nivå 1, kjerne (ferdig og polert):** innlogging (også Demo-innlogging, som fungerer fullt ut lokalt) og barneprofil; søvn; måltider med matvarekatalog; én samlet sju-dagers oversikt (gruppert liste) med sletting av feilregistreringer; KI-assistert måltidsregistrering med mock-modus når ingen API-nøkkel er satt; og et konsistent grensesnitt bygget på et eksisterende komponentbibliotek.
 - **Nivå 2, ønskelig, i prioritert rekkefølge:** bleieskift (med farge og konsistens); redigering av historikk (ikke bare sletting); ukekalender som rutenett og dashboard med enkel statistikk (oppgradering fra sju-dagers listevisning); eget designsystem (oppgradering fra komponentbibliotek); vekstregistrering; KI-oppsummering og trendanalyse (først søvn, så per område, så helhetsbilde med uke-mot-uke); KI-registrering for alle typer; KI-forslag for matvarer; bytte mellom barn; matvarekatalog-side; flere grafer; nattmodus, PWA og stemmeinput.
 - **Nivå 3, planlagt senere:** pumping, temperatur, medisinlogg, milepæler, notater; flere foresatte; dataeksport; frie spørsmål til KI (krever egen sikkerhetsvurdering); vurdering av regelverk for medisinsk utstyr og personvern før offentlig lansering.
 
@@ -74,7 +74,7 @@ Utenfor omfanget: alt som gir medisinske vurderinger, diagnoser eller doseringsr
 
 Utvikling og demo bruker fiktive data. Forfatteren bruker i tillegg eget barns faktiske registreringer til testing. Derfor:
 
-- Én applikasjon med to adskilte kontoer: en demokonto fylt med fiktive data (Demo-innlogging) og forfatterens egen konto med ekte data. Tilgangskontroll på serveren holder dem adskilt, og demoinnloggingen gir aldri tilgang til den andre kontoen.
+- Én applikasjon med to adskilte kontoer: en demokonto fylt med fiktive data (Demo-innlogging) og forfatterens egen konto med ekte data. Tilgangskontroll på serveren holder dem adskilt, og Demo-innloggingen gir aldri tilgang til den andre kontoen.
 - Ekte data holdes utenfor kildekode og seed-data.
 - API-nøkler eksponeres ikke i frontend.
 - KI-kall går via **OpenRouter** og sender kun det som trengs (ikke navn, bilder eller fødselsdato). Modell og leverandørens vilkår for datalagring og trening velges og sjekkes i arkitekturfasen.
