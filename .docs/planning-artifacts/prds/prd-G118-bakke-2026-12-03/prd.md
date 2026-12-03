@@ -231,6 +231,7 @@ A parent can delete a mis-logged Sleep Entry or Meal Entry directly from the 7-D
 - No in-place editing of an already-saved Sleep Entry or Meal Entry's values in v1 — only start/complete (sleep) and delete-and-re-log (both).
 - No shared/multi-guardian access in v1 — one account, one data owner. Tier 3.
 - No public launch in v1 — this PRD does not consider regulatory requirements (EU medical-device or privacy rules) for a public release; that review happens, if ever, before any launch outside the course context.
+- No monetization, subscription, or feature-gating — Barneloggen is free of this by design, distinguishing it from several established competitor apps named in the brief.
 
 ## 8. MVP Scope
 
