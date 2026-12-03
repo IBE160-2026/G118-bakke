@@ -1,5 +1,16 @@
 # Tillegg til produktbrief: Barneloggen
 
+## Oppdatering 2026-12-03: trimmet nivå 1 på grunn av tidsbegrensning
+
+Kursets opprinnelige frist (midten av november) er passert; gjenstående tid er om lag én uke. For å sikre at kjernen blir ferdig og testet, er følgende flyttet fra nivå 1 til nivå 2:
+
+- **Bleieskift** — helt ut av nivå 1. Forfatteren bruker ikke funksjonen selv lenger (se "Prioritering" nedenfor), og den var allerede den minst forankrede av de tre registreringstypene.
+- **Redigering av historikk** — nivå 1 har kun sletting av feilregistreringer; retting skjer ved å slette og registrere på nytt.
+- **Dashboard, enkel statistikk og ukekalender som rutenett** — slått sammen til én sju-dagers gruppert liste i nivå 1. Reservetrappen beskrevet nedenfor («ukerutenett, så dagsvisning, så gruppert liste») er dermed startpunktet for nivå 1, ikke en nødfallback hvis tiden blir knapp.
+- **Eget designsystem** — nedskalert til et konsistent grensesnitt bygget på et eksisterende komponentbibliotek (f.eks. shadcn/ui), i stedet for et egenbygget system.
+
+Uendret: søvn- og måltidsregistrering, KI-assistert måltidsutkast med mock-modus, og alle suksesskriterier knyttet til tidslogikk og KI-sikkerhet. Dette er fortsatt det brukeren faktisk bruker daglig og det kurset vekter høyest (KI-styring, 30 %).
+
 Detaljer som hører hjemme i PRD og arkitektur, ikke i selve briefen. Kilder: `Barneloggen_prosjektforslag.txt` og `.docs/brainstorming/brainstorm-barneloggen-scope-2026-09-19/brainstorm-intent.md` (fullstendig nivåinndeling, risikotabell og leveranseopplegg).
 
 ## Prioritering på brukerens egne ord

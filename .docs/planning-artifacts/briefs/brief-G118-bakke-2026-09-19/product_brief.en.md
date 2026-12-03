@@ -2,7 +2,7 @@
 title: "Product Brief: Barneloggen"
 status: final
 created: 2026-09-19
-updated: 2026-09-19
+updated: 2026-12-03
 language: en
 translation_of: product_brief.md
 ---
@@ -11,7 +11,7 @@ translation_of: product_brief.md
 
 ## Executive Summary
 
-Barneloggen is a responsive web application where parents quickly log their child's sleep, meals and diaper changes, see them together in a weekly calendar, and get help from AI to record and summarise. The AI never gives medical advice. It is a solo project in IBE160 (Programming with AI), developed with AI as a coding assistant and due by mid-November 2026.
+Barneloggen is a responsive web application where parents quickly log their child's sleep and meals, see them together in a view of the last week, and get help from AI to record and summarise. The AI never gives medical advice. It is a solo project in IBE160 (Programming with AI), developed with AI as a coding assistant and due by 10 December 2026.
 
 The background is personal. The author is the parent of a nine-month-old and mostly logs sleep and meals. Barneloggen is tested daily on the author's own child.
 
@@ -27,18 +27,18 @@ At nine months the child is moving on to solid food, and it becomes important to
 
 A web application for mobile, tablet and PC, built around fast logging and a clear overview.
 
-- **Logging:** sleep (with quality and rules against overlapping sleep, including across midnight), meals (with your own food catalogue and several foods per meal) and diaper changes (with colour and consistency).
-- **Overview:** a weekly calendar with seven days side by side, a dashboard, history and simple statistics.
+- **Logging:** sleep (with quality and rules against overlapping sleep, including across midnight) and meals (with your own food catalogue and several foods per meal).
+- **Overview:** a single combined view of the last seven days (a grouped list per day) with deletion of mis-logged entries.
 - **AI as a helper, not an adviser:** the user types a sentence such as "Emma ate half a banana and some oat porridge at 10 o'clock", and the AI proposes structured fields in a draft the user confirms. The AI never saves anything itself and does not invent amounts or foods.
 - **No medical advice:** the AI only describes recorded observations. The limit is built into feature design and response handling, not just a disclaimer.
 
 ## What Makes This Different
 
-There is no technical moat. The strength lies in:
+There is no technical moat, and established baby-log apps (e.g. Huckleberry and Baby Tracker) cover much of the same logging. The strength lies in:
 
-- **Focus where the usage is:** sleep and meals get the most quality. Diapers are included so the app is complete for most parents.
-- **Food catalogue and first foods:** you can see which foods the child has had, how often and when they were first logged.
-- **Safe AI by construction:** the AI only fills in a fixed schema that the user confirms, with no free-text route that could drift into advice.
+- **Focus where the usage is:** sleep and meals are the entire core and get all the quality; diapers are a deliberate later addition, not a necessity now.
+- **Food catalogue and first foods:** you can see which foods the child has had, how often and when they were first logged — more precisely than the free-text notes in many existing apps.
+- **Safe AI by construction:** the AI only fills in a fixed schema that the user confirms, with no free-text route that could drift into advice. Most baby-log apps have no AI help in logging at all.
 - **Tested on a real child** in everyday life, not only against a requirements list.
 
 ## Who This Serves
@@ -51,8 +51,8 @@ There is no technical moat. The strength lies in:
 
 Three tiers, with no hard cuts:
 
-- **Tier 1, core (finished and polished):** login (including Demo login) and child profile, sleep, meals with a food catalogue, diapers, weekly calendar, dashboard, history with editing and deletion, simple statistics, AI-assisted meal logging and a custom design system.
-- **Tier 2, nice to have, in priority order:** growth logging; AI summaries and trend analysis (first sleep, then per area, then an overall picture with week-on-week comparison); AI logging for all entry types; AI suggestions for foods; switching between children; a food catalogue page; more charts; night mode, PWA and voice input.
+- **Tier 1, core (finished and polished):** login (including Demo login, which works fully locally) and child profile, sleep, meals with a food catalogue, a single combined seven-day overview (grouped list) with deletion of mis-logged entries, AI-assisted meal logging with a mock mode when no API key is set, and a consistent UI built on an existing component library.
+- **Tier 2, nice to have, in priority order:** diaper changes (with colour and consistency); editing history entries (not just deletion); a weekly calendar grid and dashboard with simple statistics (an upgrade from the seven-day list view); a custom design system (an upgrade from the component library); growth logging; AI summaries and trend analysis (first sleep, then per area, then an overall picture with week-on-week comparison); AI logging for all entry types; AI suggestions for foods; switching between children; a food catalogue page; more charts; night mode, PWA and voice input.
 - **Tier 3, planned for later:** pumping, temperature, medication log, milestones, notes; several guardians; data export; free-text questions to the AI (needs its own safety review); assessment of medical-device regulation and privacy before any public launch.
 
 Out of scope: anything that gives medical assessments, diagnoses or dosage advice.
@@ -61,14 +61,15 @@ Out of scope: anything that gives medical assessments, diagnoses or dosage advic
 
 **For the user (tested on the author's own child):**
 - The user can log sleep or a meal in under 10 seconds, one-handed, on mobile.
-- The user sees last week's sleep and meals in the weekly calendar at a glance.
+- The user sees last week's sleep and meals in the seven-day overview at a glance.
 
 **For the project:**
-- Tier 1 is finished and polished in a published version by the feature freeze around 1 November, and a demo of about three minutes runs without errors on fictional data.
+- Tier 1 is finished and polished by the feature freeze around 10 December, and a demo of about three minutes runs without errors on fictional data.
+- The app runs locally per the README, without any of the group's own keys or paid accounts: without `OPENROUTER_API_KEY` the AI draft falls back to deterministic mock responses, and the Demo login requires no keys. A published version is a bonus, not a requirement.
 - Overlapping sleep is rejected in every test case, including across midnight.
 - AI meal drafts are correct or need at most one correction in at least 8 of 10 test sentences.
 - A fixed test set ("is this normal?") always gets an answer without assessment or advice.
-- The design is tidy and pleasant, including on mobile.
+- The design is checkably tidy: WCAG AA contrast, tap targets of at least 44×44 px, and logging works with no horizontal scrolling or overlap at a 360 px width.
 
 ## Privacy and Data
 
@@ -77,12 +78,13 @@ Development and demo use fictional data. The author also uses their own child's 
 - One application with two separate accounts: a demo account filled with fictional data (Demo login) and the author's own account with real data. Server-side access control keeps them apart, and the Demo login never gives access to the other account.
 - Real data stays out of source code and seed data.
 - API keys are not exposed in the frontend.
-- AI calls send only what is needed (no name, photo or date of birth), and the provider's terms on data retention and training are checked.
+- AI calls go through **OpenRouter** and send only what is needed (no name, photo or date of birth). The model and its provider's terms on data retention and training are chosen and checked in the architecture phase.
+- Without `OPENROUTER_API_KEY` the app runs in mock mode: the AI draft uses deterministic mock responses instead of a real model call. This lets the app be run and tested locally without a key, a paid account, or any network call to the provider.
 
 ## Open Questions
 
-- Technology choice and hosting are settled in the architecture phase.
-- Choice of AI provider, based on its terms for data retention and training.
+- Remaining technology choices (backend, frontend, hosting) are settled in the architecture phase.
+- Which model on OpenRouter to use, based on its terms for data retention and training.
 
 ## Vision
 
