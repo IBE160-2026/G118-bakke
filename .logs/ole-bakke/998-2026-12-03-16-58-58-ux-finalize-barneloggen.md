@@ -29,14 +29,13 @@ Workspace: `.docs/planning-artifacts/ux-designs/ux-G118-bakke-2026-12-03/`.
   - **New DESIGN.md tokens:** input, option, focus-ring, entry-row, button-link, scrim, lineHeight, plus a contrast table.
   - **New in EXPERIENCE.md:** a Data Labels table (nb → PRD values), required meal fields, a Modal Layers section, error/loading states, a checkable Accessibility Floor, and the rule that an entry is listed under the day it started.
 - 7 key-screen mockups plus the palette sheet are in `mockups/` and linked from the spines.
-- UX files not committed yet (only this log is committed).
+- Follow-up: "Lagret" badge set to 1.5 s (user). PRD FR-2 updated to "create, view, and edit" the Child profile, logged in the PRD memlog.
+- UX + PRD changes committed in `675d377`.
 
 ### Åpne punkter
-- PRD FR-2 says "create and view" for the Child profile. It must be updated to "create, view and edit" to match the UX decision.
 - Defaults Claude chose under the user's "fix the fixes" approval, still open to change:
   - error and loading copy
   - 10 s AI timeout
-  - ~3 s "Lagret" message
   - name + birth date required on the profile
   - field label "Hva spiste barnet?"
 - Next BMad step: `bmad-architecture`, in a fresh context. It decides the stack, the OpenRouter model and the component library. Use `architecture/technology.md` as input.
