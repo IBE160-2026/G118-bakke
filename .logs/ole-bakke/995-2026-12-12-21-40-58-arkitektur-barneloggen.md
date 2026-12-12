@@ -25,13 +25,14 @@ Kjøre `bmad-help` for å se hvor prosjektet står, og deretter `bmad-architectu
 - `## Stack` i PRODUCT.md er oppdatert.
 - Bivirkning: versjonssjekk-agenten tvangsavsluttet alle `node.exe`-prosesser på maskinen da den stoppet testserverne sine.
 - Lukket i issues.md: «Kjør `bmad-architecture`» og «Oppdater `## Stack` i PRODUCT.md».
+- Oppfølging samme kveld: brukeren bekreftet Railway for den ekte kontoen. AD-28 er nå `[ADOPTED]` med oppsett for backend, frontend og Postgres-template, privat nettverk og `cli backup`. Brukeren satte endelig frist til 2026-12-15, så feature freeze-datoen gjelder ikke lenger.
 - Arkitekturmappa og endringen i PRODUCT.md er ukommittert.
 
 ### Åpne punkter
-- Bekreft AD-28: skal den ekte kontoen bo på en Railway-instans (anbefalt, med Railway Postgres og backup) eller lokalt med `cli backup`?
+- Opprett Railway-kontoen (Hobby, 5 USD i måneden) og prosjektet når backend og frontend har Dockerfiler (AD-28).
 - Bekreft OpenRouter-modellen `mistralai/mistral-small-2603` med `cli ai-eval` når koden finnes. Kravet er minst 8 av 10 per måltidstype (SM-2). Alternativ er `google/gemini-3.5-flash-lite`.
 - Sett en kredittgrense på 5 USD på OpenRouter-nøkkelen (AD-20).
 - Oppgrader Next.js til sikkerhetsoppdateringen i 16.5.x som kommer etter 2026-12-15.
-- Design skjermen for å opprette første barn (`barn/ny`) og bildefeltet i barneprofilen med Impeccable (FR-2).
+- Design skjermen for å opprette første barn (prosess: utvid Dagsrytme-generatoren med Impeccable) (`barn/ny`) og bildefeltet i barneprofilen med Impeccable (FR-2).
 - Sjekk kursets vurderingsrubrikk (PRD åpent spørsmål 4) før epics og stories ferdigstilles.
 - Neste steg: `bmad-create-epics-and-stories` i et nytt kontekstvindu, med spinen som inndata.

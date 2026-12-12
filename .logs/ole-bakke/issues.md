@@ -12,10 +12,11 @@
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Design layout for bredde over 390 px (nettbrett/PC)
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Bytt tekstpila i «← sveip for tidligere» med et tegnet ikon
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Bestem om den forkastede BMad-UX-mappen `ux-G118-bakke-2026-12-03/` skal beholdes eller arkiveres
-- [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft AD-28: skal den ekte kontoen bo på en Railway-instans (anbefalt) eller lokalt med `cli backup`?
+- [x] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft AD-28: skal den ekte kontoen bo på en Railway-instans (anbefalt) eller lokalt med `cli backup`? (løst 2026-12-12: Railway)
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft OpenRouter-modellen `mistralai/mistral-small-2603` med `cli ai-eval` (minst 8 av 10 per måltidstype, SM-2). Alternativ er `google/gemini-3.5-flash-lite`
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Sett en kredittgrense på 5 USD på OpenRouter-nøkkelen (AD-20)
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Oppgrader Next.js til sikkerhetsoppdateringen i 16.5.x som kommer etter 2026-12-15
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Design skjermen for å opprette første barn (`barn/ny`) og bildefeltet i barneprofilen med Impeccable (FR-2)
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Sjekk kursets vurderingsrubrikk (PRD åpent spørsmål 4) før epics og stories ferdigstilles
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Kjør `bmad-create-epics-and-stories` i et nytt kontekstvindu, med ARCHITECTURE-SPINE.md som inndata
+- [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Opprett Railway-kontoen (Hobby) og prosjektet når backend og frontend har Dockerfiler (AD-28)
