@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T12:00:00Z",
+  "title": "Design System: Barneloggen",
+  "extensions": {
+    "colorMeta": {
+      "lilac-ground": {
+        "role": "neutral",
+        "displayName": "Lilac Ground",
+        "canonical": "oklch(96.3% 0.014 300)",
+        "tonalRamp": [
+          "#121114",
+          "#2a282e",
+          "#49464f",
+          "#6a6773",
+          "#8e8a97",
+          "#b2afba",
+          "#d5d3db",
+          "#efedf3"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#121212",
+          "#292929",
+          "#484848",
+          "#696969",
+          "#8c8c8c",
+          "#b1b1b1",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Night Violet Ink",
+        "canonical": "oklch(25.2% 0.054 290)",
+        "tonalRamp": [
+          "#110f1d",
+          "#28253d",
+          "#474266",
+          "#686193",
+          "#8b84b8",
+          "#b0abd5",
+          "#d3d0f0",
+          "#eeebff"
+        ]
+      },
+      "ink-sub": {
+        "role": "neutral",
+        "displayName": "Dusk Violet",
+        "canonical": "oklch(47.6% 0.053 293)",
+        "tonalRamp": [
+          "#120f1d",
+          "#29253c",
+          "#494265",
+          "#6a6191",
+          "#8d84b7",
+          "#b2abd4",
+          "#d4d0ef",
+          "#efebff"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline Lilac",
+        "canonical": "oklch(91.9% 0.025 299)",
+        "tonalRamp": [
+          "#121017",
+          "#2a2732",
+          "#494555",
+          "#6b657b",
+          "#8f889f",
+          "#b3aec1",
+          "#d6d2e0",
+          "#efecf8"
+        ]
+      },
+      "control-edge": {
+        "role": "neutral",
+        "displayName": "Control Edge",
+        "canonical": "oklch(58.5% 0.054 294)",
+        "tonalRamp": [
+          "#120f1d",
+          "#2a253c",
+          "#494165",
+          "#6b6091",
+          "#8e83b7",
+          "#b2aad4",
+          "#d5cfef",
+          "#efebff"
+        ]
+      },
+      "quiet-lilac": {
+        "role": "neutral",
+        "displayName": "Quiet Lilac",
+        "canonical": "oklch(93.4% 0.023 299)",
+        "tonalRamp": [
+          "#121016",
+          "#2a2731",
+          "#494554",
+          "#6b657a",
+          "#8f889e",
+          "#b3aec0",
+          "#d6d2df",
+          "#f0edf7"
+        ]
+      },
+      "navy": {
+        "role": "primary",
+        "displayName": "Rhythm Navy",
+        "canonical": "oklch(31.8% 0.113 271)",
+        "tonalRamp": [
+          "#090e2c",
+          "#192355",
+          "#303f8b",
+          "#485dc5",
+          "#6982ee",
+          "#94acff",
+          "#bdd1ff",
+          "#ddedff"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Warning Red",
+        "canonical": "oklch(50.0% 0.182 30)",
+        "tonalRamp": [
+          "#310000",
+          "#5d0000",
+          "#900000",
+          "#ba2d20",
+          "#e55646",
+          "#ff7e6a",
+          "#ffac99",
+          "#ffd2c3"
+        ]
+      },
+      "error-bg": {
+        "role": "tertiary",
+        "displayName": "Error Blush",
+        "canonical": "oklch(95.7% 0.018 17)",
+        "tonalRamp": [
+          "#161010",
+          "#302626",
+          "#524344",
+          "#786363",
+          "#9c8686",
+          "#beacac",
+          "#ded0d0",
+          "#f6ecec"
+        ]
+      },
+      "error-line": {
+        "role": "tertiary",
+        "displayName": "Error Rose Edge",
+        "canonical": "oklch(73.3% 0.099 20)",
+        "tonalRamp": [
+          "#240608",
+          "#481418",
+          "#78292e",
+          "#ac3f46",
+          "#d56468",
+          "#ef9494",
+          "#ffbfbe",
+          "#ffdfde"
+        ]
+      },
+      "error-ink": {
+        "role": "tertiary",
+        "displayName": "Error Wine",
+        "canonical": "oklch(41.6% 0.146 26)",
+        "tonalRamp": [
+          "#2b0001",
+          "#550004",
+          "#8b000d",
+          "#ba2b2b",
+          "#e5554e",
+          "#ff8378",
+          "#ffb5aa",
+          "#ffd8cf"
+        ]
+      },
+      "sleep-fill": {
+        "role": "secondary",
+        "displayName": "Periwinkle Søvn (fill)",
+        "canonical": "oklch(88.8% 0.055 275)",
+        "tonalRamp": [
+          "#0e101e",
+          "#23273e",
+          "#3e4569",
+          "#5c6596",
+          "#7e89bc",
+          "#a5afd9",
+          "#cbd3f3",
+          "#e7edff"
+        ]
+      },
+      "sleep-ink": {
+        "role": "secondary",
+        "displayName": "Periwinkle Søvn (ink)",
+        "canonical": "oklch(31.8% 0.113 271)",
+        "tonalRamp": [
+          "#090e2c",
+          "#192355",
+          "#303f8b",
+          "#485dc5",
+          "#6982ee",
+          "#94acff",
+          "#bdd1ff",
+          "#ddedff"
+        ]
+      },
+      "breast-fill": {
+        "role": "secondary",
+        "displayName": "Blush Amming (fill)",
+        "canonical": "oklch(91.4% 0.048 0)",
+        "tonalRamp": [
+          "#1b0d11",
+          "#382128",
+          "#603b46",
+          "#8a5867",
+          "#b07b8a",
+          "#cfa3af",
+          "#eccad3",
+          "#ffe7ed"
+        ]
+      },
+      "breast-ink": {
+        "role": "secondary",
+        "displayName": "Blush Amming (ink)",
+        "canonical": "oklch(37.1% 0.116 2)",
+        "tonalRamp": [
+          "#26030f",
+          "#4b0d25",
+          "#7c1e42",
+          "#b13161",
+          "#da5884",
+          "#f58caa",
+          "#ffbacf",
+          "#ffdbea"
+        ]
+      },
+      "bottle-fill": {
+        "role": "secondary",
+        "displayName": "Mint Flaske (fill)",
+        "canonical": "oklch(92.0% 0.042 162)",
+        "tonalRamp": [
+          "#08150e",
+          "#192e24",
+          "#2f5040",
+          "#48745e",
+          "#6b9881",
+          "#97bba8",
+          "#c1dccd",
+          "#e0f4e9"
+        ]
+      },
+      "bottle-ink": {
+        "role": "secondary",
+        "displayName": "Mint Flaske (ink)",
+        "canonical": "oklch(39.3% 0.090 153)",
+        "tonalRamp": [
+          "#001707",
+          "#013216",
+          "#07562b",
+          "#127d42",
+          "#43a265",
+          "#7ec492",
+          "#b0e3bd",
+          "#d4fadd"
+        ]
+      },
+      "solids-fill": {
+        "role": "secondary",
+        "displayName": "Apricot Fast føde (fill)",
+        "canonical": "oklch(92.4% 0.065 77)",
+        "tonalRamp": [
+          "#1a0f01",
+          "#372506",
+          "#5e4212",
+          "#876120",
+          "#ac8447",
+          "#ccab7d",
+          "#e9d0ad",
+          "#feecd2"
+        ]
+      },
+      "solids-ink": {
+        "role": "secondary",
+        "displayName": "Apricot Fast føde (ink)",
+        "canonical": "oklch(40.6% 0.089 61)",
+        "tonalRamp": [
+          "#200b00",
+          "#411f00",
+          "#6d3800",
+          "#9c5400",
+          "#c3782c",
+          "#dfa26e",
+          "#f9caa3",
+          "#ffe7ca"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Live sleep duration on the running sleep card only."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Barneloggen on sign-in only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen title; on Oversikt the status line itself."
+      },
+      "title-lg": {
+        "displayName": "Title Lg",
+        "purpose": "Primary button labels, Matkatalog heading, typed sentence."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings, secondary button labels, row titles."
+      },
+      "tile-time": {
+        "displayName": "Tile Time",
+        "purpose": "Start time on a day tile; heaviest weight in the system."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Field values and placeholders."
+      },
+      "body-sm": {
+        "displayName": "Body Sm",
+        "purpose": "Supporting text in Dusk Violet."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and chip-group questions."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Tab labels, week-row totals, meta lines."
+      },
+      "caption-sm": {
+        "displayName": "Caption Sm",
+        "purpose": "Detail line on a day tile."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "360px"
+      },
+      {
+        "name": "design",
+        "value": "390px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one navy action per screen; full-width 56px pill.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4\"/></svg><span>Emma våknet</span></button>",
+      "css": ".ds-btn-primary{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border:none;border-radius:9999px;background:#1f2a6b;color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:background .15s} .ds-btn-primary:hover{background:#18215a} .ds-btn-primary:active{background:#141b4b} .ds-btn-primary:focus-visible{outline:3px solid #1f2a6b;outline-offset:3px} .ds-btn-primary:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White pill with Control Edge outline for every non-primary action.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#221d3a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4\"/></svg><span>Skriv en setning</span></button>",
+      "css": ".ds-btn-secondary{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:1.5px solid #7d7699;border-radius:9999px;background:#fff;color:#221d3a;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s} .ds-btn-secondary:hover{background:#f4f1fb} .ds-btn-secondary:focus-visible{outline:3px solid #1f2a6b;outline-offset:3px}"
+    },
+    {
+      "name": "Delete Control",
+      "kind": "button",
+      "refersTo": "button-delete-on-role",
+      "description": "Visible 44px round delete target: white at 55% on a role row, Quiet Lilac on a white card.",
+      "html": "<div class=\"ds-del-demo\"><div class=\"ds-del-row\"><button class=\"ds-del ds-del-role\" aria-label=\"Slett\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6e1d3b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13\"/></svg></button></div><div class=\"ds-del-card\"><button class=\"ds-del ds-del-quiet\" aria-label=\"Slett\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5d5778\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 7h15 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13\"/></svg></button></div></div>",
+      "css": ".ds-del-demo{display:flex;gap:12px} .ds-del-row{padding:6px;background:#ffd6e1;border-radius:16px} .ds-del-card{padding:6px;background:#fff;border-radius:18px} .ds-del{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:none;border-radius:9999px;cursor:pointer;transition:background .15s} .ds-del-role{background:rgba(255,255,255,.55)} .ds-del-role:hover{background:rgba(255,255,255,.8)} .ds-del-quiet{background:#ebe6f7} .ds-del-quiet:hover{background:#ddd6f0} .ds-del:focus-visible{outline:3px solid #1f2a6b;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Label above a 52px white field; dashed role-ink edge when an AI draft lacks the value.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Våknet kl.</span><input class=\"ds-field-input\" value=\"14:30\"></label>",
+      "css": ".ds-field{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:8px;color:#221d3a} .ds-field-label{font-size:13px;font-weight:500} .ds-field-input{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;height:52px;padding:0 16px;border:1.5px solid #7d7699;border-radius:14px;background:#fff;color:#221d3a;font-size:16px} .ds-field-input:focus-visible{outline:none;border:2px solid #1f2a6b} .ds-field-input[aria-invalid=true]{border:2px solid #b42318} .ds-field-input.is-missing{border:2px dashed #6b3c08}"
+    },
+    {
+      "name": "Choice Chips",
+      "kind": "chip",
+      "refersTo": "chip-choice",
+      "description": "44px pill chips filling one row; selected takes the form's role fill, role-ink edge and a check.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">Rolig</button><button class=\"ds-chip\">Urolig</button><button class=\"ds-chip is-on\" aria-pressed=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f2a6b\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Ikke vurdert</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px} .ds-chip{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 12px;border:1.5px solid #7d7699;border-radius:9999px;background:#fff;color:#221d3a;font-size:13.5px;font-weight:500;cursor:pointer} .ds-chip:hover{background:#f4f1fb} .ds-chip:focus-visible{outline:3px solid #1f2a6b;outline-offset:2px} .ds-chip.is-on{background:#cfd8ff;border:2px solid #1f2a6b;color:#1f2a6b;font-weight:600}"
+    },
+    {
+      "name": "Day Tile",
+      "kind": "custom",
+      "refersTo": "tile-breast",
+      "description": "The magnet: one logged event in its role colour; the live sleep adds a dashed edge.",
+      "html": "<div class=\"ds-tiles\"><div class=\"ds-tile ds-tile-breast\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6e1d3b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c3 4 6 7.3 6 11a6 6 0 0 1-12 0c0-3.7 3-7 6-11z\"/></svg><b>11:30</b><span>Amming</span><small>12 min</small></div><div class=\"ds-tile ds-tile-sleep is-live\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f2a6b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg><b>13:05</b><span>Søvn</span><small>pågår</small></div></div>",
+      "css": ".ds-tiles{display:flex;gap:10px;padding:16px;background:#fff} .ds-tile{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;width:94px;height:104px;box-sizing:border-box;padding:12px 14px;border-radius:16px;display:flex;flex-direction:column} .ds-tile b{margin-top:auto;font-size:16px;font-weight:700} .ds-tile span{font-size:12px;font-weight:500} .ds-tile small{font-size:11px} .ds-tile-breast{background:#ffd6e1;color:#6e1d3b} .ds-tile-sleep{background:#cfd8ff;color:#1f2a6b} .ds-tile.is-live{border:2px dashed #1f2a6b}"
+    },
+    {
+      "name": "Add Tile",
+      "kind": "button",
+      "refersTo": "add-tile",
+      "description": "Solid role tile as an add action; never dashed.",
+      "html": "<button class=\"ds-add ds-add-breast\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6e1d3b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c3 4 6 7.3 6 11a6 6 0 0 1-12 0c0-3.7 3-7 6-11z\"/></svg><i><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6e1d3b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14 M5 12h14\"/></svg></i><span>Amming</span></button>",
+      "css": ".ds-add{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;position:relative;width:110px;height:76px;padding:12px 14px;border:none;border-radius:18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;font-size:14px;font-weight:600;cursor:pointer;transition:filter .15s} .ds-add i{position:absolute;top:12px;right:14px} .ds-add-breast{background:#ffd6e1;color:#6e1d3b} .ds-add:hover{filter:brightness(.97)} .ds-add:focus-visible{outline:3px solid #1f2a6b;outline-offset:3px}"
+    },
+    {
+      "name": "Week Row",
+      "kind": "card",
+      "refersTo": "week-row",
+      "description": "One day on the 06→06 clock axis in two lanes: meal marks above, sleep bands on a quiet track below.",
+      "html": "<div class=\"ds-week\"><div class=\"ds-week-head\"><b>Fre 11.</b><span>13 t 50 søvn · 7 mål</span></div><div class=\"ds-lanes\"><div class=\"ds-meals\"><i class=\"ds-m ds-m-bottle\" style=\"left:2%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:9%\"></i><i class=\"ds-m ds-m-breast\" style=\"left:22%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:27%\"></i><i class=\"ds-m ds-m-bottle\" style=\"left:40%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:49%\"></i><i class=\"ds-m ds-m-breast\" style=\"left:54%\"></i></div><div class=\"ds-track\"><i class=\"ds-band\" style=\"left:13%;width:7%\"></i><i class=\"ds-band\" style=\"left:29%;width:8%\"></i><i class=\"ds-band\" style=\"left:54%;width:46%\"></i></div></div></div>",
+      "css": ".ds-week{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;width:340px;height:56px;box-sizing:border-box;padding:6px 14px 0;background:#fff;border-radius:16px;color:#221d3a} .ds-week-head{display:flex;justify-content:space-between;height:20px;align-items:center} .ds-week-head b{font-size:13px;font-weight:600} .ds-week-head span{font-size:12px;color:#5d5778} .ds-lanes{position:relative} .ds-meals{position:relative;height:14px;margin-top:0} .ds-track{position:relative;height:8px;margin-top:2px;background:#ebe6f7;border-radius:3px} .ds-band{position:absolute;top:-1px;height:10px;min-width:20px;box-sizing:border-box;background:#cfd8ff;border:1.2px solid #1f2a6b;border-radius:3px} .ds-m{position:absolute;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;border-width:1.5px;border-style:solid} .ds-m-breast{width:10px;height:10px;border-radius:50%;background:#ffd6e1;border-color:#6e1d3b} .ds-m-bottle{width:7px;height:14px;border-radius:3px;background:#cdeedc;border-color:#14532d} .ds-m-solids{width:10px;height:10px;border-radius:1.5px;background:#ffe1b6;border-color:#6b3c08}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Four tabs; active item navy on a Quiet Lilac pill.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"is-on\" aria-current=\"page\"><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16 M4 12h16 M4 18h10\"/></svg></i>Oversikt</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg></i>Søvn</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 13.5v8 M12 13.5c-2.6 0-4.2-2.3-4.2-5.2S9.4 3 12 3s4.2 2.4 4.2 5.3-1.6 5.2-4.2 5.2z\"/></svg></i>Mat</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5\"/></svg></i>Profil</a></nav>",
+      "css": ".ds-tabs{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;display:flex;height:70px;background:#fff;border-top:1px solid #e6e1f3} .ds-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;color:#5d5778;font-size:12px;text-decoration:none;cursor:pointer} .ds-tabs i{display:flex;justify-content:center;width:60px;height:32px;align-items:center;border-radius:9999px} .ds-tabs a:hover{color:#221d3a} .ds-tabs a:focus-visible{outline:3px solid #1f2a6b;outline-offset:-3px} .ds-tabs a.is-on{color:#1f2a6b;font-weight:600} .ds-tabs a.is-on i{background:#ebe6f7}"
+    },
+    {
+      "name": "Error Banner",
+      "kind": "card",
+      "refersTo": "banner-error",
+      "description": "Says what failed, what is kept, and what to do next.",
+      "html": "<div class=\"ds-banner\" role=\"alert\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8a1c1c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7.5v5.5 M12 16.5v.01\"/></svg><div><b>Fikk ikke lagret</b><p>Utkastet er tatt vare på. Sjekk nettet.</p></div></div>",
+      "css": ".ds-banner{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:10px;padding:16px;background:#fdecec;border:1.5px solid #e08f8f;border-radius:18px;color:#8a1c1c} .ds-banner b{font-size:15px;font-weight:600} .ds-banner p{margin:4px 0 0;font-size:13px;line-height:19px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dagsrytme Board",
+    "overview": "Barneloggen shows a baby's day the way a Norwegian barnehage shows it on a rhythm board on the wall: as a row of coloured magnets in time order. Each logged event is a magnet tile with a pictogram, its time and one detail. The parent reads the day as a sequence. It is never laid out as a table, a stats hero or a dashboard. The week uses the same language at a smaller size: each day is a white row on a 06→06 clock axis, with sleep drawn as bands of real length and meals as small shaped magnets.\n\nThe ground is a pale lilac with white work surfaces and deep navy-violet ink. Colour belongs to four entry roles (Søvn, Amming, Flaske, Fast føde). Each role has a soft fill and a dark ink of the same hue, and everything else stays neutral. The density suits one thumb: 44 px is the smallest target, the primary action is a full-width 56 px pill, and each screen has a single clear next step. The type is Lexend throughout, with tabular numerals, because the content is mostly times and durations.\n\nThe surfaces are flat. Depth comes from tone (lilac ground, then white surface, then role fill) and never from shadow. A dashed border has one meaning: provisional. It marks the live sleep, an unsaved AI draft, a missing value or an empty slot.",
+    "keyCharacteristics": [
+      "The role tile is the unit everywhere: the day band, add actions, the meal-type picker, day entry rows and the week marks.",
+      "Four role colour pairs (fill and ink). Everything that is not a role is lilac, white or navy.",
+      "There is exactly one navy primary action per screen, as a full-width pill.",
+      "Dashed means provisional. Solid means committed or actionable.",
+      "Flat tonal layering with no shadows.",
+      "Lexend at weights 400–700, with tabular numerals on every number.",
+      "Light mode only. Norwegian bokmål copy."
+    ],
+    "rules": [
+      {
+        "name": "The Roles Only Rule",
+        "body": "A role colour means its role and nothing else. Navigation selection, the avatar, badges, and info surfaces use Quiet Lilac with navy, never a role fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Navy Rule",
+        "body": "Each screen has one navy filled action. Every other action is a white pill with a Control Edge outline. A navy underlined text link is reserved for leaving the session (\"Logg ut\").",
+        "section": "colors"
+      },
+      {
+        "name": "The Control Edge Rule",
+        "body": "A control boundary uses Control Edge (3:1 or more). Hairline Lilac is decorative and never marks something the user can tap.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Time Rule",
+        "body": "Every number is set with tabular numerals, so times and durations line up down a column and across tiles.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "All text is sentence case in bokmål. There is no uppercase and no tracking-out. Section headings are plain titles, never eyebrows.",
+        "section": "typography"
+      },
+      {
+        "name": "The 06→06 Rule",
+        "body": "The week is read on a clock axis from 06:00 to 06:00 the next day. A sleep is a band whose length is its real duration (with a 20px minimum so short naps stay visible), and a night sleep is shown under the day it started.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Board Rule",
+        "body": "Magnets lie flat on the board. If a surface needs to stand out, change its tone or its edge and never add a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Dashed Means Provisional Rule",
+        "body": "A dashed border marks only the live sleep, an unsaved AI draft, a value missing from a draft, or an empty slot. Add actions and committed entries are always solid.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give every logged event a role tile: role fill, role-ink pictogram and text, with the time as the heaviest line.",
+      "**Do** keep one full-width navy pill (56px) as the single primary action on a screen.",
+      "**Do** draw control boundaries in Control Edge and keep Hairline Lilac for decoration.",
+      "**Do** use a dashed edge for provisional states only: the live sleep, an unsaved draft, a missing draft value, an empty slot.",
+      "**Do** mark week meals by shape as well as colour: circle, tall pill, square, each with a role-ink edge.",
+      "**Do** set every number in tabular Lexend and keep all copy in sentence-case bokmål.",
+      "**Do** keep every tap target at 44×44 px or larger, and draw it: a delete control is a visible 44px circle, never a bare icon."
+    ],
+    "donts": [
+      "**Don't** use a role colour for navigation, badges, avatars or decoration. Use Quiet Lilac with navy.",
+      "**Don't** add shadows. Depth is tonal.",
+      "**Don't** dash an add action or a saved entry.",
+      "**Don't** turn the day into a table, a stats hero or a pastel card feed with icon lists. The day is a sequence of tiles.",
+      "**Don't** add uppercase eyebrows or kickers above section titles.",
+      "**Don't** use a dark background. Tier 1 is light only."
+    ]
+  }
+}
