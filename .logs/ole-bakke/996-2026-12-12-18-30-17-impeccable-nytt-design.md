@@ -28,7 +28,7 @@ Finne neste steg i BMad (`/bmad-help`), og deretter gå tilbake fra arkitektur t
 - Viktige review-fikser: ukerader på en klokkeakse 06→06 med eget spor for søvn og måltider og formkoding (ikke bare farge), rollefarger brukes bare til roller, 44 px sletteknapper, og demodataene er konsistente (fre 11.: 13 t 50 min · 7 måltider).
 - Lukket i `issues.md`: «Kjør /impeccable init», «Velg én av de 6 designretningene» og «direction contract + DESIGN.md».
 - Detektoren (`impeccable detect`) leser ikke SVG og ga `[]`, så det finnes ingen detektordekning.
-- Ingenting av design-arbeidet er committet: `PRODUCT.md`, `DESIGN.md`, `.impeccable/` og designmappen.
+- Designarbeidet er committet på main som `a92c5bb`: `PRODUCT.md`, `DESIGN.md`, `.impeccable/` (design.json, surface brief) og designmappen, til sammen 39 filer. Det er ikke pushet. Runtime-mappene review/, mocks/ og questions/ ignorerer seg selv.
 
 ### Åpne punkter
 - Oppdater `## Stack` i `PRODUCT.md` når `bmad-architecture` har valgt stack. Arkitekturen skal bruke ny `DESIGN.md` i roten, ikke BMad-versjonen i `.docs/…/ux-G118-bakke-2026-12-03/`.
