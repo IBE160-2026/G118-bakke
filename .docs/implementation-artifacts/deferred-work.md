@@ -7,6 +7,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-1-a-guard-that-only-keeps-what-the-sentence-says.md`
   summary: (RESOLVED 2026-12-13 in Story 3.1: inflection_bases() merge rule, see spec-3-1) Decide the canonical food name when a confirmed AI draft keeps a definite or plural form ("bananen", "bananer") so the catalog does not split one food into two.
   evidence: Blind Hunter review: the guard keeps the provider's sentence-matched words and `normalize_name()` does not strip suffixes; Story 3.1's upsert keys on `normalize_name()` only.
+  resolved: Story 3.1 (2026-12-13) -- the food upsert merges inflected forms with `inflection_bases()` ("banan" and "bananene" share one food, named by the spelling logged first; `test_inflected_forms_share_one_food`); see `spec-3-1-meal-entries-with-one-create-contract.md`. Resolution line added by retro action 5.
 
 - source_spec: `.docs/implementation-artifacts/spec-1-2-dagsrytme-look-and-shared-controls.md`
   summary: Add DESIGN.md frontmatter tokens for the sizes the components hard-code (header subline 14/400, chip text 13.5/500, avatar initials 18/600 and 28/600, confirm title 14/600, secondary heights 48 and 44, pressed-state mix ratios), then switch the components to them.
@@ -99,10 +100,12 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-6-create-an-account-in-the-app.md`
   summary: Bring the spine in line with open signup: AD-20 still says "There is no IP-based limiting" and that Next adds no X-Forwarded-For, and the out-of-scope list (and the Railway section) still says the one Real Account is created only by CLI.
   evidence: Blind Hunter review of Story 1.6; AD-6 was amended 2026-12-13, but the build was not allowed to edit `.docs/planning-artifacts/`. Sign-up now has a per-IP limit (rightmost X-Forwarded-For, IPv6 per /64) plus a global cap of 50/h.
+  resolved: 2026-12-13 (`fe98225`, then `7f51add`) -- spine AD-6 is "Cookie session, demo login and open signup"; AD-20 has the signup limits (10/h per IP, 50/h global) and the X-Real-IP rule; the Real Account line names `/registrer`; the out-of-scope list says "IP-based rate limiting beyond signup". Resolution line added by retro action 5.
 
 - source_spec: `.docs/implementation-artifacts/spec-1-6-create-an-account-in-the-app.md`
   summary: On Railway, check that the per-IP sign-up key is the real client: two sign-ups from different networks land in different buckets, and a forged X-Forwarded-For does not escape the bucket.
   evidence: Story 1.6 confirmed locally that the Next rewrite passes X-Forwarded-For through unchanged and adds none; whether Railway's edge appends the client IP as the rightmost entry is unverified without a deploy (Story 6.3). If it does not, the global cap (50/h) is the only bound. Unverified severity: medium.
+  resolved: Story 6.3 (2026-12-13, `7f51add`) -- on Railway a forged X-Forwarded-For reached the backend as the rightmost entry (11 requests, all 409), so `client_ip` now prefers X-Real-IP, which Railway's edge overwrites; after redeploy the same forged requests gave 10 x 409 then 429. Test `test_client_ip_prefers_x_real_ip`. Resolution line added by retro action 5.
 
 - source_spec: `.docs/implementation-artifacts/spec-retro-7-retry-safe-child-create.md`
   summary: After a lost reply on `/barn/ny`, editing a field before "Prøv igjen" sends a new id (AD-26 drops it after any edit), so a second, hidden child can be created; the earliest child stays active and children cannot be deleted. Fix idea: while the form holds an unconfirmed id and the content changed, GET that id and PATCH the change instead of a new POST.
