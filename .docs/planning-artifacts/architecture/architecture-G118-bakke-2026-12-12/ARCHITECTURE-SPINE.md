@@ -488,6 +488,7 @@ erDiagram
 | FR-13…FR-15 AI Draft | `ai_draft` | AD-10, AD-12, AD-13, AD-15 |
 | FR-16 Mock Mode and fallback | `ai_draft/providers`, config | AD-14, AD-18, AD-19 |
 | FR-17 7-Day Overview | `overview` + `lib/time.ts` | AD-7, AD-25 |
+| FR-19, FR-20 Diapers (added 2026-12-13, Epic 7 course correction) | `diapers` (same slice shape as `sleep`), overview UI | AD-5, AD-7, AD-9, AD-25, AD-26 |
 | PRD §5 error and empty states | all slices | AD-16, AD-26 |
 | PRD §5 360 px, WCAG AA | frontend | AD-22, AD-23 |
 | PRD §6.2 privacy and deployment | `ai_draft`, `identity`, Railway | AD-5, AD-15, AD-28 |

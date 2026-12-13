@@ -3,19 +3,25 @@ import { useId } from "react";
 import { Pictogram } from "@/components/pictograms";
 import { Button } from "@/components/ui/button";
 import { ROLE_CLASS, ROLE_NAME, ROLE_PICTOGRAM, type Role } from "@/components/ui/roles";
-import { HOME_PATH, MEAL_NEW_PATH } from "@/lib/routes";
+import { DIAPER_NEW_PATH, HOME_PATH, MEAL_NEW_PATH } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-const ADD_ROLES = ["breastfeeding", "bottle", "solids"] as const satisfies readonly Role[];
+const MEAL_ROLES = ["breastfeeding", "bottle", "solids"] as const satisfies readonly Role[];
+const ADD_ROLES = [...MEAL_ROLES, "diaper"] as const satisfies readonly Role[];
 
 /** The manual meal form with `type` picked, returning to Oversikt. */
-export const addMealHref = (type: (typeof ADD_ROLES)[number]) => `${MEAL_NEW_PATH}?type=${type}&steg=skjema&fra=${HOME_PATH}`;
+export const addMealHref = (type: (typeof MEAL_ROLES)[number]) => `${MEAL_NEW_PATH}?type=${type}&steg=skjema&fra=${HOME_PATH}`;
+/** The diaper form, returning to Oversikt (Story 7.5). */
+export const ADD_DIAPER_HREF = `${DIAPER_NEW_PATH}?fra=${HOME_PATH}`;
+const addHref = (role: (typeof ADD_ROLES)[number]) => (role === "diaper" ? ADD_DIAPER_HREF : addMealHref(role));
 /** The sentence step of `/mat/ny`, returning to Oversikt. */
 export const SENTENCE_HREF = `${MEAL_NEW_PATH}?fra=${HOME_PATH}`;
 
 /**
- * "Legg til" (generator `add_row`): three equal 76 px add tiles in solid role fill (pictogram
- * top left, "+" top right, role name at the bottom), then the 48 px secondary "Skriv en setning".
+ * "Legg til" (generator `add_row`): four equal 76 px add tiles in solid role fill (pictogram
+ * top left, "+" top right, role name at the bottom), Amming, Flaske, Fast føde and Bleie, then
+ * the 48 px secondary "Skriv en setning". Four in a row from a 480 px viewport; narrower, a
+ * 2×2 grid, so "Fast føde" never truncates and the page never scrolls sideways at 360 px.
  */
 export function AddRow() {
   const headingId = useId();
@@ -24,13 +30,13 @@ export function AddRow() {
       <h2 id={headingId} className="px-2 text-title text-ink">
         Legg til
       </h2>
-      <ul className="mt-1.5 grid grid-cols-3 gap-tile-gap">
+      <ul data-slot="add-row" className="mt-1.5 grid grid-cols-2 gap-tile-gap min-[480px]:grid-cols-4">
         {ADD_ROLES.map((role) => {
           const name = ROLE_NAME[role];
           return (
             <li key={role} className="min-w-0">
               <Link
-                href={addMealHref(role)}
+                href={addHref(role)}
                 aria-label={`Legg til ${name.toLowerCase()}`}
                 data-slot="add-tile"
                 className={cn(

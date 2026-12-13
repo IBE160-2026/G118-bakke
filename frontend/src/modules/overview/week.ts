@@ -2,7 +2,8 @@
 import type { Role } from "@/components/ui/roles";
 import { HOME_PATH } from "@/lib/routes";
 import { axisOffset, dayKey, formatHoursMinutes, formatWeekRowDay } from "@/lib/time";
-import type { Meal, Overview, Sleep } from "./api";
+import { diaperCount } from "@/modules/diapers/messages";
+import type { Diaper, Meal, Overview, Sleep } from "./api";
 import { totalMinutes } from "./hooks";
 
 /** Smallest distance between two meal mark centres in a week row (DESIGN.md Week Row). */
@@ -12,7 +13,7 @@ export const BAND_MIN_PX = 20;
 
 /** A sleep band on the 06→06 axis, as fractions of the axis (0 = 06:00, 1 = the next 06:00). */
 export type WeekBand = { id: string; left: number; right: number; live: boolean };
-/** A meal mark on the axis: its role (the shape) and the fraction of its start. */
+/** A meal or diaper mark on the axis: its role (the shape) and the fraction of its time. */
 export type WeekMark = { id: string; role: Exclude<Role, "sleep">; at: number };
 
 export type WeekRowData = {
@@ -20,10 +21,10 @@ export type WeekRowData = {
   day: string;
   /** "Fre 11." */
   label: string;
-  /** "11 t 50 søvn · 5 mål" (zero totals on an empty day). */
+  /** "11 t 50 søvn · 5 mål · 6 bleier" (zero totals on an empty day). */
   totals: string;
   bands: WeekBand[];
-  /** In start order; the CSS position pushes close marks apart (markTerms). */
+  /** Meals and diapers in time order; the CSS position pushes close marks apart (markTerms). */
   marks: WeekMark[];
 };
 
@@ -33,7 +34,8 @@ const byStart = <T extends { id: string; started_at: string }>(a: T, b: T) =>
 /**
  * One row for each of the 6 days before today, newest first (today is the day band).
  * `days` are useOverview's 7 window days, oldest first, today last. Entries are grouped by
- * `dayKey(started_at)`, so a night sleep is drawn whole under the day it started. The open
+ * `dayKey(started_at)` (a diaper by `changed_at`), so a night sleep is drawn whole under the day
+ * it started. Meals and diapers share the meal lane in time order. The open
  * sleep (never in `sleeps[]`) is drawn from its start to `now` when it started on one of these
  * days, and does not count in the total, which sums the server's `duration_minutes`.
  */
@@ -48,6 +50,7 @@ export function weekRows(overview: Overview, days: readonly string[], now: Date)
         .filter((s) => s.ended_at !== null && s.id !== open?.id && onDay(s))
         .sort(byStart);
       const meals: Meal[] = overview.meals.filter(onDay).sort(byStart);
+      const diapers: Diaper[] = overview.diapers.filter((d) => dayKey(d.changed_at) === day);
       const band = (s: Sleep, live: boolean): WeekBand => {
         const left = axisOffset(day, s.started_at);
         return { id: s.id, left, right: Math.max(left, axisOffset(day, s.ended_at ?? now)), live };
@@ -57,14 +60,19 @@ export function weekRows(overview: Overview, days: readonly string[], now: Date)
       return {
         day,
         label: formatWeekRowDay(day),
-        totals: `${formatHoursMinutes(totalMinutes(sleeps))} søvn · ${meals.length} mål`,
+        totals: `${formatHoursMinutes(totalMinutes(sleeps))} søvn · ${meals.length} mål · ${diaperCount(diapers.length)}`,
         bands,
-        marks: meals.map((m) => ({ id: m.id, role: m.meal_type, at: axisOffset(day, m.started_at) })),
+        marks: [
+          ...meals.map((m) => ({ id: m.id, role: m.meal_type, time: m.started_at })),
+          ...diapers.map((d) => ({ id: d.id, role: "diaper" as const, time: d.changed_at })),
+        ]
+          .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+          .map(({ id, role, time }) => ({ id, role, at: axisOffset(day, time) })),
       };
     });
 }
 
-/** No sleep or meal on any of the rows' days: the week section shows its empty card. */
+/** No sleep, meal or diaper on any of the rows' days: the week section shows its empty card. */
 export function weekIsEmpty(rows: readonly WeekRowData[]): boolean {
   return rows.every((r) => r.bands.length === 0 && r.marks.length === 0);
 }

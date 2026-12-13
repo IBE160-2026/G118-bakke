@@ -80,6 +80,15 @@ development_status:
   6-3-real-daily-use-on-railway-with-a-backup: done
   6-4-confirm-the-real-ai-model: done
   epic-6-retrospective: done
+
+  epic-7: done
+  7-1-diaper-entries-in-the-api: done
+  7-2-demo-diapers-for-four-weeks: done
+  7-3-the-bleie-role-in-dagsrytme: done
+  7-4-log-a-diaper-change-on-the-bleie-tab: done
+  7-5-diapers-on-the-board-the-week-and-the-day-view: done
+  7-6-journeys-readme-and-demo-script-with-diapers: done
+  epic-7-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-bestem-om-demokontoen-skal-være-skrivbar"
     epic: 1

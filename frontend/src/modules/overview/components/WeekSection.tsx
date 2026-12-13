@@ -13,11 +13,14 @@ export const WEEK_COPY = {
 } as const;
 
 // Week marks (generator `mark`, DESIGN.md): shape carries the role as well as colour, each
-// with a role-ink edge. Amming a 10 px circle, flaske a 7×14 tall pill, fast føde a 10 px square.
+// with a role-ink edge. Amming a 10 px circle, flaske a 7×14 tall pill, fast føde a 10 px square,
+// bleie a 10 px droplet (a square with one sharp corner turned to point up). Diapers share the
+// meal lane with meals (Story 7.5).
 const MARK_SHAPE: Record<Exclude<Role, "sleep">, string> = {
   breastfeeding: "size-2.5 rounded-full",
   bottle: "h-3.5 w-[7px] rounded-[3px]",
   solids: "size-2.5 rounded-[1.5px]",
+  diaper: "size-2.5 -rotate-45 rounded-[50%_0_50%_50%]",
 };
 
 function MarkShape({ role, className, style }: { role: Role; className?: string; style?: CSSProperties }) {
@@ -37,18 +40,21 @@ const LEGEND: ReadonlyArray<[Role, string]> = [
   ["breastfeeding", "amming"],
   ["bottle", "flaske"],
   ["solids", "fast føde"],
+  ["diaper", "bleie"],
 ];
 
 /**
  * The legend on its own line under the heading (generator `week_legend`): each mark centred in
- * an 18 px slot, the label 4 px after it, 16 px between items. Decorative: the rows' lanes are too.
+ * a slot as wide as it is (18 px for the sleep band, 12 px for the others), the label 4 px after
+ * it, 10 px between items, so all five fit on one line from 360 px. Below that it wraps whole
+ * items. Decorative: the rows' lanes are too.
  */
 function Legend() {
   return (
-    <ul aria-hidden="true" data-slot="week-legend" className="mt-px flex flex-wrap gap-x-4 px-inset text-[11.5px] leading-4 text-ink-sub">
+    <ul aria-hidden="true" data-slot="week-legend" className="mt-px flex flex-wrap gap-x-2.5 px-inset text-[11.5px] leading-4 text-ink-sub">
       {LEGEND.map(([role, label]) => (
-        <li key={role} className="flex h-4 items-center gap-1">
-          <span className="flex w-[18px] shrink-0 justify-center">
+        <li key={role} className="flex h-4 shrink-0 items-center gap-1 whitespace-nowrap">
+          <span className={cn("flex shrink-0 justify-center", role === "sleep" ? "w-[18px]" : "w-3")}>
             <MarkShape role={role} />
           </span>
           {label}

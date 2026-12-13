@@ -21,13 +21,19 @@ export type ChoiceChipsProps<T extends string> = {
   hideLabel?: boolean;
   /** Error help below the chips (Error Wine 12/500); marks the group invalid and describes each chip. */
   error?: string;
+  /**
+   * Equal columns that wrap onto more rows, for a set too long for one row at 360 px (the five
+   * diaper colours). Default: one row, widths weighted by label length.
+   */
+  columns?: number;
   className?: string;
 };
 
 /**
  * 44 px pill choice chips sharing one row with 8 px gaps (UX-DR8). Native radios, so arrow
  * keys move the selection. Widths are weighted by label length like the design generator,
- * and every chip may shrink, so a row never forces horizontal scroll at 360 px.
+ * and every chip may shrink, so a row never forces horizontal scroll at 360 px. With `columns`
+ * the chips sit in an equal-width grid instead and wrap onto a second row.
  */
 export function ChoiceChips<T extends string>({
   label,
@@ -39,6 +45,7 @@ export function ChoiceChips<T extends string>({
   disabled = false,
   hideLabel = false,
   error,
+  columns,
   className,
 }: ChoiceChipsProps<T>) {
   const autoName = useId();
@@ -55,14 +62,17 @@ export function ChoiceChips<T extends string>({
       <span id={labelId} className={hideLabel ? "sr-only" : "text-label text-ink"}>
         {label}
       </span>
-      <div className="flex w-full gap-tile-gap">
+      <div
+        className={columns ? "grid w-full gap-tile-gap" : "flex w-full gap-tile-gap"}
+        style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
+      >
         {options.map((option) => {
           const selected = option.value === value;
           return (
             <label
               key={option.value}
               data-selected={selected || undefined}
-              style={{ flexGrow: Math.max(option.label.length, 6) + (selected ? 4 : 0) }}
+              style={columns ? undefined : { flexGrow: Math.max(option.label.length, 6) + (selected ? 4 : 0) }}
               className={cn(
                 "flex h-(--chip-choice-height) min-w-0 basis-0 items-center justify-center gap-1.5 rounded-(--chip-choice-rounded) px-3 text-[13.5px] transition-colors",
                 "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy",

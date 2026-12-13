@@ -2,6 +2,8 @@
 stepsCompleted: [1, 2, 3, 4]
 status: final
 updated: '2026-12-13'
+courseCorrections:
+  - '2026-12-13: Epic 7 (diaper logging) moved from Tier 2 into this release at the author''s request; built on branch feature/bleier'
 inputDocuments:
   - .docs/planning-artifacts/prds/prd-G118-bakke-2026-12-03/prd.md
   - .docs/planning-artifacts/prds/prd-G118-bakke-2026-12-03/addendum.md
@@ -49,6 +51,8 @@ FR-15: The AI never invents an amount, food or duration the sentence did not sta
 FR-16: When `OPENROUTER_API_KEY` is not set, the system returns deterministic mock drafts, so the whole entry flow (including Demo login) works with no key, no paid account and no network call to the provider. A fresh checkout with no `.env` can complete UJ-1 end to end. `.env.example` at the repo root documents every variable and marks the key optional. A failed or timed-out live AI call falls back to an empty, manually fillable draft and never blocks logging.
 FR-17: A parent sees Sleep and Meal Entries for the last 7 days (the 7 most recent local calendar days including today), grouped per local calendar day, in one view. A Sleep Entry crossing midnight appears under the day it started with its full duration, never split.
 FR-18: A parent can delete a mis-logged Sleep or Meal Entry directly from the 7-Day Overview (same behavior as FR-7/FR-12).
+FR-19 (added 2026-12-13, Epic 7): A parent can log a Diaper Entry for a Child with a time, a kind (`wet`, `dirty` or `both`), an optional colour and an optional consistency (only for `dirty` or `both`), and an optional comment. A Diaper Entry has no duration and never interacts with sleep overlap.
+FR-20 (added 2026-12-13, Epic 7): A parent can delete a Diaper Entry, sees diapers in the 7-Day Overview (FR-17) next to sleeps and meals, and can delete one from the day view (FR-18). Correction is delete and re-log.
 
 ### NonFunctional Requirements
 
@@ -197,6 +201,8 @@ FR-15: Epic 4 - Never invent data (deterministic guard)
 FR-16: Epic 4 - Mock Mode and failure fallback (`.env.example` itself starts in Epic 1)
 FR-17: Epic 5 - 7-Day Overview grouped per local day
 FR-18: Epic 5 - Delete from the overview / day view
+FR-19: Epic 7 - Log a diaper change (Bleie tab)
+FR-20: Epic 7 - Diapers in the overview and day view, delete
 
 NFR coverage: NFR1, NFR2, NFR5, NFR12 apply to every UI story. NFR3/NFR6 land in Epic 2 (overlap) and Epic 4 (guard, ai-eval). NFR4/NFR13 are proven in Epic 1 (compose up + demo) and closed in Epic 6. NFR7, NFR10, NFR14 land in Epic 4. NFR8, NFR9 land in Epic 1 and Epic 6.
 
@@ -226,9 +232,13 @@ The parent opens the app to the Oversikt board: a status line, today's tiles in 
 The author uses Barneloggen every day on their phone with real data on Railway, with a working backup, while the grader gets a README that runs the full core flow locally with zero keys. The three user journeys pass end to end at 360 px, and the real model is checked with `cli ai-eval`.
 **FRs covered:** none new (verifies FR-1…FR-18 end to end; NFR4, NFR8, NFR13; AR29)
 
+### Epic 7: Diaper logging (course correction 2026-12-13)
+The PRD cut diaper logging to Tier 2 (§8.2) as a low-regret cut. With Epics 1–6 done and accepted two days before the deadline, the author moved it back in: the brainstorm had it in Tier 1, and daily use showed it was missed. The parent logs a diaper change on its own Bleie tab (time, wet / dirty / both, optional colour and consistency, comment), and diapers appear in the band, the week rows and the day view like any other role, with delete. Built on the branch `feature/bleier` and merged to `main` only when every test is green, with a production backup before the migration rolls out.
+**FRs covered:** FR-19, FR-20 (and extends FR-17, FR-18)
+
 File churn, considered and kept: the overview service (Stories 2.2, 3.1), the demo seed (1.4, 2.6, 3.4) and `mat/ny` (3.2, 4.4, 4.5) are extended across epics on purpose, so each epic ships a working slice and the deadline-critical flows land first.
 
-Dependencies: each epic needs only earlier epics. Epic 2 and Epic 3 are independent of each other but both extend the overview read endpoint, so build them in order. Epic 4 needs Epic 3's meal create contract (AD-10). Epic 5 needs Epics 2 and 3 for content and degrades to its empty states without them. Epic 6 can start as soon as Epic 1 has Dockerfiles.
+Dependencies: each epic needs only earlier epics. Epic 2 and Epic 3 are independent of each other but both extend the overview read endpoint, so build them in order. Epic 4 needs Epic 3's meal create contract (AD-10). Epic 5 needs Epics 2 and 3 for content and degrades to its empty states without them. Epic 6 can start as soon as Epic 1 has Dockerfiles. Epic 7 needs Epics 1–6 (it extends the overview, the seed, the tab bar and the journeys).
 
 ## Epic 1: Sign in, demo and the child's profile
 
@@ -1130,3 +1140,147 @@ So that real drafts meet the 8-of-10 bar and the key cannot run up costs.
 **Given** the model scores below the bar
 **When** the author switches `OPENROUTER_MODEL` to `google/gemini-3.5-flash-lite` and reruns `ai-eval`
 **Then** the model that passes is recorded in `.env.example`, the spine's Stack table and the README, and the `[ASSUMPTION]` markers for the model and the credit cap are resolved
+
+## Epic 7: Diaper logging
+
+Course correction 2026-12-13 (see the Epic List). Glossary: **Diaper Entry** (`diaper_entries`, API `diapers`), **Diaper Kind** (`wet`, `dirty`, `both`; UI "Våt", "Skitten", "Begge"), **Diaper Colour** (`yellow`, `brown`, `green`, `black`, `other`; UI "Gul", "Brun", "Grønn", "Svart", "Annen"), **Diaper Consistency** (`runny`, `soft`, `firm`; UI "Rennende", "Myk", "Fast"). Role name "Bleie". The rules of AD-5 (ownership), AD-21 (time), AD-25 (one overview read) and AD-26 (client id, idempotent create) apply unchanged; no AD is re-decided.
+
+### Story 7.1: Diaper entries in the API
+
+As a parent,
+I want each diaper change stored for my child with what kind it was,
+So that the app can show diapers next to sleep and meals.
+
+**Covers:** FR-19, FR-20 (API); AD-5, AD-21, AD-25, AD-26; NFR6.
+
+**Acceptance Criteria:**
+
+**Given** migration `0005_diapers`
+**When** it runs
+**Then** it creates `diaper_entries` (`id` uuid PK, `child_id` FK cascade, `changed_at` timestamptz NOT NULL, `kind` with CHECK `wet|dirty|both`, nullable `colour` with CHECK on the five values, nullable `consistency` with CHECK on the three values, nullable `comment` text, `created_at` default `clock_timestamp()`), an index on `(child_id, changed_at)`, and a CHECK that `colour` and `consistency` are NULL when `kind = 'wet'`; downgrade drops the table
+
+**Given** `POST /api/children/{child_id}/diapers` with `{id?, changed_at, kind, colour?, consistency?, comment?}`
+**When** the body is valid
+**Then** it returns 201 with `DiaperResponse {id, child_id, changed_at, kind, colour, consistency, comment}` (instants in UTC with `Z`), the comment is trimmed, an empty comment becomes null, and a comment over 500 characters is 422
+**And** `colour` or `consistency` with `kind = wet` is 422 on that field, `changed_at` more than 5 minutes ahead is 422 `in_future`, and a naive time without offset is 422 (AD-21)
+**And** a client `id` makes the create idempotent (AD-26): the same id from the same user returns 200 with the stored entry, an id owned by another user is 409 `conflict`
+**And** a child the user does not own is 404, without a session it is 401, and the demo account can only reach the demo child (AD-5)
+
+**Given** `DELETE /api/children/{child_id}/diapers/{id}`
+**When** the entry exists or is already gone under an owned child
+**Then** it returns 204; there is no PATCH
+
+**Given** the overview endpoint (AD-25)
+**When** diapers exist
+**Then** `diapers[]` holds the window's diapers ordered by `(changed_at, id)`, and `last_diaper_changed_at` is returned whatever the window, read through `app.modules.diapers.repository` only
+**And** `frontend/src/lib/api/schema.d.ts` is regenerated from the new OpenAPI
+
+**Given** the backend test suite
+**When** it runs
+**Then** API tests cover create, replay, conflict, validation (wet with colour, future, naive time, long comment), ownership, delete and the overview fields, and the existing sleep and meal tests still pass
+
+### Story 7.2: Demo diapers for four weeks
+
+As a grader,
+I want the demo child to have about four weeks of fictional diaper changes,
+So that the Bleie tab, the band and the week rows show diapers right after "Prøv demo".
+
+**Covers:** AR25 (seed), AR35 (seed tests); NFR8, NFR13.
+
+**Acceptance Criteria:**
+
+**Given** `reset-demo`
+**When** it runs
+**Then** the demo child gets 5–8 diaper changes per day for about 28 days, mostly wet with some dirty and both (dirty and both with a plausible colour and consistency, a few with a short comment), written through the `diapers` service in the same transaction as the rest of the seed, every time at or before now − 1 min
+
+**Given** the seed rules from Stories 2.6 and 3.4
+**When** the generator tests run at 00:05, 06:00, 23:55 and on both DST days
+**Then** the one day in the window with no sleeps and no meals also has no diapers, today has at least one diaper, and the output is deterministic for the same "now"
+
+### Story 7.3: The Bleie role in Dagsrytme
+
+As a parent,
+I want diapers to have their own colour, pictogram and tab,
+So that I can tell them apart from sleep and meals at a glance.
+
+**Covers:** UX (DESIGN.md roles, tab bar); NFR2, NFR12.
+
+**Acceptance Criteria:**
+
+**Given** root `DESIGN.md`
+**When** the role section is read
+**Then** it lists a fifth role pair, **Lemon Bleie** (`diaper-fill` / `diaper-ink`), distinct from the other four fills, with ink on fill at least 4.5:1 (WCAG AA), used for diaper tiles and the droplet mark on the week axis; the prose that says "four roles" says five
+
+**Given** the frontend tokens and `components/ui/roles.ts`
+**When** a diaper is drawn
+**Then** the role `diaper` exists in `ROLES`, `ROLE_NAME` ("Bleie"), `ROLE_PICTOGRAM` (a new `diaper` pictogram drawn in the same line style as the others) and `ROLE_CLASS`, with the tokens defined once in `globals.css`
+
+**Given** the tab bar
+**When** it renders
+**Then** it has five tabs in the order Oversikt, Søvn, Mat, Bleie, Profil, where Bleie links to `/bleier` and owns `/bleier/*`; at 360 px every tab is at least 44 px wide and tall, the labels do not wrap or overlap, and the page does not scroll horizontally
+
+### Story 7.4: Log a diaper change on the Bleie tab
+
+As a parent,
+I want a Bleie tab where I log a diaper change with a couple of taps,
+So that logging a diaper takes under 10 seconds with one hand.
+
+**Covers:** FR-19; UX-DR8, UX-DR9 (form controls), UX-DR26; NFR1, NFR2, NFR5.
+
+**Acceptance Criteria:**
+
+**Given** the Bleie tab `/bleier`
+**When** it renders
+**Then** it shows the header "Bleie", the primary "Nytt bleieskift" (plus) to `/bleier/ny`, the card "Siste bleie kl. {tt:mm}" with "{kind} · {varighet} siden" from the overview, and "I dag" with today's count and kinds ("4 bleier · 3 våte, 1 skitten"); with no diapers it shows a dashed empty card "Ingen bleier logget ennå." / "Hvert bleieskift du logger havner her."
+**And** a failed overview request shows an error banner with "Prøv igjen", and the primary still works
+
+**Given** `/bleier/ny`
+**When** it opens
+**Then** the back header is "Nytt bleieskift" with the date and time, "Tid" is pre-filled with now, the "Type" chips are "Våt / Skitten / Begge" (required, none selected), and when Skitten or Begge is selected the optional "Farge" and "Konsistens" chips appear; "Kommentar" is an optional text field (at most 500 characters)
+**And** `?dato=YYYY-MM-DD` (validated with `isIsoDate`, not after today) resolves the time on that date and shows that date in the subline
+
+**Given** a filled form
+**When** I tap "Lagre bleieskift" (check)
+**Then** the POST carries a client `id` (AD-26), on success I return to where I came from (`fra=` or `/bleier`) with `overview` invalidated, a missing type shows a field error, a server 422 lands on its field, and `useFocusFirstInvalid` moves focus to the first invalid field
+**And** a network failure keeps the form with an error banner and "Prøv igjen" resends the same id; any edit drops it
+
+### Story 7.5: Diapers on the board, the week and the day view
+
+As a parent,
+I want diapers in the day band, in the week rows and in the day view where I can delete them,
+So that the whole day is in one place and a mistake can be fixed.
+
+**Covers:** FR-20, FR-17, FR-18; UX-DR11, UX-DR14, UX-DR15; NFR2, NFR5.
+
+**Acceptance Criteria:**
+
+**Given** today's diapers
+**When** the "I dag" band renders
+**Then** each diaper is a day tile in `changed_at` order among the other tiles (Lemon fill, diaper pictogram, time, "Bleie", the kind as the detail), and the "Legg til" row gets a Bleie add tile to `/bleier/ny?fra=/oversikt` without the page scrolling horizontally at 360 px
+
+**Given** a week row
+**When** diapers exist that day
+**Then** each diaper is a droplet mark in the meal lane (same 13 px spacing rule) and the totals include "{n} bleier"; tests that count meal marks count only `[data-role]` values for meals
+
+**Given** `/oversikt/{dato}`
+**When** the day has diapers
+**Then** each is an entry row in time order (kind and, when set, colour, consistency and comment as the detail) with the delete control; "Slett" calls `DELETE …/diapers/{id}` with the same confirm, error and restore behaviour as Story 5.3
+**And** the subline counts diapers ("Søvn {varighet} · {n} måltider · {m} bleier"), and the empty day offers a third compact button "Bleie" (→ `/bleier/ny?dato={dato}`)
+
+### Story 7.6: Journeys, README and demo script with diapers
+
+As a grader,
+I want the diaper flow tested end to end and described in the README,
+So that I can check it on my laptop without guessing.
+
+**Covers:** FR-19, FR-20; NFR13; CLAUDE.md "UI-endringer: Playwright før push".
+
+**Acceptance Criteria:**
+
+**Given** the Playwright suite (Mock Mode, own compose project)
+**When** it runs
+**Then** a new journey UJ-4 logs a diaper (Skitten with colour and consistency) from the Bleie tab, sees it in the band and the day view, and deletes it; the existing journeys still pass at 360 px and 390 px, and the five-tab bar is checked at 360 px
+
+**Given** the README and the demo script
+**When** a grader reads them
+**Then** they describe the Bleie tab and the course correction in one short section, and the feature list and FR table include FR-19 and FR-20

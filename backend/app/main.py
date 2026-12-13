@@ -8,6 +8,7 @@ from app.core.errors import ErrorEnvelope, register_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
 from app.modules.ai_draft.router import router as ai_draft_router
 from app.modules.children.router import router as children_router
+from app.modules.diapers.router import router as diapers_router
 from app.modules.health.router import router as health_router
 from app.modules.identity.router import router as identity_router
 from app.modules.meals.router import foods_router
@@ -44,6 +45,7 @@ def create_app() -> FastAPI:
     app.include_router(sleep_router)
     app.include_router(meals_router)
     app.include_router(foods_router)
+    app.include_router(diapers_router)
     app.include_router(overview_router)
     return app
 

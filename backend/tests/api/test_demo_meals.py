@@ -16,6 +16,7 @@ from app.modules.meals import service as meals_service
 from app.modules.meals.models import Food, MealEntry, MealItem
 from app.modules.sleep import service as sleep_service
 from app.modules.sleep.models import SleepEntry
+from app.seed import demo as demo_seed
 from app.seed.demo import reset_demo_in
 from app.seed.generator import EMPTY_DAY_OFFSET, FOODS, DemoMeal, generate_demo_meals, generate_demo_sleeps
 
@@ -24,6 +25,12 @@ DAYS = [date(2026, 12, 12), date(2026, 3, 29), date(2026, 10, 25)]
 NOWS = [datetime(d.year, d.month, d.day, h, m, tzinfo=OSLO) for d in DAYS for h, m in [(0, 5), (6, 0), (23, 55)]]
 PASSWORD = "riktig-passord"
 EVER = (datetime(2000, 1, 1, tzinfo=UTC), datetime(2100, 1, 1, tzinfo=UTC))
+
+
+@pytest.fixture(autouse=True)
+def no_demo_diapers(monkeypatch):
+    """These tests are about the meals; the diapers are tested in test_demo_diapers.py."""
+    monkeypatch.setattr(demo_seed, "generate_demo_diapers", lambda now, tz: [])
 
 
 @pytest.fixture(autouse=True)

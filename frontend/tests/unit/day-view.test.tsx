@@ -21,7 +21,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const apiError = (status: number, code: string) => json(status, { error: { code, message: code } });
 const emma = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-01T10:00:00Z" };
-const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, sleeps: [], meals: [] };
+const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, last_diaper_changed_at: null, diapers: [], sleeps: [], meals: [] };
 
 const local = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m);
 const at = (d: number, h: number, m: number) => local(d, h, m).toISOString();
@@ -50,7 +50,7 @@ const item = (name: string, first = false) => ({ id: `i-${name}`, food_id: `f-${
 const week: Overview = {
   open_sleep: null,
   last_sleep_ended_at: at(12, 10, 15),
-  last_meal_started_at: at(12, 12, 0),
+  last_meal_started_at: at(12, 12, 0), last_diaper_changed_at: null, diapers: [],
   sleeps: [
     sleep("s-10", at(10, 19, 30), at(11, 6, 10), 640),
     sleep("s1", at(11, 9, 15), at(11, 10, 0), 45),
@@ -170,7 +170,7 @@ describe("entryRowText", () => {
 
 describe("daySubline", () => {
   it("sums the server's sleep minutes and counts the meals", () => {
-    expect(daySubline(week, entriesOf(week))).toBe("Søvn 14 t · 6 måltider");
+    expect(daySubline(week, entriesOf(week))).toBe("Søvn 14 t · 6 måltider · 0 bleier");
   });
   it("says 1 måltid in the singular and counts the open sleep as 0", () => {
     const day: Overview = {
@@ -179,7 +179,7 @@ describe("daySubline", () => {
       sleeps: [sleep("s", at(12, 9, 30), at(12, 10, 15), 45)],
       meals: [meal("m", at(12, 12, 0), { meal_type: "bottle", amount_ml: 120 })],
     };
-    expect(daySubline(day, entriesOf(day, "2026-12-12"))).toBe("Søvn 45 min · 1 måltid");
+    expect(daySubline(day, entriesOf(day, "2026-12-12"))).toBe("Søvn 45 min · 1 måltid · 0 bleier");
   });
   it("is 'Ingen hendelser' for an empty day and blank without an overview", () => {
     expect(daySubline(empty, [])).toBe("Ingen hendelser");
@@ -193,7 +193,7 @@ describe("a day with entries", () => {
   it("shows the day, its totals and the rows in started_at order", async () => {
     await loadedDay();
     expect(title().textContent).toBe("Fredag 11. desember");
-    expect(subline()).toBe("Søvn 14 t · 6 måltider");
+    expect(subline()).toBe("Søvn 14 t · 6 måltider · 0 bleier");
     expect(rows().map((r) => r.dataset.entryId)).toEqual(["m1", "m2", "s1", "m3", "s2", "m4", "m5", "s3", "m6", "s4"]);
     expect(row("m1").textContent).toBe("06:30Flaske · 180 mlmorsmelkerstatning");
     expect(row("m2").textContent).toBe("08:00Fast fødehavregrøt, blåbær · ny: blåbær");
@@ -208,7 +208,7 @@ describe("a day with entries", () => {
     cleanup();
     await loadedDay("2026-12-12");
     expect(rows().map((r) => r.dataset.entryId)).toEqual(["s-12", "m-12"]);
-    expect(subline()).toBe("Søvn 45 min · 1 måltid");
+    expect(subline()).toBe("Søvn 45 min · 1 måltid · 0 bleier");
     expect(row("s-10")).toBeNull();
   });
 
@@ -228,7 +228,7 @@ describe("a day with entries", () => {
   it("shows the open sleep with a dashed edge and a running duration, and lets it be deleted", async () => {
     server.state = { ...empty, open_sleep: sleep("o", at(12, 14, 5), null, null), sleeps: [sleep("s", at(12, 9, 30), at(12, 10, 15), 45)] };
     await loadedDay("2026-12-12");
-    expect(subline()).toBe("Søvn 45 min · 0 måltider");
+    expect(subline()).toBe("Søvn 45 min · 0 måltider · 0 bleier");
     const live = row("o");
     expect(live.dataset.live).toBe("true");
     expect((live.firstElementChild as HTMLElement).className).toContain("border-dashed");
@@ -273,7 +273,7 @@ describe("delete", () => {
     await waitFor(() => expect(document.activeElement).toBe(title()));
     await waitFor(() => expect(overviewCalls()).toHaveLength(2));
     expect(client.getQueryState(foodsKey("c1"))?.isInvalidated).toBe(true);
-    expect(subline()).toBe("Søvn 14 t · 5 måltider");
+    expect(subline()).toBe("Søvn 14 t · 5 måltider · 0 bleier");
   });
 
   it("deletes a sleep through the sleep endpoint", async () => {
@@ -284,7 +284,7 @@ describe("delete", () => {
     fireEvent.click(screen.getByRole("button", { name: "Slett" }));
     await waitFor(() => expect(writes("DELETE")[0]?.url).toBe("/api/children/c1/sleeps/s4"));
     await waitFor(() => expect(row("s4")).toBeNull());
-    await waitFor(() => expect(subline()).toBe("Søvn 2 t 45 min · 6 måltider"));
+    await waitFor(() => expect(subline()).toBe("Søvn 2 t 45 min · 6 måltider · 0 bleier"));
     await waitFor(() => expect(overviewCalls()).toHaveLength(2));
   });
 
@@ -397,7 +397,7 @@ describe("the empty day", () => {
     const card = document.querySelector<HTMLElement>('[data-slot="empty-day"]')!;
     expect(card.querySelectorAll(".border-dashed")).toHaveLength(3);
     expect(card.textContent).toContain("Ingen hendelser denne dagen.");
-    expect(card.textContent).toContain("Du kan legge inn søvn og måltider i ettertid.");
+    expect(card.textContent).toContain("Du kan legge inn søvn, måltider og bleier i ettertid.");
     expect(within(card).getByRole("link", { name: "Søvn" }).getAttribute("href")).toBe("/sovn/ny?dato=2026-12-09");
     expect(within(card).getByRole("link", { name: "Måltid" }).getAttribute("href")).toBe(
       "/mat/ny?dato=2026-12-09&fra=/oversikt/2026-12-09",

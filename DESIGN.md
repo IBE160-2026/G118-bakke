@@ -22,6 +22,8 @@ colors:
   bottle-ink: "#14532d"
   solids-fill: "#ffe1b6"
   solids-ink: "#6b3c08"
+  diaper-fill: "#fff59d"
+  diaper-ink: "#5b4700"
 typography:
   display:
     fontFamily: "Lexend, sans-serif"
@@ -172,6 +174,13 @@ components:
     width: "94px"
     height: "104px"
     padding: "12px 14px"
+  tile-diaper:
+    backgroundColor: "{colors.diaper-fill}"
+    textColor: "{colors.diaper-ink}"
+    rounded: "{rounded.tile}"
+    width: "94px"
+    height: "104px"
+    padding: "12px 14px"
   add-tile:
     rounded: "{rounded.card}"
     height: "76px"
@@ -227,15 +236,15 @@ components:
 
 **Creative North Star: "The Dagsrytme Board"**
 
-Barneloggen shows a baby's day the way a Norwegian barnehage shows it on a rhythm board on the wall: as a row of coloured magnets in time order. Each logged event is a magnet tile with a pictogram, its time and one detail. The parent reads the day as a sequence. It is never laid out as a table, a stats hero or a dashboard. The week uses the same language at a smaller size: each day is a white row on a 06→06 clock axis, with sleep drawn as bands of real length and meals as small shaped magnets.
+Barneloggen shows a baby's day the way a Norwegian barnehage shows it on a rhythm board on the wall: as a row of coloured magnets in time order. Each logged event is a magnet tile with a pictogram, its time and one detail. The parent reads the day as a sequence. It is never laid out as a table, a stats hero or a dashboard. The week uses the same language at a smaller size: each day is a white row on a 06→06 clock axis, with sleep drawn as bands of real length and meals and diapers as small shaped magnets.
 
-The ground is a pale lilac with white work surfaces and deep navy-violet ink. Colour belongs to four entry roles (Søvn, Amming, Flaske, Fast føde). Each role has a soft fill and a dark ink of the same hue, and everything else stays neutral. The density suits one thumb: 44 px is the smallest target, the primary action is a full-width 56 px pill, and each screen has a single clear next step. The type is Lexend throughout, with tabular numerals, because the content is mostly times and durations.
+The ground is a pale lilac with white work surfaces and deep navy-violet ink. Colour belongs to five entry roles (Søvn, Amming, Flaske, Fast føde, Bleie). Each role has a soft fill and a dark ink of the same hue, and everything else stays neutral. The density suits one thumb: 44 px is the smallest target, the primary action is a full-width 56 px pill, and each screen has a single clear next step. The type is Lexend throughout, with tabular numerals, because the content is mostly times and durations.
 
 The surfaces are flat. Depth comes from tone (lilac ground, then white surface, then role fill) and never from shadow. A dashed border has one meaning: provisional. It marks the live sleep, an unsaved AI draft, a missing value or an empty slot.
 
 **Key Characteristics:**
 - The role tile is the unit everywhere: the day band, add actions, the meal-type picker, day entry rows and the week marks.
-- Four role colour pairs (fill and ink). Everything that is not a role is lilac, white or navy.
+- Five role colour pairs (fill and ink). Everything that is not a role is lilac, white or navy.
 - There is exactly one navy primary action per screen, as a full-width pill.
 - Dashed means provisional. Solid means committed or actionable.
 - Flat tonal layering with no shadows.
@@ -244,17 +253,18 @@ The surfaces are flat. Depth comes from tone (lilac ground, then white surface, 
 
 ## Colors
 
-A quiet lilac-and-navy neutral frame, with four soft role colours that carry all the meaning.
+A quiet lilac-and-navy neutral frame, with five soft role colours that carry all the meaning.
 
 ### Primary
 - **Rhythm Navy** (navy): the one primary action per screen ("Emma våknet", "Start søvn", "Lagre måltid"), the text-link colour ("Logg ut"), the focus border of the active text input, and the ink of the active tab and avatar. It has the same value as sleep ink, so the primary action and the sleep role share one voice.
 
-### Secondary: the four entry roles
+### Secondary: the five entry roles
 Each role is a pair. The fill is the tile surface and the ink is used for the pictogram, text, edge and selected states on that fill.
 - **Periwinkle Søvn** (sleep-fill / sleep-ink): sleep tiles, sleep bands on the week axis, the live sleep card, and quality chips on sleep screens.
 - **Blush Amming** (breast-fill / breast-ink): breastfeeding tiles and the circle mark on the week axis.
 - **Mint Flaske** (bottle-fill / bottle-ink): bottle tiles and the tall pill mark.
 - **Apricot Fast føde** (solids-fill / solids-ink): solids tiles, the square mark, and the "Ny" badge for a food logged for the first time in the Food Catalog.
+- **Lemon Bleie** (diaper-fill / diaper-ink): diaper tiles and the droplet mark on the week axis. The lemon sits greener than Apricot so the two warm fills stay apart side by side, and its ink reads at 8.0:1 on the fill (WCAG AA needs 4.5:1).
 
 ### Tertiary: error
 - **Warning Red** (danger): the confirm-delete button and the border of a field in error.
@@ -306,7 +316,7 @@ Each role is a pair. The fill is the tile surface and the ink is used for the pi
 
 The layout is a single mobile column, designed at 390×844 and verified at 360×844 with no horizontal scrolling of the page. Blocks sit 16px from the screen edge (gutter). Text inside full-bleed bands and the screen header starts at 24px (inset). The screen header puts the title on a baseline at 88px with the subline below it. A back button (a 44px white circle) moves the title right to 68px.
 
-The Oversikt order is fixed by the world: status headline, then a full-bleed white day band with today's tiles in time order (newest on the right, earlier tiles clipped off the left edge to show it scrolls), then the navy primary action, then "Legg til" with three equal add tiles in a row (8px gaps) and a full-width secondary button "Skriv en setning", then "Siste 7 dager" with the legend on its own line beneath the heading, then the week rows. The tab bar (70px, white, four items) is fixed at the bottom.
+The Oversikt order is fixed by the world: status headline, then a full-bleed white day band with today's tiles in time order (newest on the right, earlier tiles clipped off the left edge to show it scrolls), then the navy primary action, then "Legg til" with four equal add tiles (Amming, Flaske, Fast føde, Bleie; 8px gaps), in one row from a 480px viewport and as a 2×2 grid below that so no role name truncates at 360px, and a full-width secondary button "Skriv en setning", then "Siste 7 dager" with the legend on its own line beneath the heading (five items, each mark in a slot as wide as the mark and 10px between items, so it stays on one line from 360px), then the week rows. The tab bar (70px, white, five items) is fixed at the bottom.
 
 Rhythm: entry rows step at their height plus 6px (row-gap), and week rows step at 60px (56 + 4). Day tiles are 94px wide at a 104px stride. Form blocks stack about 12px apart, and a field with its label takes up about 84px.
 
@@ -326,7 +336,7 @@ The system is fully flat. There are no shadows. Depth is tonal, in three steps: 
 
 Soft, generous corners that scale with the size of the object: 8px on the small brand squares on sign-in, 10px on the amount chip, 12px on 44px role icon squares, 14px on fields and catalog rows, 16px on day tiles, entry rows and week rows, 18px on cards, add tiles and banners, and 22px on large cards (the live sleep card, the draft card, the empty states). All buttons, chips and the active-tab indicator are full pills.
 
-Pictograms are drawn line icons on a 24px grid with a 2px stroke and round caps and joins, never filled. Week marks encode role by shape as well as colour: amming is a circle (10px), flaske a tall pill (7×14), fast føde a square (10px), and søvn a 10px band. Each has a 1.2–1.5px edge in its role ink.
+Pictograms are drawn line icons on a 24px grid with a 2px stroke and round caps and joins, never filled. Week marks encode role by shape as well as colour: amming is a circle (10px), flaske a tall pill (7×14), fast føde a square (10px), bleie a droplet (10px, point up), and søvn a 10px band. Each has a 1.2–1.5px edge in its role ink.
 
 ## Components
 
@@ -357,19 +367,19 @@ Pictograms are drawn line icons on a 24px grid with a 2px stroke and round caps 
 - **Missing (AI draft):** a 2px dashed outline in the role ink, with a role-ink note saying the value was not in the sentence. The AI never fills it in.
 
 ### Navigation
-- **Tab bar:** white, 70px, a hairline top edge, four equal items (Oversikt, Søvn, Mat, Profil), each with a 24px line pictogram above a 12px label. Inactive items are Dusk Violet. The active item is navy with a 600 label on a 60×32 Quiet Lilac pill.
+- **Tab bar:** white, 70px, a hairline top edge, five equal items (Oversikt, Søvn, Mat, Bleie, Profil), each with a 24px line pictogram above a 12px label. At 360px each item is 72px wide, so the 60px active pill and the longest label ("Oversikt") fit on one line. Inactive items are Dusk Violet. The active item is navy with a 600 label on a 60×32 Quiet Lilac pill.
 
 ### Day Tile (signature)
 The magnet: 94×104 px with a 16px radius in a role fill. Inside are a 26px role pictogram, the start time (16px/700), the role name (12px/500) and one detail (11px/400), all in role ink. The live sleep tile adds a 2px dashed role-ink edge. Tiles sit in the white day band at a 104px stride.
 
 ### Add Tile and Type Picker
-The same magnet used as an action. An add tile is 76px tall with an 18px radius, a solid role fill, a pictogram at top left, a "+" at top right and the role name at the bottom. In the meal form, the type picker uses three 104px (or 84px) tiles. The selected tile gets a 2.5px role-ink edge and a filled role-ink check disc.
+The same magnet used as an action. An add tile is 76px tall with an 18px radius, a solid role fill, a pictogram at top left, a "+" at top right and the role name at the bottom. The Oversikt add row has four: the three meal types (to the manual meal form) and Bleie (to the diaper form). In the meal form, the type picker uses three 104px (or 84px) tiles. The selected tile gets a 2.5px role-ink edge and a filled role-ink check disc.
 
 ### Entry Row
 In the day view, each entry is a full-width 56px row in its role fill with a 16px radius: pictogram, time (14px/700), role and value (14px/600), a detail line, and a trailing delete control (see Buttons). Delete turns the row into an inline white confirmation with an Error Rose Edge, offering "Avbryt" or "Slett".
 
 ### Week Row
-A white 56px row with a 16px radius. The top line holds the day label (13px/600), totals in Caption on the right, and a chevron. Below it are two lanes on the same 06→06 axis. The meal lane is centred 33px from the top of the row, and the marks in it are pushed right so their centres stay at least 13px apart. The sleep lane sits 42px from the top on an 8px Quiet Lilac track, with 10px periwinkle bands that have a 1.2px sleep-ink edge and are at least 20px wide. Meals and sleep never overlap.
+A white 56px row with a 16px radius. The top line holds the day label (13px/600), totals in Caption on the right, and a chevron. Below it are two lanes on the same 06→06 axis. The meal lane is centred 33px from the top of the row and holds meals and diaper droplets together in time order; the marks in it are pushed right so their centres stay at least 13px apart. The totals read "{t} søvn · {n} mål · {m} bleier". The sleep lane sits 42px from the top on an 8px Quiet Lilac track, with 10px periwinkle bands that have a 1.2px sleep-ink edge and are at least 20px wide. Meals and sleep never overlap.
 
 ### Banners
 An 18px radius with a 1.5px edge, a 24px alert or info pictogram, a 15px/600 title and 13px lines. Error uses Error Blush, Error Rose Edge and Error Wine. Info (for example "Fikk ikke laget utkast nå") uses Quiet Lilac, Control Edge and navy. The copy always says what is kept and what to do next. When a save fails on the draft screen, a compact one-line error banner sits at the top, above the "Du skrev" sentence, and the primary action becomes "Prøv igjen".
@@ -381,7 +391,7 @@ An 18px radius with a 1.5px edge, a 24px alert or info pictogram, a 15px/600 tit
 - **Do** keep one full-width navy pill (56px) as the single primary action on a screen.
 - **Do** draw control boundaries in Control Edge and keep Hairline Lilac for decoration.
 - **Do** use a dashed edge for provisional states only: the live sleep, an unsaved draft, a missing draft value, an empty slot.
-- **Do** mark week meals by shape as well as colour: circle, tall pill, square, each with a role-ink edge.
+- **Do** mark week meals and diapers by shape as well as colour: circle, tall pill, square, droplet, each with a role-ink edge.
 - **Do** set every number in tabular Lexend and keep all copy in sentence-case bokmål.
 - **Do** keep every tap target at 44×44 px or larger, and draw it: a delete control is a visible 44px circle, never a bare icon.
 

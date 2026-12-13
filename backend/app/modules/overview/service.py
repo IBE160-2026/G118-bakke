@@ -2,7 +2,8 @@
 
 Sleeps come only through ``app.modules.sleep.repository`` in one statement, so an open sleep
 can never also appear completed in the same answer. Meals come only through
-``app.modules.meals.repository``, also in one statement. The server never derives a local day:
+``app.modules.meals.repository`` and diapers only through ``app.modules.diapers.repository``,
+each also in one statement. The server never derives a local day:
 the client sends the window as instants (``from`` inclusive, ``to`` exclusive).
 """
 
@@ -12,6 +13,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ApiError, ErrorCode
+from app.modules.diapers import repository as diapers_repository
+from app.modules.diapers.schemas import DiaperResponse
 from app.modules.meals import repository as meals_repository
 from app.modules.meals.schemas import MealResponse
 from app.modules.overview.schemas import OverviewResponse
@@ -55,11 +58,14 @@ async def get_overview(
     last_ended = max((r.ended_at for r in completed if r.ended_at is not None), default=None)
     in_window = [r for r in completed if start <= r.started_at < end]  # rows are ordered (started_at, id)
     last_meal, meals = await meals_repository.overview_rows(session, child_id, start, end)
+    last_diaper, diapers = await diapers_repository.overview_rows(session, child_id, start, end)
 
     return OverviewResponse(
         open_sleep=None if open_sleep is None else SleepResponse.model_validate(open_sleep),
         last_sleep_ended_at=None if last_ended is None else last_ended.astimezone(UTC),
         last_meal_started_at=None if last_meal is None else last_meal.astimezone(UTC),
+        last_diaper_changed_at=None if last_diaper is None else last_diaper.astimezone(UTC),
         sleeps=[SleepResponse.model_validate(r) for r in in_window],
         meals=[MealResponse.model_validate(m) for m in meals],
+        diapers=[DiaperResponse.model_validate(d) for d in diapers],
     )

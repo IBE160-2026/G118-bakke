@@ -62,7 +62,7 @@ export function LoginForm() {
         </div>
         <div className="flex flex-col gap-1">
           <h1 className="text-wordmark text-ink">Barneloggen</h1>
-          <p className="text-title font-normal text-ink-sub">Søvn og måltider, logget på sekunder.</p>
+          <p className="text-title font-normal text-ink-sub">Søvn, måltider og bleier, logget på sekunder.</p>
         </div>
       </div>
 

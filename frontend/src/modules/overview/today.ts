@@ -1,20 +1,26 @@
 // Today on the Oversikt board (Story 5.1): pure helpers, testable without rendering.
-import { ROLE_NAME, type Role } from "@/components/ui/roles";
+import { ROLE_NAME } from "@/components/ui/roles";
 import { dayKey, elapsedMinutes, formatClock, formatDayHeading, formatDuration } from "@/lib/time";
-import type { Meal, Overview, Sleep } from "./api";
+import { kindLabel } from "@/modules/diapers/messages";
+import type { Diaper, Meal, Overview, Sleep } from "./api";
 
-/** One tile in the day band: a sleep (live when it is the open sleep) or a meal. */
+/**
+ * One tile in the day band: a sleep (live when it is the open sleep), a meal or a diaper
+ * change. `startedAt` is a diaper's `changed_at`, so every entry sorts on one instant.
+ */
 export type BoardEntry =
   | { kind: "sleep"; id: string; role: "sleep"; startedAt: string; live: boolean; sleep: Sleep }
-  | { kind: "meal"; id: string; role: Exclude<Role, "sleep">; startedAt: string; live: false; meal: Meal };
+  | { kind: "meal"; id: string; role: Meal["meal_type"]; startedAt: string; live: false; meal: Meal }
+  | { kind: "diaper"; id: string; role: "diaper"; startedAt: string; live: false; diaper: Diaper };
 
 const byStart = (a: BoardEntry, b: BoardEntry) =>
   new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 /**
  * The entries that started on `localDate` (grouped by `dayKey(started_at)`, never split at
- * midnight): completed sleeps, the open sleep when it started that day, and meals, ordered by
- * `started_at`, then id. A night sleep started yesterday is not a tile today.
+ * midnight): completed sleeps, the open sleep when it started that day, meals and diaper changes
+ * (by `changed_at`), ordered by that instant, then id. A night sleep started yesterday is not a
+ * tile today.
  */
 export function todayEntries(overview: Overview, localDate: string): BoardEntry[] {
   const today = (iso: string) => dayKey(iso) === localDate;
@@ -31,6 +37,10 @@ export function todayEntries(overview: Overview, localDate: string): BoardEntry[
     if (!today(meal.started_at)) continue;
     entries.push({ kind: "meal", id: meal.id, role: meal.meal_type, startedAt: meal.started_at, live: false, meal });
   }
+  for (const diaper of overview.diapers) {
+    if (!today(diaper.changed_at)) continue;
+    entries.push({ kind: "diaper", id: diaper.id, role: "diaper", startedAt: diaper.changed_at, live: false, diaper });
+  }
   return entries.sort(byStart);
 }
 
@@ -46,7 +56,7 @@ export type TileText = {
   time: string;
   /** Role name, "Søvn". */
   role: string;
-  /** The one visible detail ("45 min", "pågår", "180 ml", "Havregrøt"); may be truncated. */
+  /** The one visible detail ("45 min", "pågår", "180 ml", "Havregrøt", "skitten"); may be truncated. */
   detail: string;
   /** Kept visible after a truncated detail: " +1" for further fast føde items. */
   more: string | null;
@@ -60,6 +70,7 @@ export function tileText(entry: BoardEntry): TileText {
   if (entry.kind === "sleep") {
     return { ...base, detail: entry.live ? "pågår" : formatDuration(entry.sleep.duration_minutes ?? 0) };
   }
+  if (entry.kind === "diaper") return { ...base, detail: kindLabel(entry.diaper.kind).toLocaleLowerCase("nb-NO") };
   const meal = entry.meal;
   switch (meal.meal_type) {
     case "breastfeeding": {

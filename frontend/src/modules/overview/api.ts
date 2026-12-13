@@ -6,6 +6,7 @@ export type Overview = components["schemas"]["OverviewResponse"];
 export type Sleep = components["schemas"]["SleepResponse"];
 export type Meal = components["schemas"]["MealResponse"];
 export type MealItem = components["schemas"]["MealItemResponse"];
+export type Diaper = components["schemas"]["DiaperResponse"];
 
 /** The overview of one child for the window `[from, to)` (UTC ISO strings from sevenDayWindow). */
 export const getOverview = (childId: string, from: string, to: string, signal?: AbortSignal) =>

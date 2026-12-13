@@ -10,10 +10,10 @@ Repoet inneholder gruppens applikasjon, **Barneloggen**, og dokumentasjon av utv
 
 ## Barneloggen
 
-Barneloggen er en logg for søvn og måltider for et lite barn, laget for mobilen. Du starter og avslutter søvn med ett trykk, logger måltider for hånd eller fra én setning («Emma spiste en halv banan»), og ser dagen og de siste sju dagene på Oversikt. Frontend er Next.js, backend er FastAPI, og databasen er PostgreSQL. Lokalt kjører alt i Docker med demodata; den ekte, daglige bruken går på Railway (se [Ekte bruk på Railway](#ekte-bruk-på-railway)).
+Barneloggen er en logg for søvn, måltider og bleieskift for et lite barn, laget for mobilen. Du starter og avslutter søvn med ett trykk, logger måltider for hånd eller fra én setning («Emma spiste en halv banan»), logger et bleieskift på fanen «Bleie» med et par trykk, og ser dagen og de siste sju dagene på Oversikt. Frontend er Next.js, backend er FastAPI, og databasen er PostgreSQL. Lokalt kjører alt i Docker med demodata; den ekte, daglige bruken går på Railway (se [Ekte bruk på Railway](#ekte-bruk-på-railway)).
 
 - **KI-en gir aldri medisinske råd.** Den lager bare et utkast av måltidet du beskriver, med det setningen sier og ingenting mer. Er setningen bare et spørsmål, får du ett fast svar: «Barneloggen beskriver bare det du logger, og gir ikke råd.» Har setningen både et måltid og et spørsmål, får du utkastet av måltidet med linjen «Utkastet viser bare måltidet du skrev om.» Utkastet lagres aldri før du har sjekket det og trykket «Lagre måltid».
-- **Demodataene er oppdiktet.** Demobarnet «Emma» og de fire ukene med søvn og måltider lages av en generator ved hver oppstart. Ingen ekte barnedata finnes i repoet eller i den lokale stakken.
+- **Demodataene er oppdiktet.** Demobarnet «Emma» og de fire ukene med søvn, måltider og bleieskift lages av en generator ved hver oppstart. Ingen ekte barnedata finnes i repoet eller i den lokale stakken.
 - **Kontoer.** «Prøv demo» trenger ingen konto. En egen, ekte konto oppretter du i appen: «Opprett konto» under innloggingen fører til `/registrer` (e-post, passord på minst 8 tegn, gjentatt), og etterpå er du logget inn og legger til barnet. Registreringen er åpen for alle som når adressen. Den begrenses til 10 forsøk i timen per IP-adresse (IPv6 per /64) og 50 i timen totalt, i minnet til backend; en omstart av backend nullstiller grensene. IP-adressen er den siste i `X-Forwarded-For`. Lokalt finnes ingen proxy foran Next, så der deler alle nettlesere én grense, og en klient kan sette overskriften selv; den totale grensen holder uansett. På Railway er grensen per IP bare så god som adressen Railways proxy legger til, og det er ikke sjekket. Kontoer kan fortsatt lages med `create-user` på kommandolinjen (se [Kommandolinjen](#kommandolinjen)), med de samme reglene.
 
 ## For sensor: appen på nett
@@ -51,13 +51,22 @@ Backend kjører `reset-demo` ved hver oppstart. For å starte på nytt uten å s
 3. **Måltid fra en setning.** Gå til «Oversikt», trykk «Skriv en setning», skriv `Emma spiste en halv banan og litt mango` og trykk «Lag utkast». Utkastet viser «Fast føde · ikke lagret ennå», tiden er nå, banan har ½, og mengden for mango er merket med «?» fordi setningen ikke sier den. Skriv `2 ss` og trykk «Lagre måltid». Måltidet lander som en ny flis i dagsbåndet.
 4. **Matkatalog.** Gå til «Mat». Under «Matkatalog» står mango øverst, merket «Ny» og logget «1 gang». Katalogen viser hver matvare med datoen den ble smakt første gang.
 5. **Oversikt.** Gå til «Oversikt». Trykk på raden for i går for å se dagen hendelse for hendelse, og gå «Tilbake».
-6. **Slett i dagsvisningen.** Trykk på overskriften «I dag» i dagsbåndet. Den åpner dagens dagsvisning. Trykk søppelbøtta på måltidet du nettopp logget, og bekreft med «Slett». Måltidet er borte fra dagen, fra dagsbåndet og etter at siden lastes på nytt.
+6. **Bleie.** Gå til «Bleie» og trykk «Nytt bleieskift». Velg «Skitten», så «Gul» og «Myk», og trykk «Lagre bleieskift». Kortet «Siste bleie» viser det nye klokkeslettet, og bleien er med i tellingen for i dag.
+7. **Slett i dagsvisningen.** Trykk på overskriften «I dag» i dagsbåndet. Den åpner dagens dagsvisning. Trykk søppelbøtta på måltidet du nettopp logget, og bekreft med «Slett». Måltidet er borte fra dagen, fra dagsbåndet og etter at siden lastes på nytt.
 
-Setningen har ingen klokkeslett, så måltidet havner på dagens dato uansett når manuset kjøres, og mango finnes ikke i demodataene, så den vises som ny i katalogen. Siden måltidet slettes til slutt, står bare demosøvnen igjen etter manuset.
+Setningen har ingen klokkeslett, så måltidet havner på dagens dato uansett når manuset kjøres, og mango finnes ikke i demodataene, så den vises som ny i katalogen. Siden måltidet slettes til slutt, står bare demosøvnen og bleieskiftet igjen etter manuset.
 
 ## Målt: logging på under 10 sekunder (SM-1)
 
 Suksessmålet SM-1 i PRD-en er at en forelder skal kunne logge en søvn eller et måltid på under 10 sekunder, med én hånd, på mobil. Ole målte tiden med stoppeklokke på telefonen 13.12.2026, med én hånd. Med appen åpen og knappene klare tok en registrering under 10 sekunder. Tiden det tar å låse opp telefonen og åpne appen er ikke med i målingen.
+
+## Bleier: kursendring 13.12.2026
+
+PRD-en flyttet bleielogging til Tier 2 (§8.2) for at søvn, måltider og KI-utkastet skulle bli ferdige og solide først. Idémyldringen hadde bleier i Tier 1. Da epic 1–6 var ferdige og godkjent i retrospektiven 13.12.2026, to dager før fristen, tok Ole bleier inn igjen som epic 7 (FR-19 og FR-20 i `.docs/planning-artifacts/epics.md`).
+
+- **Fanen «Bleie»** viser siste bleieskift og dagens antall, og «Nytt bleieskift» åpner skjemaet: tid, type («Våt», «Skitten» eller «Begge»), farge og konsistens når bleien er skitten, og en valgfri kommentar.
+- **Oversikt** viser bleiene som gule fliser i «I dag», som dråper på klokkeaksen i ukeradene, og i dagsvisningen, der et feilført bleieskift kan slettes.
+- **Arbeidet gikk på grenen `feature/bleier`.** Den ble merget til `main` først da alle testene var grønne, og produksjonsdatabasen ble sikkerhetskopiert før migrasjonen `0005_diapers` ble rullet ut.
 
 ## KI-utkast: Mock Mode og OpenRouter
 
