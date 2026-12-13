@@ -9,10 +9,14 @@ export const TABS: readonly { href: string; label: string; icon: PictogramName }
   { href: "/oversikt", label: "Oversikt", icon: "overview" },
   { href: "/sovn", label: "Søvn", icon: "moon" },
   { href: "/mat", label: "Mat", icon: "spoon" },
+  { href: "/bleier", label: "Bleie", icon: "diaper" },
   { href: "/profil", label: "Profil", icon: "profile" },
 ];
 
-/** The tab that owns a path: `/sovn/ny` belongs to Søvn, `/oversikt/2026-12-11` to Oversikt. */
+/**
+ * The tab that owns a path: `/sovn/ny` belongs to Søvn, `/bleier/ny` to Bleie,
+ * `/oversikt/2026-12-11` to Oversikt.
+ */
 export function activeTab(pathname: string | null): string | null {
   if (!pathname) return null;
   return TABS.find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.href ?? null;
@@ -25,8 +29,10 @@ export function hidesTabBar(pathname: string | null): boolean {
 
 /**
  * White 70 px tab bar fixed at the bottom with a hairline top edge (UX-DR5). It spans the
- * viewport; its four items are centred within 640 px (UX-GAP3). Inactive items are Dusk
- * Violet; the active item is navy with a 600 label on a 60×32 Quiet Lilac pill.
+ * viewport; its five items (Oversikt, Søvn, Mat, Bleie, Profil; Story 7.3) are centred within
+ * 640 px (UX-GAP3). At 360 px each item is 72 px wide, room for the 60 px pill and "Oversikt"
+ * on one line. Inactive items are Dusk Violet; the active item is navy with a 600 label on a
+ * 60×32 Quiet Lilac pill.
  */
 export function TabBar() {
   const active = activeTab(usePathname());
@@ -35,7 +41,7 @@ export function TabBar() {
       aria-label="Hovedmeny"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-(color:--tab-bar-background-color) pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto grid h-(--tab-bar-height) w-full max-w-160 grid-cols-4">
+      <ul className="mx-auto grid h-(--tab-bar-height) w-full max-w-160 grid-cols-5">
         {TABS.map((tab) => {
           const on = tab.href === active;
           return (

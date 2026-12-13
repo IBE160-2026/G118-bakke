@@ -13,11 +13,14 @@ export const WEEK_COPY = {
 } as const;
 
 // Week marks (generator `mark`, DESIGN.md): shape carries the role as well as colour, each
-// with a role-ink edge. Amming a 10 px circle, flaske a 7×14 tall pill, fast føde a 10 px square.
+// with a role-ink edge. Amming a 10 px circle, flaske a 7×14 tall pill, fast føde a 10 px square,
+// bleie a 10 px droplet (a square with one sharp corner turned to point up). Diaper marks are
+// drawn from Story 7.5; until then only the shape exists.
 const MARK_SHAPE: Record<Exclude<Role, "sleep">, string> = {
   breastfeeding: "size-2.5 rounded-full",
   bottle: "h-3.5 w-[7px] rounded-[3px]",
   solids: "size-2.5 rounded-[1.5px]",
+  diaper: "size-2.5 -rotate-45 rounded-[50%_0_50%_50%]",
 };
 
 function MarkShape({ role, className, style }: { role: Role; className?: string; style?: CSSProperties }) {

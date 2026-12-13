@@ -1,17 +1,18 @@
 import type { PictogramName } from "@/components/pictograms";
 
-// The four entry roles (API enum names). Roles Only Rule: role fills and inks are used
-// through this map and nowhere else; navigation, avatar, badges and info surfaces use
-// Quiet Lilac with navy.
-export type Role = "sleep" | "breastfeeding" | "bottle" | "solids";
+// The five entry roles: the four API enum names plus `diaper`, the Bleie role of Epic 7.
+// Roles Only Rule: role fills and inks are used through this map and nowhere else;
+// navigation, avatar, badges and info surfaces use Quiet Lilac with navy.
+export type Role = "sleep" | "breastfeeding" | "bottle" | "solids" | "diaper";
 
-export const ROLES: readonly Role[] = ["sleep", "breastfeeding", "bottle", "solids"];
+export const ROLES: readonly Role[] = ["sleep", "breastfeeding", "bottle", "solids", "diaper"];
 
 export const ROLE_NAME: Record<Role, string> = {
   sleep: "Søvn",
   breastfeeding: "Amming",
   bottle: "Flaske",
   solids: "Fast føde",
+  diaper: "Bleie",
 };
 
 export const ROLE_PICTOGRAM: Record<Role, PictogramName> = {
@@ -19,6 +20,7 @@ export const ROLE_PICTOGRAM: Record<Role, PictogramName> = {
   breastfeeding: "breast",
   bottle: "bottle",
   solids: "spoon",
+  diaper: "diaper",
 };
 
 // Literal class strings so Tailwind can see them.
@@ -64,5 +66,13 @@ export const ROLE_CLASS: Record<Role, RoleClasses> = {
     outline: "outline-solids-ink",
     focusOutline: "focus:outline-solids-ink",
     placeholder: "placeholder:text-solids-ink",
+  },
+  diaper: {
+    fill: "bg-diaper-fill",
+    ink: "text-diaper-ink",
+    edge: "border-diaper-ink",
+    outline: "outline-diaper-ink",
+    focusOutline: "focus:outline-diaper-ink",
+    placeholder: "placeholder:text-diaper-ink",
   },
 };
