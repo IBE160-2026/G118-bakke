@@ -45,15 +45,15 @@ development_status:
 
   epic-2: in-progress
   2-1-sleep-entries-that-can-never-overlap: done
-  2-2-one-shared-read-of-the-day-and-week: backlog
-  2-3-start-a-sleep-and-record-the-wake-up: backlog
+  2-2-one-shared-read-of-the-day-and-week: done
+  2-3-start-a-sleep-and-record-the-wake-up: in-progress
   2-4-rate-and-delete-today-s-sleeps: backlog
   2-5-log-a-sleep-after-the-fact: backlog
-  2-6-demo-sleeps-for-four-weeks: backlog
+  2-6-demo-sleeps-for-four-weeks: done
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-meal-entries-with-one-create-contract: backlog
+  epic-3: in-progress
+  3-1-meal-entries-with-one-create-contract: in-progress
   3-2-log-a-meal-by-hand: backlog
   3-3-the-mat-tab-and-the-food-catalog: backlog
   3-4-demo-meals-for-four-weeks: backlog
@@ -62,7 +62,7 @@ development_status:
   epic-4: in-progress
   4-1-a-guard-that-only-keeps-what-the-sentence-says: done
   4-2-draft-endpoint-in-mock-mode: done
-  4-3-real-model-with-a-safe-fallback: in-progress
+  4-3-real-model-with-a-safe-fallback: done
   4-4-from-sentence-to-confirmed-meal: backlog
   4-5-when-the-draft-or-the-save-fails: backlog
   epic-4-retrospective: optional

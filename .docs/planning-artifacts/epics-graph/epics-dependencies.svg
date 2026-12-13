@@ -103,14 +103,14 @@
 <circle cx="1044" cy="250" r="8" fill="#1f2a6b"/><path d="M1040 250l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="912" y="270" font-size="11.5" fill="#1f2a6b">Søvn som aldri</text>
 <text x="912" y="284" font-size="11.5" fill="#1f2a6b">overlapper (API)</text>
-<rect x="1080" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<rect x="1080" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2"/>
 <text x="1090" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.2</text>
-<text x="1228" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<circle cx="1222" cy="250" r="8" fill="#1f2a6b"/><path d="M1218 250l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="1090" y="270" font-size="11.5" fill="#1f2a6b">Felles lesing av dag</text>
 <text x="1090" y="284" font-size="11.5" fill="#1f2a6b">og uke</text>
-<rect x="1258" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<rect x="1258" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="1268" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.3</text>
-<text x="1406" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1406" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">pågår</text>
 <text x="1268" y="270" font-size="11.5" fill="#1f2a6b">Start søvn og</text>
 <text x="1268" y="284" font-size="11.5" fill="#1f2a6b">oppvåkning</text>
 <rect x="1436" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
@@ -122,13 +122,13 @@
 <text x="1584" y="320" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
 <text x="1446" y="336" font-size="11.5" fill="#1f2a6b">Søvn i ettertid og</text>
 <text x="1446" y="350" font-size="11.5" fill="#1f2a6b">overlapp</text>
-<rect x="1080" y="302" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<rect x="1080" y="302" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2"/>
 <text x="1090" y="320" font-size="13" font-weight="700" fill="#1f2a6b">2.6</text>
-<text x="1228" y="320" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<circle cx="1222" cy="316" r="8" fill="#1f2a6b"/><path d="M1218 316l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="1090" y="336" font-size="11.5" fill="#1f2a6b">Demosøvn for fire uker</text>
-<rect x="1258" y="406" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#7d7699" stroke-width="1"/>
+<rect x="1258" y="406" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#6b3c08" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="1268" y="424" font-size="13" font-weight="700" fill="#6b3c08">3.1</text>
-<text x="1406" y="424" font-size="10" fill="#6b3c08" text-anchor="end">ikke startet</text>
+<text x="1406" y="424" font-size="10" fill="#6b3c08" text-anchor="end">pågår</text>
 <text x="1268" y="440" font-size="11.5" fill="#6b3c08">Måltider med én</text>
 <text x="1268" y="454" font-size="11.5" fill="#6b3c08">kontrakt (API)</text>
 <rect x="1436" y="406" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#7d7699" stroke-width="1"/>
@@ -155,9 +155,9 @@
 <circle cx="1044" cy="590" r="8" fill="#14532d"/><path d="M1040 590l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="912" y="610" font-size="11.5" fill="#14532d">Utkast-endepunkt i</text>
 <text x="912" y="624" font-size="11.5" fill="#14532d">Mock Mode</text>
-<rect x="1080" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#14532d" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="1080" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#14532d" stroke-width="2"/>
 <text x="1090" y="594" font-size="13" font-weight="700" fill="#14532d">4.3</text>
-<text x="1228" y="594" font-size="10" fill="#14532d" text-anchor="end">pågår</text>
+<circle cx="1222" cy="590" r="8" fill="#14532d"/><path d="M1218 590l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="1090" y="610" font-size="11.5" fill="#14532d">Ekte modell med</text>
 <text x="1090" y="624" font-size="11.5" fill="#14532d">fallback</text>
 <rect x="1614" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
