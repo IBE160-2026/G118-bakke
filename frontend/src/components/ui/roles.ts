@@ -22,7 +22,15 @@ export const ROLE_PICTOGRAM: Record<Role, PictogramName> = {
 };
 
 // Literal class strings so Tailwind can see them.
-type RoleClasses = { fill: string; ink: string; edge: string; outline: string; focusOutline: string };
+type RoleClasses = {
+  fill: string;
+  ink: string;
+  edge: string;
+  outline: string;
+  focusOutline: string;
+  /** Placeholder text in role ink (the "?" of a missing draft amount). */
+  placeholder: string;
+};
 
 export const ROLE_CLASS: Record<Role, RoleClasses> = {
   sleep: {
@@ -31,6 +39,7 @@ export const ROLE_CLASS: Record<Role, RoleClasses> = {
     edge: "border-sleep-ink",
     outline: "outline-sleep-ink",
     focusOutline: "focus:outline-sleep-ink",
+    placeholder: "placeholder:text-sleep-ink",
   },
   breastfeeding: {
     fill: "bg-breast-fill",
@@ -38,6 +47,7 @@ export const ROLE_CLASS: Record<Role, RoleClasses> = {
     edge: "border-breast-ink",
     outline: "outline-breast-ink",
     focusOutline: "focus:outline-breast-ink",
+    placeholder: "placeholder:text-breast-ink",
   },
   bottle: {
     fill: "bg-bottle-fill",
@@ -45,6 +55,7 @@ export const ROLE_CLASS: Record<Role, RoleClasses> = {
     edge: "border-bottle-ink",
     outline: "outline-bottle-ink",
     focusOutline: "focus:outline-bottle-ink",
+    placeholder: "placeholder:text-bottle-ink",
   },
   solids: {
     fill: "bg-solids-fill",
@@ -52,5 +63,6 @@ export const ROLE_CLASS: Record<Role, RoleClasses> = {
     edge: "border-solids-ink",
     outline: "outline-solids-ink",
     focusOutline: "focus:outline-solids-ink",
+    placeholder: "placeholder:text-solids-ink",
   },
 };

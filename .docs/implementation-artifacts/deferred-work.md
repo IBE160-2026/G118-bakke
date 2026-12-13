@@ -48,3 +48,11 @@
 - source_spec: `.docs/implementation-artifacts/spec-3-2-log-a-meal-by-hand.md`
   summary: Merge the duplicate local-date validators `parseLocalDate` (Story 2.5) and `isIsoDate` (Story 3.2) in `frontend/src/lib/time.ts` into one, and use it for every `?dato=` reader.
   evidence: Stories 2.5 and 3.2 were built in parallel and each added its own YYYY-MM-DD check (2.5 also rejects dates before 1900; 3.2 checks that in the caller).
+
+- source_spec: `.docs/implementation-artifacts/spec-4-4-from-sentence-to-confirmed-meal.md`
+  summary: Move focus to the new heading (or the sentence box) when `/mat/ny` changes step (sentence, draft, manual), so keyboard and screen-reader users hear "Sjekk utkastet" and keep their place.
+  evidence: Blind Hunter review of Story 4.4; the tapped button unmounts on each step change and focus falls to the body; `ScreenHeader` has no way to focus its heading.
+
+- source_spec: `.docs/implementation-artifacts/spec-4-4-from-sentence-to-confirmed-meal.md`
+  summary: Decide in Story 4.5 whether a draft with `question_ignored: true` shows a fixed bokmål line (for example that questions are not answered), since 4.4 shows nothing.
+  evidence: Blind Hunter review of Story 4.4; the endpoint reports the flag but no screen or AC gives it copy.

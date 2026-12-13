@@ -11,15 +11,17 @@ export type MealTypePickerProps = {
   value: MealType | null;
   onChange: (type: MealType) => void;
   disabled?: boolean;
+  /** 104 px tiles (the sentence step, screen 07) instead of 84 px (the manual form). */
+  tall?: boolean;
   className?: string;
 };
 
 /**
- * "Hva slags måltid?" with three 84 px role tiles (Amming, Flaske, Fast føde) as one radio
+ * "Hva slags måltid?" with three 84 px (or 104 px) role tiles (Amming, Flaske, Fast føde) as one radio
  * group. The selected tile gets a 2.5 px role-ink edge and a filled role-ink check disc.
  * Native radios, so arrow keys move the selection; the tiles share the row and may shrink.
  */
-export function MealTypePicker({ value, onChange, disabled = false, className }: MealTypePickerProps) {
+export function MealTypePicker({ value, onChange, disabled = false, tall = false, className }: MealTypePickerProps) {
   const name = useId();
   const labelId = useId();
   return (
@@ -36,8 +38,9 @@ export function MealTypePicker({ value, onChange, disabled = false, className }:
               key={type}
               data-selected={selected || undefined}
               className={cn(
-                "relative flex h-[84px] min-w-0 flex-1 basis-0 flex-col justify-between rounded-(--type-picker-tile-rounded) border-[2.5px] p-3",
+                "relative flex min-w-0 flex-1 basis-0 flex-col justify-between rounded-(--type-picker-tile-rounded) border-[2.5px] p-3",
                 "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy",
+                tall ? "h-[104px]" : "h-[84px]",
                 role.fill,
                 role.ink,
                 selected ? role.edge : "border-transparent",
