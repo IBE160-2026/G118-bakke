@@ -281,7 +281,7 @@ Dependency rules:
     - AI drafts per user. All demo visitors share the demo user's bucket.
     - Login per normalized email, plus a global cap.
     - `/api/auth/demo` under a global cap.
-    - `/api/auth/register` (AD-6, added 2026-12-13): 10 attempts per hour per client IP plus 50 per hour globally; every attempt counts. The IP is the last `X-Forwarded-For` entry (else the peer), IPv6 per /64. Next forwards the header unchanged, so locally it is spoofable and only the global cap binds; behind Railway's proxy the last entry should be the real client (check in Story 6.3).
+    - `/api/auth/register` (AD-6, added 2026-12-13): 10 attempts per hour per client IP plus 50 per hour globally; every attempt counts. The IP is `X-Real-IP` (Railway's edge overwrites it with the client's address; verified on the deployed app 2026-12-13), else the last `X-Forwarded-For` entry (client-controlled on Railway), else the peer; IPv6 per /64. Locally there is no edge, so the headers are spoofable and only the global cap binds.
   - No other endpoint is limited by IP.
   - The OpenRouter key has a credit cap of 15 USD (set by the user, confirmed 2026-12-13).
 

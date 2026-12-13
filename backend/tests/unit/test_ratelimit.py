@@ -65,6 +65,14 @@ def test_client_ip_is_the_rightmost_forwarded_hop():
     assert client_ip(_request({"X-Forwarded-For": " 203.0.113.7 "})) == "203.0.113.7"
 
 
+def test_client_ip_prefers_x_real_ip():
+    from app.core.ratelimit import client_ip
+
+    headers = {"X-Real-IP": "198.51.100.4", "X-Forwarded-For": "203.0.113.9"}
+    assert client_ip(_request(headers)) == "198.51.100.4"
+    assert client_ip(_request({"X-Real-IP": " ", "X-Forwarded-For": "203.0.113.9"})) == "203.0.113.9"
+
+
 def test_client_ip_falls_back_to_the_peer():
     from app.core.ratelimit import client_ip
 

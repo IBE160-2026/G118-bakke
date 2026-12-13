@@ -104,15 +104,22 @@ GLOBAL_KEY = "*"
 def client_ip(request: Request) -> str:
     """The client's IP for the sign-up limit.
 
-    The rightmost ``X-Forwarded-For`` entry is the one the nearest proxy in front of the app
-    (Railway's edge) added; entries to its left come from the client and are not trusted. The
-    Next rewrite forwards the header unchanged. Without it, the socket peer (locally the
-    frontend container, so one shared bucket). An IPv6 client is keyed on its /64, since one
-    client usually holds the whole prefix.
+    ``X-Real-IP`` first: Railway's edge sets it to the client's address. A probe on the
+    deployed app showed that a client-sent ``X-Forwarded-For`` reaches the backend as its own
+    rightmost entry, so that header alone is spoofable there. Then the rightmost
+    ``X-Forwarded-For`` entry, then the socket peer (locally the frontend container, so one
+    shared bucket). The Next rewrite forwards both headers unchanged. An IPv6 client is keyed
+    on its /64, since one client usually holds the whole prefix.
     """
+    real = request.headers.get("x-real-ip", "").strip()
     forwarded = request.headers.get("x-forwarded-for", "")
     hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
-    ip = hops[-1][:64] if hops else (request.client.host if request.client else "unknown")
+    if real:
+        ip = real[:64]
+    elif hops:
+        ip = hops[-1][:64]
+    else:
+        ip = request.client.host if request.client else "unknown"
     try:
         addr = ipaddress.ip_address(ip)
     except ValueError:
