@@ -3,6 +3,7 @@
 The session is an HS256 JWT in the httpOnly cookie ``bl_session``.
 """
 
+import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -32,10 +33,13 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
-def verify_password(password: str, password_hash: str | None) -> bool:
-    """Constant-ish time check; False for a missing hash or an over-long password."""
+async def verify_password(password: str, password_hash: str | None) -> bool:
+    """Constant-ish time check; False for a missing hash or an over-long password.
+
+    bcrypt runs in a worker thread so a login never blocks the event loop.
+    """
     candidate = password.encode()[:_BCRYPT_MAX_BYTES]
-    ok = bcrypt.checkpw(candidate, (password_hash or _DUMMY_HASH).encode())
+    ok = await asyncio.to_thread(bcrypt.checkpw, candidate, (password_hash or _DUMMY_HASH).encode())
     return ok and password_hash is not None and not password_too_long(password)
 
 
@@ -68,6 +72,17 @@ def clear_session_cookie(response: Response, settings: Settings) -> None:
     response.delete_cookie(
         SESSION_COOKIE, httponly=True, samesite="lax", secure=settings.app_env != "local", path="/"
     )
+
+
+def require_same_origin(request: Request) -> None:
+    """Refuse auth POSTs sent from another site (login CSRF, forced sign-out).
+
+    Browsers mark every request with Sec-Fetch-Site; the Next rewrite passes it through.
+    Clients without it (curl, tests) are not browsers and carry no ambient cookie risk.
+    """
+    site = request.headers.get("sec-fetch-site")
+    if site is not None and site not in ("same-origin", "none"):
+        raise ApiError(403, ErrorCode.unauthorized, "Cross-site request refused")
 
 
 def unauthorized() -> ApiError:

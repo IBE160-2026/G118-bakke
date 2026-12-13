@@ -31,3 +31,16 @@ def test_reset_clears_one_key():
     assert rl.blocked("a")
     rl.reset("a")
     assert not rl.blocked("a")
+
+
+def test_reading_never_creates_or_restarts_a_window():
+    clock = Clock()
+    rl = RateLimiter(limit=1, window_seconds=60, clock=clock)
+    assert not rl.blocked("x") and rl.retry_after("x") == 1
+    assert rl._windows == {}
+    clock.t = 10
+    rl.hit("a")  # the window starts at the first hit, not at a check
+    clock.t = 40
+    assert rl.blocked("a") and rl.retry_after("a") == 30
+    clock.t = 70
+    assert not rl.blocked("a")

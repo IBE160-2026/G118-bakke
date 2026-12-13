@@ -1,5 +1,6 @@
 // The only caller of fetch in the frontend (Consistency Conventions: Fetch transport).
 // Same-origin /api/* only; Next rewrites to the backend (AD-2).
+import { LOGIN_PATH } from "@/lib/routes";
 import type { components } from "./schema";
 
 type ErrorEnvelope = components["schemas"]["ErrorEnvelope"];
@@ -19,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-export const LOGIN_PATH = "/logg-inn";
+export { LOGIN_PATH };
 
 function redirectToLogin(): void {
   if (typeof window === "undefined") return;

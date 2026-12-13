@@ -23,28 +23,35 @@ class RateLimiter:
     clock: Callable[[], float] = time.monotonic
     _windows: dict[str, _Window] = field(default_factory=dict)
 
-    def _window(self, key: str) -> _Window:
-        now = self.clock()
+    def _current(self, key: str) -> _Window | None:
+        """The live window for this key, or None. Reading never creates or rolls a window."""
         win = self._windows.get(key)
-        if win is None or now - win.start >= self.window_seconds:
-            win = _Window(start=now)
-            self._windows[key] = win
-            if len(self._windows) > 10_000:  # bound memory: drop expired windows
-                self._windows = {
-                    k: w for k, w in self._windows.items() if now - w.start < self.window_seconds
-                }
-                self._windows[key] = win
+        if win is None or self.clock() - win.start >= self.window_seconds:
+            return None
         return win
 
     def retry_after(self, key: str) -> int:
-        win = self._window(key)
+        win = self._current(key)
+        if win is None:
+            return 1
         return max(1, math.ceil(self.window_seconds - (self.clock() - win.start)))
 
     def blocked(self, key: str) -> bool:
-        return self._window(key).count >= self.limit
+        win = self._current(key)
+        return win is not None and win.count >= self.limit
 
     def hit(self, key: str) -> None:
-        self._window(key).count += 1
+        """Count one event; a window starts at its first hit."""
+        win = self._current(key)
+        if win is None:
+            now = self.clock()
+            if len(self._windows) >= 10_000:  # bound memory: drop expired windows
+                self._windows = {
+                    k: w for k, w in self._windows.items() if now - w.start < self.window_seconds
+                }
+            win = _Window(start=now)
+            self._windows[key] = win
+        win.count += 1
 
     def check_and_hit(self, key: str) -> None:
         """Count one attempt, or raise 429 when the window is full."""

@@ -48,7 +48,7 @@ async def test_demo_user_cannot_use_password_login(client, demo):
     assert res.status_code == 401 and res.json()["error"]["code"] == "invalid_credentials"
 
 
-async def test_failed_logins_are_limited_per_email_and_success_resets(client, real_user):
+async def test_failed_logins_are_limited_per_email(client, real_user):
     for _ in range(ratelimit.login_failures_per_email.limit):
         await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "feil"})
     res = await client.post("/api/auth/login", json={"email": "OLA@eksempel.no", "password": "riktig-passord"})
@@ -64,7 +64,42 @@ async def test_successful_login_resets_failures(client, real_user):
         await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "feil"})
     ok = await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "riktig-passord"})
     assert ok.status_code == 200
-    assert not ratelimit.login_failures_per_email.blocked("ola@eksempel.no")
+    # Without the reset, these would push the count past the limit and end in 429.
+    for _ in range(ratelimit.login_failures_per_email.limit - 1):
+        res = await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "feil"})
+        assert res.status_code == 401
+    ok = await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "riktig-passord"})
+    assert ok.status_code == 200
+
+
+async def test_locked_email_does_not_use_up_the_global_cap(client, real_user):
+    for _ in range(ratelimit.login_failures_per_email.limit):
+        await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "feil"})
+    for _ in range(ratelimit.login_attempts_global.limit):
+        res = await client.post("/api/auth/login", json={"email": "ola@eksempel.no", "password": "feil"})
+        assert res.status_code == 429
+    other = await client.post("/api/auth/login", json={"email": "annen@eksempel.no", "password": "x"})
+    assert other.status_code == 401
+
+
+async def test_nul_in_email_is_plain_invalid_credentials(client):
+    res = await client.post("/api/auth/login", json={"email": "ola\u0000@eksempel.no", "password": "riktig-passord"})
+    assert res.status_code == 401 and res.json()["error"]["code"] == "invalid_credentials"
+
+
+async def test_over_long_email_is_a_validation_error(client):
+    res = await client.post("/api/auth/login", json={"email": "a" * 400 + "@eksempel.no", "password": "x"})
+    assert res.status_code == 422 and res.json()["error"]["code"] == "validation_error"
+
+
+@pytest.mark.parametrize("path", ["/api/auth/login", "/api/auth/demo", "/api/auth/logout"])
+async def test_cross_site_auth_posts_are_refused(client, demo, real_user, path):
+    body = {"email": "ola@eksempel.no", "password": "riktig-passord"}
+    res = await client.post(path, json=body, headers={"sec-fetch-site": "cross-site"})
+    assert res.status_code == 403 and res.json()["error"]["code"] == "unauthorized"
+    assert "set-cookie" not in res.headers
+    same = await client.post(path, json=body, headers={"sec-fetch-site": "same-origin"})
+    assert same.status_code in (200, 204)
 
 
 async def test_demo_issues_session_for_demo_user_only(client, demo, real_user):
@@ -73,6 +108,19 @@ async def test_demo_issues_session_for_demo_user_only(client, demo, real_user):
     assert res.json()["is_demo"] is True and res.json()["email"] == service.DEMO_EMAIL
     me = await client.get("/api/auth/me")
     assert me.json()["is_demo"] is True
+
+
+async def test_demo_creates_missing_demo_user(client, session):
+    from sqlalchemy import func, select
+
+    from app.modules.identity.models import User
+
+    res = await client.post("/api/auth/demo")
+    assert res.status_code == 200 and res.json()["is_demo"] is True
+    again = await client.post("/api/auth/demo")
+    assert again.json()["id"] == res.json()["id"]
+    count = (await session.execute(select(func.count()).select_from(User).where(User.is_demo))).scalar_one()
+    assert count == 1
 
 
 async def test_demo_global_cap(client, demo):

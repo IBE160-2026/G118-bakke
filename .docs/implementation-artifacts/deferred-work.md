@@ -10,3 +10,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-2-dagsrytme-look-and-shared-controls.md`
   summary: Add DESIGN.md frontmatter tokens for the sizes the components hard-code (header subline 14/400, chip text 13.5/500, avatar initials 18/600 and 28/600, confirm title 14/600, secondary heights 48 and 44, pressed-state mix ratios), then switch the components to them.
   evidence: Blind Hunter review; the values come from DESIGN.md prose and the generator, but without frontmatter tokens the drift test cannot guard them.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-3-sign-in-and-one-tap-demo.md`
+  summary: Server-side session revocation (token version on `users`, checked in `current_user`) so logout and "sign out everywhere" end a copied token before its 30-day expiry.
+  evidence: Blind Hunter review; AD-6 chose stateless HS256 cookies, so logout only clears the cookie.
