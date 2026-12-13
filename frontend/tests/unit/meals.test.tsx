@@ -49,10 +49,12 @@ function setNow(date: Date) {
   });
 }
 
+/** `/mat/ny` opens on the sentence step (Story 4.4); these tests use the manual form. */
 async function renderNewMeal(query: Record<string, string> = {}) {
   const page = await NewMealPage({ searchParams: Promise.resolve(query) });
   render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
-  await screen.findByRole("radiogroup", { name: "Hva slags måltid?" });
+  fireEvent.click(await screen.findByRole("button", { name: "Fyll ut selv i stedet" }));
+  await screen.findByRole("button", { name: "Skriv en setning i stedet" });
 }
 
 const input = (label: string) => screen.getByLabelText(label) as HTMLInputElement;

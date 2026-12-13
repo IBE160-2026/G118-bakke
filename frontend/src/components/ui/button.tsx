@@ -102,20 +102,36 @@ export function TextLink(props: Omit<ButtonProps, "variant" | "size">) {
   return <Button variant="link" {...props} />;
 }
 
-export type BackButtonProps = {
-  /**
-   * Where "back" goes. Required: a screen opened from a deep link, a new tab or a login
-   * redirect has no in-app history, so browser-history back could leave the app.
-   */
-  href: string;
+export type BackButtonProps = (
+  | {
+      /**
+       * Where "back" goes. Required: a screen opened from a deep link, a new tab or a login
+       * redirect has no in-app history, so browser-history back could leave the app.
+       */
+      href: string;
+      onClick?: never;
+    }
+  | {
+      /** Back to an earlier step inside the same page (e.g. the meal draft, Story 4.4). Never history. */
+      onClick: () => void;
+      href?: never;
+    }
+) & {
   label?: string;
   className?: string;
 };
 
-export function BackButton({ href, label = "Tilbake", className }: BackButtonProps) {
+export function BackButton({ href, onClick, label = "Tilbake", className }: BackButtonProps) {
+  if (onClick) {
+    return (
+      <Button variant="back" aria-label={label} onClick={onClick} className={className}>
+        <Pictogram name="back" size={24} />
+      </Button>
+    );
+  }
   return (
     <Button variant="back" asChild className={className}>
-      <Link href={href} aria-label={label}>
+      <Link href={href!} aria-label={label}>
         <Pictogram name="back" size={24} />
       </Link>
     </Button>
