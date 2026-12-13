@@ -287,7 +287,7 @@ As a parent,
 I want every screen to use the same calm Dagsrytme look and the same large, clear controls,
 So that I can use the app one-handed and tired without relearning anything.
 
-**Covers:** UX-DR1–UX-DR10, UX-DR16 (avatar only), UX-GAP1, UX-GAP3, UX-GAP4; AR25 (AD-23); NFR2, NFR11, NFR12.
+**Covers:** UX-DR1–UX-DR10, UX-DR16 (avatar only), UX-GAP1, UX-GAP3, UX-GAP4; AD-23 (shadcn restyled to DESIGN.md); NFR2, NFR11, NFR12.
 
 **Acceptance Criteria:**
 
