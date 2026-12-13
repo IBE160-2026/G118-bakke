@@ -21,3 +21,10 @@ const mealsPath = (childId: string) => `/children/${encodeURIComponent(childId)}
 /** Create a meal. 201 when new, 200 with the stored meal when `id` was already saved (AD-26). */
 export const createMeal = (childId: string, body: MealCreate) =>
   apiFetch<Meal>(mealsPath(childId), { method: "POST", body: JSON.stringify(body) });
+
+/** One food of the child's Food Catalog, with stats derived per child (AD-11). */
+export type Food = Schemas["FoodResponse"];
+
+/** The child's Food Catalog, newest first by `first_logged_at`. */
+export const getFoods = (childId: string, signal?: AbortSignal) =>
+  apiFetch<Food[]>(`/children/${encodeURIComponent(childId)}/foods`, { signal });

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, and_, delete, func, insert, select
+from sqlalchemy import ColumnElement, and_, delete, desc, func, insert, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +32,14 @@ class MealItemView:
     amount: float | None
     unit: str | None
     first_for_child: bool
+
+
+@dataclass
+class CatalogFood:
+    id: uuid.UUID
+    name: str
+    first_logged_at: datetime
+    times_logged: int
 
 
 @dataclass
@@ -202,3 +210,26 @@ async def get_for_child(session: AsyncSession, child_id: uuid.UUID, meal_id: uui
     """One meal of one child, read with the overview's query (same shape, same first-item rule)."""
     _, meals = await _read(session, child_id, _entries.c.id == meal_id)
     return meals[0] if meals else None
+
+
+async def catalog_for_child(session: AsyncSession, user_id: uuid.UUID, child_id: uuid.UUID) -> list[CatalogFood]:
+    """The child's Food Catalog, derived at read time in one statement (AD-11, nothing stored).
+
+    Inner joins, so a food without an item for this child is absent (hidden, not deleted).
+    ``first_logged_at`` = earliest ``started_at`` of the child's meals holding the food,
+    ``times_logged`` = number of the child's items of it. Newest first, then name, then id.
+    """
+    first_logged_at = func.min(_entries.c.started_at).label("first_logged_at")
+    stmt = (
+        select(_foods.c.id, _foods.c.name, first_logged_at, func.count(_items.c.id).label("times_logged"))
+        .select_from(
+            _items.join(_entries, _entries.c.id == _items.c.meal_entry_id).join(_foods, _foods.c.id == _items.c.food_id)
+        )
+        .where(_entries.c.child_id == child_id, _foods.c.user_id == user_id)
+        .group_by(_foods.c.id)
+        .order_by(desc(first_logged_at), _foods.c.normalized_name, _foods.c.id)
+    )
+    return [
+        CatalogFood(id=row.id, name=row.name, first_logged_at=row.first_logged_at, times_logged=row.times_logged)
+        for row in (await session.execute(stmt)).all()
+    ]

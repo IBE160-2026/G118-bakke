@@ -4,11 +4,13 @@ import {
   dayKey,
   atLocalTime,
   elapsedMinutes,
+  formatAgo,
   formatClock,
   formatDate,
   formatDayHeading,
   formatDuration,
   formatNbDate,
+  formatShortDate,
   isIsoDate,
   localToday,
   msUntilNextLocalMidnight,
@@ -192,6 +194,52 @@ describe("formatDate", () => {
     expect(formatDate("2026-12-12")).toBe("Lørdag 12. desember");
     expect(formatDate("2026-03-29")).toBe(formatDayHeading(new Date(2026, 2, 29, 9)));
     expect(formatDate("2026-10-25")).toBe("Søndag 25. oktober");
+  });
+});
+
+describe("formatShortDate", () => {
+  const now = new Date(2026, 11, 13, 12, 0);
+  it("is the local day and short month, without the year in this year", () => {
+    expect(formatShortDate("2026-12-13T08:00:00Z", now)).toBe("13. des");
+    expect(formatShortDate("2026-01-05T12:00:00Z", now)).toBe("5. jan");
+    expect(formatShortDate("2026-05-17T12:00:00Z", now)).toBe("17. mai");
+    expect(formatShortDate("2026-10-01T12:00:00Z", now)).toBe("1. okt");
+  });
+  it("uses the device's day, not UTC", () => {
+    // 23:30 UTC on 30 June is 01:30 on 1 July in Oslo.
+    expect(formatShortDate("2026-06-30T23:30:00Z", now)).toBe("1. jul");
+  });
+  it("adds the year when it is not this year", () => {
+    expect(formatShortDate("2025-12-31T12:00:00Z", now)).toBe("31. des 2025");
+    expect(formatShortDate("2025-12-31T23:30:00Z", now)).toBe("1. jan");
+  });
+});
+
+describe("formatAgo", () => {
+  const now = new Date(2026, 11, 13, 12, 0);
+  const ago = (d: number, h: number, m: number, month = 11) => new Date(2026, month, d, h, m).toISOString();
+  it.each([
+    [ago(13, 12, 3), "0 min"],
+    [ago(13, 12, 0), "0 min"],
+    [new Date(now.getTime() - 45.9 * 60_000).toISOString(), "45 min"],
+    [ago(13, 9, 55), "2 t 5 min"],
+    [ago(12, 12, 1), "23 t 59 min"],
+  ])("under 24 hours is a duration: %s -> %s", (from, text) => {
+    expect(formatAgo(from, now)).toBe(text);
+  });
+  it.each([
+    [ago(12, 12, 0), "1 dag"],
+    [ago(12, 0, 0), "1 dag"],
+    [ago(11, 18, 0), "2 dager"],
+    [ago(11, 13, 0), "2 dager"],
+    [ago(3, 11, 55), "10 dager"],
+    [ago(30, 12, 0, 10), "13 dager"],
+  ])("from 24 hours is local calendar days: %s -> %s", (from, text) => {
+    expect(formatAgo(from, now)).toBe(text);
+  });
+  it("counts local days across a DST change", () => {
+    // 28 Mar 23:00 (CET) to 30 Mar 01:00 (CEST) is 25 wall hours but two calendar days.
+    expect(formatAgo(new Date(2026, 2, 28, 23, 0).toISOString(), new Date(2026, 2, 30, 1, 0))).toBe("2 dager");
   });
 });
 

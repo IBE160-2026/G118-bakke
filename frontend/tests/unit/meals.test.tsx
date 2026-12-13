@@ -103,7 +103,11 @@ afterEach(() => {
 
 describe("Mat tab", () => {
   it("has the header with today's date and 'Nytt måltid' as the only primary", async () => {
-    render(<MatPage />);
+    render(
+      <QueryClientProvider client={client}>
+        <MatPage />
+      </QueryClientProvider>,
+    );
     expect(screen.getByRole("heading", { name: "Mat" }).nextElementSibling?.textContent).toBe("Lørdag 12. desember");
     const link = screen.getByRole("link", { name: "Nytt måltid" });
     expect(link.getAttribute("href")).toBe(MEAL_NEW_PATH);

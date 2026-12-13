@@ -217,6 +217,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/children/{child_id}/foods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Foods */
+        get: operations["list_foods_api_children__child_id__foods_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/children/{child_id}/overview": {
         parameters: {
             query?: never;
@@ -410,6 +427,33 @@ export interface components {
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /**
+         * FoodResponse
+         * @description One food of the child's Food Catalog; stats are derived per child at read time (AD-11).
+         */
+        FoodResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Name
+             * @description The food's display name (its first spelling).
+             */
+            name: string;
+            /**
+             * First Logged At
+             * Format: date-time
+             * @description Start of the child's earliest meal holding this food.
+             */
+            first_logged_at: string;
+            /**
+             * Times Logged
+             * @description Number of the child's meal items of this food.
+             */
+            times_logged: number;
         };
         /**
          * GuardedDraft
@@ -1191,6 +1235,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list_foods_api_children__child_id__foods_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodResponse"][];
+                };
             };
             /** @description Error envelope */
             default: {
