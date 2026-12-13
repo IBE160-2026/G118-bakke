@@ -254,6 +254,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/children/{child_id}/diapers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Diaper */
+        post: operations["create_diaper_api_children__child_id__diapers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/children/{child_id}/diapers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Diaper */
+        delete: operations["delete_diaper_api_children__child_id__diapers__id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/children/{child_id}/overview": {
         parameters: {
             query?: never;
@@ -397,6 +431,72 @@ export interface components {
             nickname?: string | null;
             /** Comment */
             comment?: string | null;
+        };
+        /** DiaperCreate */
+        DiaperCreate: {
+            /**
+             * Id
+             * @description Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry.
+             */
+            id?: string | null;
+            /**
+             * Changed At
+             * Format: date-time
+             * @description When the diaper was changed: ISO-8601 date-time with an offset.
+             */
+            changed_at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wet" | "dirty" | "both";
+            /**
+             * Colour
+             * @description Only for dirty or both.
+             */
+            colour?: ("yellow" | "brown" | "green" | "black" | "other") | null;
+            /**
+             * Consistency
+             * @description Only for dirty or both.
+             */
+            consistency?: ("runny" | "soft" | "firm") | null;
+            /**
+             * Comment
+             * @description Trimmed; an empty comment is stored as null. At most 500 characters.
+             */
+            comment?: string | null;
+        };
+        /**
+         * DiaperResponse
+         * @description One diaper change. ``colour`` and ``consistency`` are null for a wet diaper.
+         */
+        DiaperResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Child Id
+             * Format: uuid
+             */
+            child_id: string;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wet" | "dirty" | "both";
+            /** Colour */
+            colour: ("yellow" | "brown" | "green" | "black" | "other") | null;
+            /** Consistency */
+            consistency: ("runny" | "soft" | "firm") | null;
+            /** Comment */
+            comment: string | null;
         };
         /**
          * DraftItem
@@ -661,6 +761,11 @@ export interface components {
              */
             last_meal_started_at: string | null;
             /**
+             * Last Diaper Changed At
+             * @description Latest changed_at of any diaper, regardless of the window.
+             */
+            last_diaper_changed_at: string | null;
+            /**
              * Sleeps
              * @description Completed sleeps with from <= started_at < to, ordered by (started_at, id).
              */
@@ -670,6 +775,11 @@ export interface components {
              * @description Meals with from <= started_at < to, ordered by (started_at, id); items in the order sent.
              */
             meals: components["schemas"]["MealResponse"][];
+            /**
+             * Diapers
+             * @description Diapers with from <= changed_at < to, ordered by (changed_at, id).
+             */
+            diapers: components["schemas"]["DiaperResponse"][];
         };
         /**
          * Quality
@@ -1344,6 +1454,80 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FoodResponse"][];
                 };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_diaper_api_children__child_id__diapers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiaperCreate"];
+            };
+        };
+        responses: {
+            /** @description Retry of a stored diaper (AD-26) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaperResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaperResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_diaper_api_children__child_id__diapers__id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error envelope */
             default: {

@@ -9,7 +9,7 @@ from app.core.instants import Instant
 from app.modules.overview import service
 from app.modules.overview.schemas import OverviewResponse
 
-# Read-only GET: no same-origin check. Reads sleeps and meals only via their repositories (service).
+# Read-only GET: no same-origin check. Reads sleeps, meals and diapers only via their repositories (service).
 router = APIRouter(prefix="/api/children/{child_id}/overview", tags=["overview"])
 
 @router.get("", response_model=OverviewResponse)
