@@ -152,7 +152,31 @@ Backend har én kommandolinje, `python -m app.cli <kommando>`. På verten kjøre
 
 ## Ekte bruk på Railway
 
-Ekte barnedata ligger bare på Railway. Den lokale compose-stakken har bare demodata, og den brukes også til sensur, så ekte data skal aldri dit. Railway bygger begge tjenestene fra Dockerfilene i repoet og deployer automatisk ved push til `main`. Det finnes ingen CI, så kjør testene lokalt før hver push.
+Ekte barnedata ligger bare på Railway. Den lokale compose-stakken har bare demodata, og den brukes også til sensur, så ekte data skal aldri dit. Railway bygger begge tjenestene fra Dockerfilene i repoet: enten automatisk ved push til `main` (GitHub koblet til), eller med `railway up` fra maskinen din (se under). Det finnes ingen CI, så kjør testene lokalt før hver push.
+
+### Uten GitHub-tilgang: Railway CLI
+
+Ligger repoet i en GitHub-organisasjon der du ikke er administrator, kan ikke Railway kobles til det. Da laster CLI-en opp koden fra maskinen din i stedet. Det er slik den ekte instansen er satt opp. Railway deployer da ikke ved push: kjør `railway up` for tjenesten du har endret.
+
+```powershell
+npm install -g --allow-scripts=@railway/cli @railway/cli
+railway login
+railway link --project <prosjektnavn>          # prosjektet med Postgres
+
+# Én gang: tjenestene og variablene (se tabellene under). JWT_SECRET sendes inn via stdin, så den aldri vises:
+railway add --service backend --variables 'APP_ENV=production' --variables 'DATABASE_URL=${{Postgres.DATABASE_URL}}' --variables 'PORT=8000'
+python -c "import secrets; print(secrets.token_urlsafe(48), end='')" | railway variable set JWT_SECRET --stdin --service backend --skip-deploys
+railway add --service frontend --variables 'API_INTERNAL_URL=http://backend.railway.internal:8000' --variables 'PORT=3000'
+
+# Hver deploy (fra rota av repoet). railway.toml i mappa gir startkommando og helsesjekk:
+railway up backend --path-as-root --service backend --ci
+railway up frontend --path-as-root --service frontend --ci
+
+# Én gang: offentlig adresse for frontend
+railway domain --service frontend --port 3000
+```
+
+`railway up` følger `.gitignore`, så `.env` blir aldri lastet opp. Deploy backend før frontend når begge er endret.
 
 ### 1. Prosjektet
 
