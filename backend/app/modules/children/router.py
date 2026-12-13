@@ -5,7 +5,7 @@ from app.core.auth import current_user, require_owned_child, require_same_origin
 from app.core.db import get_session
 from app.modules.children import service
 from app.modules.children.models import Child
-from app.modules.children.schemas import ChildCreate, ChildResponse
+from app.modules.children.schemas import ChildCreate, ChildResponse, ChildUpdate
 from app.modules.identity.models import User
 
 router = APIRouter(prefix="/api/children", tags=["children"])
@@ -38,4 +38,16 @@ async def list_children(
 
 @router.get("/{child_id}", response_model=ChildResponse)
 async def get_child(child: Child = Depends(require_owned_child)) -> Child:
+    return child
+
+
+@router.patch("/{child_id}", response_model=ChildResponse, dependencies=[Depends(require_same_origin)])
+async def update_child(
+    body: ChildUpdate,
+    child: Child = Depends(require_owned_child),
+    session: AsyncSession = Depends(get_session),
+) -> Child:
+    """Change the sent fields of an owned child; the others stay as they are."""
+    child = await service.update_child(session, child, body)
+    await session.commit()
     return child

@@ -181,20 +181,24 @@ describe("Logg ut", () => {
     nav.pathname = "/profil";
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, pathname: "/profil", assign });
-    fetchMock.mockResolvedValueOnce(json(200, me)).mockResolvedValueOnce(new Response(null, { status: 204 }));
+    fetchMock.mockImplementation(async (url: string) =>
+      url === "/api/auth/logout" ? new Response(null, { status: 204 }) : url === "/api/children" ? json(200, [child]) : json(200, me),
+    );
     wrap(<ProfilePage />);
     fireEvent.click(await screen.findByRole("button", { name: "Logg ut" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/logg-inn"));
-    const [url, init] = fetchMock.mock.calls[1];
-    expect(url).toBe("/api/auth/logout");
-    expect(init.method).toBe("POST");
+    const logout = fetchMock.mock.calls.find(([url]) => url === "/api/auth/logout");
+    expect(logout?.[1].method).toBe("POST");
   });
 
   it("a failed logout keeps the user on Profil with an error", async () => {
     nav.pathname = "/profil";
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, pathname: "/profil", assign });
-    fetchMock.mockResolvedValueOnce(json(200, me)).mockRejectedValueOnce(new TypeError("offline"));
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === "/api/auth/logout") throw new TypeError("offline");
+      return url === "/api/children" ? json(200, [child]) : json(200, me);
+    });
     wrap(<ProfilePage />);
     fireEvent.click(await screen.findByRole("button", { name: "Logg ut" }));
     expect(await screen.findByText(/Fikk ikke kontakt/)).toBeTruthy();

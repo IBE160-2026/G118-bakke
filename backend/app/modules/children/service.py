@@ -19,6 +19,17 @@ async def create_child(session: AsyncSession, user_id: uuid.UUID, data: ChildCre
     return await repository.add(session, child)
 
 
+async def update_child(session: AsyncSession, child: Child, data: ChildUpdate) -> Child:
+    """Change only the fields the request sent. ``child`` is already owned (require_owned_child).
+
+    Does not commit (the router does).
+    """
+    for field in data.model_fields_set:
+        setattr(child, field, getattr(data, field))
+    await session.flush()
+    return child
+
+
 async def list_children(session: AsyncSession, user_id: uuid.UUID) -> list[Child]:
     return await repository.list_for_user(session, user_id)
 

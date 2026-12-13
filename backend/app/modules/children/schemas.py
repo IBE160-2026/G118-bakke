@@ -3,7 +3,9 @@ import unicodedata
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
 from app.modules.children.models import COMMENT_MAX, NAME_MAX, NICKNAME_MAX
 
@@ -40,50 +42,58 @@ def _optional(value: str | None, limit: int) -> str | None:
     return cleaned or None
 
 
-class ChildCreate(BaseModel):
-    name: str = Field(description="Shown only in the app; never sent to the AI provider.")
-    birth_date: date
-    nickname: str | None = None
-    comment: str | None = None
+def _name(value: str) -> str:
+    cleaned = clean_text(value)
+    if not cleaned:
+        raise ValueError("Name is required")
+    if len(cleaned) > NAME_MAX:
+        raise ValueError(f"At most {NAME_MAX} characters")
+    return cleaned
 
-    @field_validator("name")
-    @classmethod
-    def _name(cls, value: str) -> str:
-        cleaned = clean_text(value)
-        if not cleaned:
-            raise ValueError("Name is required")
-        if len(cleaned) > NAME_MAX:
-            raise ValueError(f"At most {NAME_MAX} characters")
-        return cleaned
 
-    @field_validator("birth_date", mode="before")
-    @classmethod
-    def _iso_date_only(cls, value: object) -> object:
-        # Only "YYYY-MM-DD": no timestamps, numbers or datetimes that Pydantic would coerce.
-        if isinstance(value, date) and not isinstance(value, datetime):
-            return value
-        if isinstance(value, str) and _ISO_DATE.fullmatch(value):
-            return value
-        raise ValueError("Use an ISO date (YYYY-MM-DD)")
-
-    @field_validator("birth_date")
-    @classmethod
-    def _not_in_future(cls, value: date) -> date:
-        if value > latest_today():
-            raise ValueError("Birth date is in the future")
-        if value < EARLIEST_BIRTH_DATE:
-            raise ValueError("Birth date is before 1900")
+def _iso_date_only(value: object) -> object:
+    # Only "YYYY-MM-DD": no timestamps, numbers or datetimes that Pydantic would coerce.
+    if isinstance(value, date) and not isinstance(value, datetime):
         return value
+    if isinstance(value, str) and _ISO_DATE.fullmatch(value):
+        return value
+    raise ValueError("Use an ISO date (YYYY-MM-DD)")
 
-    @field_validator("nickname")
-    @classmethod
-    def _nickname(cls, value: str | None) -> str | None:
-        return _optional(value, NICKNAME_MAX)
 
-    @field_validator("comment")
-    @classmethod
-    def _comment(cls, value: str | None) -> str | None:
-        return _optional(value, COMMENT_MAX)
+def _birth_date(value: date) -> date:
+    # latest_today is looked up at call time, so tests can fix the clock.
+    if value > latest_today():
+        raise ValueError("Birth date is in the future")
+    if value < EARLIEST_BIRTH_DATE:
+        raise ValueError("Birth date is before 1900")
+    return value
+
+
+# The create and update rules, declared once.
+ChildName = Annotated[
+    str, AfterValidator(_name), Field(description="Shown only in the app; never sent to the AI provider.")
+]
+BirthDate = Annotated[date, BeforeValidator(_iso_date_only), AfterValidator(_birth_date)]
+Nickname = Annotated[str | None, AfterValidator(lambda v: _optional(v, NICKNAME_MAX))]
+Comment = Annotated[str | None, AfterValidator(lambda v: _optional(v, COMMENT_MAX))]
+
+
+class ChildCreate(BaseModel):
+    name: ChildName
+    birth_date: BirthDate
+    nickname: Nickname = None
+    comment: Comment = None
+
+
+class ChildUpdate(BaseModel):
+    """Only the fields in the body change. Name and birth date may be left out but not be null; a blank or null nickname or comment clears it."""
+
+    # The create rules apply. The None defaults are never validated, an explicit null is;
+    # unknown keys are ignored, and the service sets only model_fields_set.
+    name: ChildName = None  # type: ignore[assignment]
+    birth_date: BirthDate = None  # type: ignore[assignment]
+    nickname: Nickname = None
+    comment: Comment = None
 
 
 class ChildResponse(BaseModel):

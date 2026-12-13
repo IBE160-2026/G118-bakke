@@ -121,7 +121,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Child
+         * @description Change the sent fields of an owned child; the others stay as they are.
+         */
+        patch: operations["update_child_api_children__child_id__patch"];
         trace?: never;
     };
     "/api/children/{child_id}/ai/meal-draft": {
@@ -188,6 +192,26 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * ChildUpdate
+         * @description Only the fields in the body change. Name and birth date may be left out but not be null; a blank or null nickname or comment clears it.
+         */
+        ChildUpdate: {
+            /**
+             * Name
+             * @description Shown only in the app; never sent to the AI provider.
+             */
+            name?: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date?: string;
+            /** Nickname */
+            nickname?: string | null;
+            /** Comment */
+            comment?: string | null;
         };
         /**
          * DraftItem
@@ -546,6 +570,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_child_api_children__child_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChildUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

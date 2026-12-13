@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from app.modules.children import service as children_service
+from app.modules.children.models import COMMENT_MAX, NAME_MAX, NICKNAME_MAX
 from app.modules.children.schemas import ChildCreate, latest_today
 from app.modules.identity import service as identity_service
 from app.seed.demo import reset_demo_in
@@ -197,3 +198,156 @@ async def test_deleting_a_user_deletes_their_children(session, real_user):
     await session.execute(delete(User).where(User.id == real_user.id))
     count = (await session.execute(select(func.count()).select_from(Child).where(Child.user_id == real_user.id))).scalar_one()
     assert count == 0
+
+
+# --- Story 1.5: PATCH /api/children/{child_id} ---------------------------------------------
+
+
+@pytest.fixture
+async def child(signed_in):
+    res = await signed_in.post(
+        "/api/children", json={"name": "Emma", "birth_date": "2026-03-12", "nickname": "Mini", "comment": "Liker bad"}
+    )
+    assert res.status_code == 201
+    return res.json()
+
+
+async def test_patch_changes_only_the_sent_fields(signed_in, child):
+    res = await signed_in.patch(f"/api/children/{child['id']}", json={"nickname": " Mus "})
+    assert res.status_code == 200, res.text
+    assert res.json() == {**child, "nickname": "Mus"}
+    assert (await signed_in.get(f"/api/children/{child['id']}")).json() == {**child, "nickname": "Mus"}
+
+
+async def test_patch_all_fields_trims_like_create(signed_in, child):
+    body = {"name": "  Nora ", "birth_date": "2025-11-02", "nickname": "Nono", "comment": " Sover godt "}
+    res = await signed_in.patch(f"/api/children/{child['id']}", json=body)
+    assert res.status_code == 200
+    got = res.json()
+    assert (got["name"], got["birth_date"], got["nickname"], got["comment"]) == ("Nora", "2025-11-02", "Nono", "Sover godt")
+    assert got["id"] == child["id"] and got["created_at"] == child["created_at"]
+
+
+@pytest.mark.parametrize("value", ["", "   ", None])
+async def test_patch_blank_or_null_optional_clears_it(signed_in, child, value):
+    res = await signed_in.patch(f"/api/children/{child['id']}", json={"comment": value, "nickname": value})
+    assert res.status_code == 200
+    assert res.json() == {**child, "comment": None, "nickname": None}
+
+
+async def test_patch_empty_body_changes_nothing(signed_in, child):
+    res = await signed_in.patch(f"/api/children/{child['id']}", json={})
+    assert res.status_code == 200 and res.json() == child
+
+
+async def test_patch_ignores_unknown_keys(signed_in, child, session):
+    other = await identity_service.create_user(session, "kari@eksempel.no", PASSWORD)
+    await session.commit()
+    res = await signed_in.patch(
+        f"/api/children/{child['id']}",
+        json={"id": str(uuid.uuid4()), "user_id": str(other.id), "created_at": "2020-01-01T00:00:00Z", "name": "Nora"},
+    )
+    assert res.status_code == 200
+    assert res.json() == {**child, "name": "Nora"}
+    assert [c["id"] for c in (await signed_in.get("/api/children")).json()] == [child["id"]]
+
+
+@pytest.mark.parametrize(
+    ("payload", "field"),
+    [
+        ({"name": ""}, "name"),
+        ({"name": "   "}, "name"),
+        ({"name": None}, "name"),
+        ({"name": "x" * (NAME_MAX + 1)}, "name"),
+        ({"name": 123}, "name"),
+        ({"name": "Em\u0000ma"}, "name"),
+        ({"birth_date": None}, "birth_date"),
+        ({"birth_date": "12.03.2026"}, "birth_date"),
+        ({"birth_date": "2026-02-31"}, "birth_date"),
+        ({"birth_date": 1700000000}, "birth_date"),
+        ({"birth_date": "1899-12-31"}, "birth_date"),
+        ({"nickname": "x" * (NICKNAME_MAX + 1)}, "nickname"),
+        ({"nickname": 5}, "nickname"),
+        ({"comment": "x" * (COMMENT_MAX + 1)}, "comment"),
+        ({"comment": "a\u0000b"}, "comment"),
+        ({"name": "Nora", "birth_date": "9999-01-01"}, "birth_date"),
+    ],
+)
+async def test_patch_invalid_input_is_422_and_changes_nothing(signed_in, child, payload, field):
+    res = await signed_in.patch(f"/api/children/{child['id']}", json=payload)
+    assert res.status_code == 422
+    error = res.json()["error"]
+    assert error["code"] == "validation_error" and field in error["fields"]
+    assert (await signed_in.get(f"/api/children/{child['id']}")).json() == child
+
+
+@pytest.mark.parametrize("raw", ["null", "[]", '"Emma"', "{"])
+async def test_patch_body_that_is_not_an_object_is_422(signed_in, child, raw):
+    url = f"/api/children/{child['id']}"
+    res = await signed_in.patch(url, content=raw, headers={"content-type": "application/json"})
+    assert res.status_code == 422 and res.json()["error"]["code"] == "validation_error"
+    assert (await signed_in.get(url)).json() == child
+
+
+async def test_patch_lone_surrogate_is_422(signed_in, child):
+    res = await signed_in.patch(
+        f"/api/children/{child['id']}", content='{"nickname": "a\\ud800b"}', headers={"content-type": "application/json"}
+    )
+    assert res.status_code == 422 and "nickname" in res.json()["error"]["fields"]
+
+
+async def test_patch_future_birth_date_uses_the_earliest_time_zone(signed_in, child, monkeypatch):
+    from app.modules.children import schemas
+
+    # 10:30 UTC on the 13th is already the 14th in UTC+14, so a plain UTC rule would refuse the 14th.
+    fixed = datetime(2026, 12, 13, 10, 30, tzinfo=UTC)
+    real_latest_today = schemas.latest_today
+    monkeypatch.setattr(schemas, "latest_today", lambda now=None: real_latest_today(now or fixed))
+    url = f"/api/children/{child['id']}"
+    too_late = await signed_in.patch(url, json={"birth_date": "2026-12-15"})
+    assert too_late.status_code == 422 and "birth_date" in too_late.json()["error"]["fields"]
+    ok = await signed_in.patch(url, json={"birth_date": "2026-12-14"})
+    assert ok.status_code == 200 and ok.json()["birth_date"] == "2026-12-14"
+
+
+async def test_patch_unknown_child_is_404_even_with_a_bad_body(signed_in):
+    res = await signed_in.patch(f"/api/children/{uuid.uuid4()}", json={"name": ""})
+    assert res.status_code == 404 and res.json()["error"]["code"] == "not_found"
+
+
+async def test_patch_other_accounts_child_is_404_and_unchanged(signed_in, session):
+    other = await identity_service.create_user(session, "kari@eksempel.no", PASSWORD)
+    theirs = await children_service.create_child(session, other.id, ChildCreate(name="Annen", birth_date=date(2026, 1, 1)))
+    await session.commit()
+    res = await signed_in.patch(f"/api/children/{theirs.id}", json={"name": "Kapret"})
+    assert res.status_code == 404 and res.json()["error"]["code"] == "not_found"
+    await session.refresh(theirs)
+    assert theirs.name == "Annen"
+
+
+async def test_patch_needs_a_session(client):
+    res = await client.patch(f"/api/children/{uuid.uuid4()}", json={"name": "Emma"})
+    assert res.status_code == 401 and res.json()["error"]["code"] == "unauthorized"
+
+
+async def test_cross_site_patch_is_refused(signed_in, child):
+    url = f"/api/children/{child['id']}"
+    res = await signed_in.patch(url, json={"name": "Nora"}, headers={"sec-fetch-site": "cross-site"})
+    assert res.status_code == 403 and res.json()["error"]["code"] == "unauthorized"
+    assert (await signed_in.get(url)).json()["name"] == "Emma"
+    same = await signed_in.patch(url, json={"name": "Nora"}, headers={"sec-fetch-site": "same-origin"})
+    assert same.status_code == 200 and same.json()["name"] == "Nora"
+
+
+async def test_demo_edits_are_wiped_by_the_next_reset(client, session):
+    await reset_demo_in(session)
+    await session.commit()
+    assert (await client.post("/api/auth/demo")).status_code == 200
+    emma = (await client.get("/api/children")).json()[0]
+    res = await client.patch(f"/api/children/{emma['id']}", json={"name": "Ekte navn", "comment": "Hemmelig"})
+    assert res.status_code == 200
+
+    await reset_demo_in(session)
+    await session.commit()
+    after = (await client.get("/api/children")).json()
+    assert [(c["name"], c["comment"]) for c in after] == [("Emma", None)]
