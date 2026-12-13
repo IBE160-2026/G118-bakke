@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/mat/ny", useRouter: () 
 
 import NewMealPage from "@/app/(app)/mat/ny/page";
 import type { GuardedDraft } from "@/modules/ai_draft/hooks";
-import { draftClientTime, draftNotice } from "@/modules/meals/components/NewMealScreen";
+import { draftClientTime, draftOutcome } from "@/modules/meals/components/NewMealScreen";
 import { clearTouched, draftToForm, formatAmount, rowMark } from "@/modules/meals/draft";
 import type { Unit } from "@/modules/meals/api";
 import { parseAmount, toCreatePayload } from "@/modules/meals/form";
@@ -519,28 +519,326 @@ describe("draft step", () => {
   });
 });
 
-describe("no draft", () => {
-  it.each([
-    ["fallback", () => json(200, guarded("fallback")), "Fikk ikke laget utkast nå"],
-    ["empty", () => json(200, guarded("empty")), "Fikk ikke laget utkast nå"],
-    ["declined", () => json(200, guarded("declined")), "Barneloggen beskriver bare det du logger, og gir ikke råd."],
-    ["network", () => Promise.reject(new TypeError("offline")), "Fikk ikke laget utkast nå"],
-    ["5xx", () => apiError(503, "internal_error"), "Fikk ikke laget utkast nå"],
-    ["ok without a meal type", () => json(200, guarded("ok")), "Fikk ikke laget utkast nå"],
-    ["429", () => apiError(429, "rate_limited"), "For mange forsøk på kort tid. Vent litt og prøv igjen."],
-  ] as const)("%s keeps the sentence on the sentence step with a banner and saves nothing", async (_, answer, title) => {
-    draftAnswer = answer as Handler;
+/** Meal POSTs fail with `fail` (a thrown network error, or a Response) while it is set. */
+function failMealPosts(fail: () => Response | Error | null) {
+  const fetchMock = vi.mocked(fetch);
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation(async (url, init) => {
+    const outcome = url === MEALS_URL && init?.method === "POST" ? fail() : null;
+    if (outcome) {
+      calls.push({ url: String(url), method: "POST", body: JSON.parse(String(init?.body)) });
+      if (outcome instanceof Error) throw outcome;
+      return outcome;
+    }
+    return original(url, init);
+  });
+}
+
+const banner = (title: string) => screen.getByText(title).closest("[data-kind]") as HTMLElement;
+const sublineOf = (title: string) => screen.getByRole("heading", { name: title }).nextElementSibling?.textContent;
+const NO_DRAFT_LINE = "Fyll ut feltene selv. Setningen din står under, så ingenting er tapt.";
+
+describe("no draft: fill it yourself (screen 16)", () => {
+  it("fallback with a hint: banner, the sentence kept, the empty fields of the type, one primary", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    await renderPage({ type: "solids" });
+    await makeDraft("Emma spiste en halv banan og litt havregrøt klokken 10");
+    expect(sublineOf("Nytt måltid")).toBe("Fast føde · fyll ut selv");
+    const info = banner("Fikk ikke laget utkast nå");
+    expect(info.getAttribute("data-kind")).toBe("info");
+    expect(within(info).getByText(NO_DRAFT_LINE)).toBeTruthy();
+    expect(screen.getByText("Du skrev")).toBeTruthy();
+    expect(screen.getByText("«Emma spiste en halv banan og litt havregrøt klokken 10»")).toBeTruthy();
+    expect(screen.queryByRole("radiogroup", { name: "Hva slags måltid?" })).toBeNull();
+    expect(input("Matvare 1").value).toBe("");
+    expect(input("Tid").value).toBe("14:30");
+    expect(document.querySelectorAll('[data-variant="primary"]')).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Lagre måltid" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Skriv en setning i stedet" })).toBeNull();
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    await save();
+    expect(mealPosts()).toHaveLength(1);
+    expect(mealPosts()[0].body).toEqual({
+      meal_type: "solids",
+      started_at: local(12, 14, 30).toISOString(),
+      items: [{ name: "Banan" }],
+      id: expect.stringMatching(UUID_V4),
+    });
+    expect(nav.replace).toHaveBeenCalledWith("/mat");
+  });
+
+  it("empty with a type: that type's fields stay empty, nothing from the answer is filled in", async () => {
+    draftAnswer = () => json(200, guarded("empty", { meal_type: "bottle", time: "10:00" }, ["amount_ml", "bottle_subtype"]));
     await renderPage();
-    await makeDraft("Er det normalt at hun spiser lite?");
-    expect(screen.getByText(title)).toBeTruthy();
-    expect(box().value).toBe("Er det normalt at hun spiser lite?");
-    expect(screen.queryByRole("heading", { name: "Sjekk utkastet" })).toBeNull();
+    await makeDraft("Ga flaske klokka ti");
+    expect(sublineOf("Nytt måltid")).toBe("Flaske · fyll ut selv");
+    expect(input("Tid").value).toBe("14:30");
+    expect(input("Mengde").value).toBe("");
+    expect(document.querySelectorAll('[data-state="missing"]')).toHaveLength(0);
     expect(mealPosts()).toHaveLength(0);
   });
 
-  it("an ok answer without a meal type is no draft", () => {
-    expect(draftNotice(guarded("ok")).title).toBe("Fikk ikke laget utkast nå");
-    expect(draftNotice(null, new Error("x")).kind).toBe("info");
+  it.each([
+    ["network", () => Promise.reject(new TypeError("offline"))],
+    ["5xx", () => apiError(503, "internal_error")],
+    ["ok without a meal type", () => json(200, guarded("ok", { amount_ml: 150 }))],
+  ] as const)("%s without a hint: the type picker, then the fields of the picked type", async (_, answer) => {
+    draftAnswer = answer as Handler;
+    await renderPage();
+    await makeDraft("Hun fikk 150");
+    expect(sublineOf("Nytt måltid")).toBe("Fyll ut selv");
+    expect(screen.getByText("Fikk ikke laget utkast nå")).toBeTruthy();
+    expect(screen.getByText("«Hun fikk 150»")).toBeTruthy();
+    const primary = screen.getByRole("button", { name: "Lagre måltid" }) as HTMLButtonElement;
+    expect(primary.disabled).toBe(true);
+    expect(screen.queryByLabelText("Tid")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Flaske" }));
+    expect(sublineOf("Nytt måltid")).toBe("Flaske · fyll ut selv");
+    expect(input("Mengde").value).toBe("");
+    // The picker stays, so the choice can change.
+    expect(screen.getByRole("radiogroup", { name: "Hva slags måltid?" })).toBeTruthy();
+    expect(mealPosts()).toHaveLength(0);
+  });
+
+  it("429: the rate-limit text with the manual fields, the sentence kept", async () => {
+    draftAnswer = () => apiError(429, "rate_limited");
+    await renderPage({ type: "breastfeeding" });
+    await makeDraft("Ammet venstre i 15 minutter");
+    const info = banner("Fikk ikke laget utkast nå");
+    expect(within(info).getByText("For mange forsøk på kort tid. Vent litt og prøv igjen.")).toBeTruthy();
+    expect(within(info).getByText(NO_DRAFT_LINE)).toBeTruthy();
+    expect(screen.getByText("«Ammet venstre i 15 minutter»")).toBeTruthy();
+    expect(sublineOf("Nytt måltid")).toBe("Amming · fyll ut selv");
+    expect(input("Varighet").value).toBe("");
+    expect(draftPosts()).toHaveLength(1);
+  });
+
+  it("back returns to the sentence step with the sentence and the picked type, without saving", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    await renderPage();
+    await makeDraft("Emma spiste banan");
+    fireEvent.click(screen.getByRole("radio", { name: "Fast føde" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    expect(box().value).toBe("Emma spiste banan");
+    expect(box().disabled).toBe(false);
+    expect((screen.getByRole("radio", { name: "Fast føde" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByText("Fikk ikke laget utkast nå")).toBeNull();
+    expect(nav.replace).not.toHaveBeenCalled();
+    expect(mealPosts()).toHaveLength(0);
+    // And a new sentence can be sent.
+    draftAnswer = () => json(200, SOLIDS);
+    await makeDraft("Emma spiste banan");
+    expect(screen.getByRole("heading", { name: "Sjekk utkastet" })).toBeTruthy();
+  });
+
+  it("ignores back while the save is on its way", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    const fetchMock = vi.mocked(fetch);
+    const original = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url, init) => (url === MEALS_URL ? never() : original(url, init)));
+    await renderPage({ type: "solids" });
+    await makeDraft("Emma spiste banan");
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    await save();
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    expect(screen.getByText("«Emma spiste banan»")).toBeTruthy();
+    expect(input("Matvare 1").disabled).toBe(true);
+  });
+
+  it("a failed save shows 'Fikk ikke lagret' in place of the info banner and retries the same body", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    let fail = true;
+    failMealPosts(() => (fail ? new TypeError("offline") : null));
+    await renderPage({ type: "solids" });
+    await makeDraft("Emma spiste banan");
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    await save();
+    const error = banner("Fikk ikke lagret");
+    expect(error.getAttribute("data-kind")).toBe("error");
+    expect(within(error).getByText("Skjemaet er tatt vare på. Sjekk nettet.")).toBeTruthy();
+    expect(screen.queryByText("Fikk ikke laget utkast nå")).toBeNull();
+    // Above "Du skrev".
+    expect(error.compareDocumentPosition(screen.getByText("Du skrev")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input("Matvare 1").value).toBe("Banan");
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await act(async () => {});
+    expect(mealPosts()).toHaveLength(2);
+    expect(mealPosts()[1].body).toEqual(mealPosts()[0].body);
+    expect(nav.replace).toHaveBeenCalledWith("/mat");
+  });
+
+  it("an edit after a failed save drops the id: the next save is a new meal", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    let fail = true;
+    failMealPosts(() => (fail ? apiError(503, "internal_error") : null));
+    await renderPage({ type: "solids" });
+    await makeDraft("Emma spiste banan");
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    await save();
+    expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+    fireEvent.change(input("Matvare 1"), { target: { value: "Pære" } });
+    expect(screen.queryByText("Fikk ikke lagret")).toBeNull();
+    fail = false;
+    await save();
+    expect(mealPosts()).toHaveLength(2);
+    expect(mealPosts()[1].body?.id).not.toBe(mealPosts()[0].body?.id);
+    expect(mealPosts()[1].body?.items).toEqual([{ name: "Pære" }]);
+  });
+
+  it("a save error that cannot be retried shows its registry banner in place of the info banner", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    failMealPosts(() => apiError(404, "not_found"));
+    await renderPage({ type: "solids" });
+    await makeDraft("Emma spiste banan");
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    await save();
+    expect(banner("Fant det ikke. Det kan være slettet.").getAttribute("data-kind")).toBe("error");
+    expect(screen.queryByText("Fikk ikke laget utkast nå")).toBeNull();
+    expect(screen.getByRole("button", { name: "Lagre måltid" })).toBeTruthy();
+  });
+
+  it("with ?dato= the time is empty and required, and the meal is saved on that day", async () => {
+    draftAnswer = () => json(200, guarded("fallback"));
+    await renderPage({ type: "solids", dato: "2026-12-10" });
+    await makeDraft("Emma spiste banan klokka ti");
+    expect(draftPosts()[0].body!.client_local_time).toBe("23:59");
+    expect(input("Tid").value).toBe("");
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    await save();
+    expect(mealPosts()).toHaveLength(0);
+    expect(input("Tid").getAttribute("aria-invalid")).toBe("true");
+    fireEvent.change(input("Tid"), { target: { value: "10:00" } });
+    await save();
+    expect(mealPosts()[0].body!.started_at).toBe(local(10, 10, 0).toISOString());
+  });
+
+  it("back after a type known from the answer leaves the parent's hint as it was", async () => {
+    draftAnswer = () => json(200, guarded("empty", { meal_type: "bottle" }));
+    await renderPage();
+    await makeDraft("Ga flaske");
+    expect(sublineOf("Nytt måltid")).toBe("Flaske · fyll ut selv");
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    expect(box().value).toBe("Ga flaske");
+    expect(screen.getAllByRole("radio").every((r) => !(r as HTMLInputElement).checked)).toBe(true);
+  });
+});
+
+describe("declined and other answers", () => {
+  it("declined: one fixed text on the sentence step, the sentence editable, nothing from the answer shown", async () => {
+    // A misbehaving answer must still show nothing but the fixed text.
+    draftAnswer = () =>
+      json(200, guarded("declined", { meal_type: "solids", items: [{ name: "Medisinsk råd", amount: 2, unit: "ss" }] }, ["time"]));
+    await renderPage();
+    await makeDraft("Er det normalt at hun spiser lite?");
+    const info = banner("Barneloggen beskriver bare det du logger, og gir ikke råd.");
+    expect(info.getAttribute("data-kind")).toBe("info");
+    expect(within(info).getByText("Skriv hva barnet spiste eller drakk, så lager vi et utkast.")).toBeTruthy();
+    expect(box().value).toBe("Er det normalt at hun spiser lite?");
+    expect(box().disabled).toBe(false);
+    expect(document.body.textContent).not.toContain("Medisinsk");
+    expect(screen.queryByLabelText("Tid")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Sjekk utkastet" })).toBeNull();
+    expect(mealPosts()).toHaveLength(0);
+    write("Emma spiste banan");
+    expect(box().value).toBe("Emma spiste banan");
+  });
+
+  it("another error stays on the sentence step with its registry text", async () => {
+    draftAnswer = () => apiError(404, "not_found");
+    await renderPage();
+    await makeDraft("Emma spiste banan");
+    expect(banner("Fant det ikke. Det kan være slettet.").getAttribute("data-kind")).toBe("error");
+    expect(box().value).toBe("Emma spiste banan");
+    expect(screen.getByRole("button", { name: "Fyll ut selv i stedet" })).toBeTruthy();
+  });
+
+  it("a draft that ignored a question shows the fixed line, and gives way to a failed save", async () => {
+    draftAnswer = () => json(200, { ...SOLIDS, question_ignored: true });
+    failMealPosts(() => new TypeError("offline"));
+    await renderPage();
+    await makeDraft("Emma spiste en halv banan, er det nok?");
+    const info = banner("Utkastet viser bare måltidet du skrev om.");
+    expect(info.getAttribute("data-kind")).toBe("info");
+    expect(within(info).getByText("Barneloggen beskriver bare det du logger, og gir ikke råd.")).toBeTruthy();
+    await save();
+    expect(screen.getByText("Fikk ikke lagret")).toBeTruthy();
+    expect(screen.queryByText("Utkastet viser bare måltidet du skrev om.")).toBeNull();
+  });
+
+  it("the question line also gives way to a save error that cannot be retried", async () => {
+    draftAnswer = () => json(200, { ...SOLIDS, question_ignored: true });
+    failMealPosts(() => apiError(404, "not_found"));
+    await renderPage();
+    await makeDraft("Emma spiste en halv banan, er det nok?");
+    await save();
+    expect(screen.getByText("Fant det ikke. Det kan være slettet.")).toBeTruthy();
+    expect(screen.queryByText("Utkastet viser bare måltidet du skrev om.")).toBeNull();
+  });
+
+  it("a draft without a question shows no such line", async () => {
+    await renderPage();
+    await makeDraft("Emma spiste banan");
+    expect(screen.queryByText("Utkastet viser bare måltidet du skrev om.")).toBeNull();
+  });
+});
+
+describe("save failure on the draft step (screen 17)", () => {
+  it("keeps the edits, retries the same id, and an edit drops it", async () => {
+    let fail = true;
+    failMealPosts(() => (fail ? apiError(503, "internal_error") : null));
+    await renderPage();
+    await makeDraft("Emma spiste banan");
+    fireEvent.change(input("Matvare 1"), { target: { value: "Eple" } });
+    await save();
+    const error = banner("Fikk ikke lagret");
+    expect(within(error).getByText("Utkastet er tatt vare på. Sjekk nettet.")).toBeTruthy();
+    expect(error.compareDocumentPosition(screen.getByText("Du skrev")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input("Matvare 1").value).toBe("Eple");
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await act(async () => {});
+    expect(mealPosts()[1].body).toEqual(mealPosts()[0].body);
+    fireEvent.change(input("Matvare 1"), { target: { value: "Banan" } });
+    expect(screen.getByRole("button", { name: "Lagre måltid" })).toBeTruthy();
+    fail = false;
+    await save();
+    expect(mealPosts()).toHaveLength(3);
+    expect(mealPosts()[2].body?.id).not.toBe(mealPosts()[0].body?.id);
+  });
+});
+
+describe("focus on step change", () => {
+  it("moves focus to the new step's heading, not on first load", async () => {
+    await renderPage();
+    expect(document.activeElement?.tagName).not.toBe("H1");
+    await makeDraft("Emma spiste banan");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Sjekk utkastet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Nytt måltid" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fyll ut selv i stedet" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Nytt måltid" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skriv en setning i stedet" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Nytt måltid" }));
+    draftAnswer = () => json(200, guarded("fallback"));
+    await makeDraft("Emma spiste banan");
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Nytt måltid" }));
+    expect(screen.getByText("Fikk ikke laget utkast nå")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    expect(box()).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Nytt måltid" }));
+  });
+});
+
+describe("draftOutcome", () => {
+  it("sorts every answer and failure", () => {
+    expect(draftOutcome(SOLIDS, null, null).kind).toBe("draft");
+    expect(draftOutcome({ ...SOLIDS, question_ignored: true }, null, null)).toMatchObject({ questionIgnored: true });
+    expect(draftOutcome(guarded("declined"), null, "solids").kind).toBe("notice");
+    expect(draftOutcome(guarded("fallback"), null, "bottle")).toEqual({ kind: "fill", type: "bottle", lines: [NO_DRAFT_LINE] });
+    expect(draftOutcome(guarded("empty", { meal_type: "solids" }), null, "bottle")).toMatchObject({ kind: "fill", type: "solids" });
+    expect(draftOutcome(guarded("ok"), null, null)).toMatchObject({ kind: "fill", type: null });
+    expect(draftOutcome(null, new TypeError("offline"), null)).toMatchObject({ kind: "fill", type: null });
+    expect(draftOutcome(null, new Error("x"), "solids")).toMatchObject({ kind: "fill", type: "solids" });
   });
 });
 

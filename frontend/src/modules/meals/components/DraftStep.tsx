@@ -31,7 +31,19 @@ export type DraftStepProps = {
   onDiscard: () => void;
   /** Header back: the sentence step, sentence kept. Ignored while a save is on its way. */
   onBack: () => void;
+  /** The sentence also asked something: a fixed line says only the meal was read (Story 4.5). */
+  questionIgnored?: boolean;
 };
+
+/** The "Du skrev" block (Quiet Lilac, 18 px): the sentence as it was sent. */
+export function YouWrote({ sentence }: { sentence: string }) {
+  return (
+    <figure className="flex flex-col gap-1 rounded-card bg-quiet-lilac px-4 py-3">
+      <figcaption className="text-caption font-medium text-ink-sub">{DRAFT_MESSAGES.youWrote}</figcaption>
+      <blockquote className="text-[15px] text-ink [overflow-wrap:anywhere]">«{sentence}»</blockquote>
+    </figure>
+  );
+}
 
 /**
  * "Sjekk utkastet" (screens 08, 14, 15): the sentence quoted, then the dashed draft card with
@@ -39,7 +51,19 @@ export type DraftStepProps = {
  * marked until touched or confirmed. "Lagre måltid" is the only way to storage (AD-12);
  * "Forkast" leaves without saving.
  */
-export function DraftStep({ childId, childName, sentence, draft, missing, dato, now, onSaved, onDiscard, onBack }: DraftStepProps) {
+export function DraftStep({
+  childId,
+  childName,
+  sentence,
+  draft,
+  missing,
+  dato,
+  now,
+  onSaved,
+  onDiscard,
+  onBack,
+  questionIgnored = false,
+}: DraftStepProps) {
   // Seeded once: later renders never read the draft again, so edits are never overwritten.
   const [seed] = useState(() => draftToForm(draft, missing));
   const [marks, setMarks] = useState<DraftMarks>(seed.marks);
@@ -89,10 +113,10 @@ export function DraftStep({ childId, childName, sentence, draft, missing, dato, 
             <Banner kind="error" title={DRAFT_MESSAGES.saveFailed} lines={[DRAFT_MESSAGES.draftKept]} />
           ) : null}
           {save.message ? <Banner kind="error" title={save.message} /> : null}
-          <figure className="flex flex-col gap-1 rounded-card bg-quiet-lilac px-4 py-3">
-            <figcaption className="text-caption font-medium text-ink-sub">{DRAFT_MESSAGES.youWrote}</figcaption>
-            <blockquote className="text-[15px] text-ink [overflow-wrap:anywhere]">«{sentence}»</blockquote>
-          </figure>
+          {questionIgnored && !save.retrying && !save.message ? (
+            <Banner kind="info" title={DRAFT_MESSAGES.declinedTitle} lines={[DRAFT_MESSAGES.questionLine]} />
+          ) : null}
+          <YouWrote sentence={sentence} />
           <section
             aria-labelledby={titleId}
             data-testid="draft-card"
