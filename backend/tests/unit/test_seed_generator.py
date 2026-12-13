@@ -191,7 +191,8 @@ def test_generator_is_pure():
         if isinstance(node, (ast.Import, ast.ImportFrom))
         for alias in node.names
     }
-    assert imported <= {"random", "dataclasses", "datetime", "zoneinfo", "app.modules.sleep.domain"}, imported
+    assert imported <= {"random", "dataclasses", "datetime", "zoneinfo", "typing", "app.modules.sleep.domain",
+                        "app.modules.meals.domain"}, imported
     # No clock and no shared RNG: only random.Random(seed) is allowed.
     attrs = [node for node in ast.walk(tree) if isinstance(node, ast.Attribute)]
     assert not [a.attr for a in attrs if a.attr in {"now", "today", "utcnow", "time_ns", "monotonic"}]

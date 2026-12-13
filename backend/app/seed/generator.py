@@ -1,28 +1,44 @@
-"""Demo sleep plan (AD-17). Pure: stdlib and ``sleep.domain`` only; no DB, clock or settings.
+"""Demo sleep and meal plan (AD-17). Pure: stdlib, ``sleep.domain`` and ``meals.domain`` only;
+no DB, clock or settings.
 
 ``generate_demo_sleeps(now, tz)`` plans about four weeks of fictional sleep for a child of
 about nine months: a night sleep (sometimes split by one night waking) and two or three
 naps a day, in the local time zone ``tz``. The output depends only on the instant ``now``:
 every local day draws from its own ``random.Random`` seeded with ``RNG_SEED`` and the day's
 ordinal, so a calendar day looks the same whichever "now" includes it, except that the empty
-day moves with "now" and the sleep running at the cutoff is cut short or left out.
+day moves with "now", the night before the empty day is never split by a waking, and the
+sleep running at the cutoff is cut short or left out.
 
 Rules the seed must never break (the sleep service checks them again on write):
 - every time is a whole minute at or before the cutoff (``now`` floored to the minute,
   minus one minute); a sleep still running at the cutoff ends there, or is dropped when it
   has lasted under ``MIN_RUNNING_MINUTES``; nothing is ever left open;
 - no two sleeps overlap (``domain.overlaps()``, half-open intervals);
-- the local day ``today - EMPTY_DAY_OFFSET`` has no sleep that starts on it (AR25).
+- the local day ``today - EMPTY_DAY_OFFSET`` has no sleep that starts on it (AR25); a night
+  that starts the day before it is not split when its second part would start on it.
 
 Anchors are local wall times between 05:45 and 21:30, far from the 02:00-03:00 DST
 change, and night wakings are offsets in elapsed time, so DST never inverts an interval.
+
+``generate_demo_meals(now, tz)`` plans the meals for the same days from the same sleep draws,
+with its own per-day RNG (``MEAL_RNG_SEED``) so the sleeps do not depend on it: a morning
+breastfeed, breakfast, an optional feed after nap 1, lunch on most days, a feed after nap 2,
+dinner, a bedtime feed and, when a night is split by a waking, a night breastfeed inside that
+waking. Every meal lies in an awake window, so no meal is inside a planned sleep. Foods come
+from ``FOODS`` and are introduced on fixed day offsets (counted back from today, so the last
+seven days always hold first-time foods); the same cutoff and empty day apply. Meal times
+draw from the day's meal RNG and food choices from a separate food RNG, so a calendar day's
+meal times are the same from any "now" (with the same exceptions as the sleeps), while its
+foods follow the schedule, which moves with "now".
 """
 
 import random
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Literal
 from zoneinfo import ZoneInfo
 
+from app.modules.meals.domain import BottleSubtype, MealType, Side, Unit
 from app.modules.sleep.domain import Quality, overlaps
 
 # Fixed seed: the demo looks the same at every reset for the same "now" (AD-17).
@@ -97,6 +113,34 @@ def _local(day: date, minutes: int, tz: ZoneInfo) -> datetime:
     return datetime.combine(day, time(minutes // 60, minutes % 60), tzinfo=tz).astimezone(UTC)
 
 
+@dataclass(frozen=True)
+class _Night:
+    """The night that starts on a day: UTC instants; ``waking`` is ``(woke, back)`` or None."""
+
+    start: datetime
+    end: datetime
+    waking: tuple[datetime, datetime] | None
+
+
+def _night(day: date, draws: _Day, tz: ZoneInfo, empty_day: date) -> _Night:
+    """The night starting on ``day`` (bedtime to the next morning's wake-up), maybe split by a waking.
+
+    The waking is kept only if at least 60 min of sleep follow it and the second part does not
+    start on ``empty_day`` (a night that starts the day before the empty day may run into it,
+    but nothing may start on it).
+    """
+    next_day = day + timedelta(days=1)
+    start = _local(day, draws.bedtime, tz)
+    end = _local(next_day, _draw_day(next_day).wake, tz)
+    if draws.waking is not None:
+        asleep, awake, _ = draws.waking
+        woke = start + timedelta(minutes=asleep)
+        back = woke + timedelta(minutes=awake)
+        if end - back >= timedelta(minutes=60) and back.astimezone(tz).date() != empty_day:
+            return _Night(start, end, (woke, back))
+    return _Night(start, end, None)
+
+
 def _plan(today: date, tz: ZoneInfo) -> list[DemoSleep]:
     """The full plan for the local days ``today - DEMO_DAYS + 1`` … ``today``, before the cutoff."""
     empty_day = today - timedelta(days=EMPTY_DAY_OFFSET)
@@ -110,28 +154,28 @@ def _plan(today: date, tz: ZoneInfo) -> list[DemoSleep]:
         for start, length, quality in draws.naps:
             plan.append(DemoSleep(_local(day, start, tz), _local(day, start + length, tz), quality))
 
-        next_day = day + timedelta(days=1)
-        night_start = _local(day, draws.bedtime, tz)
-        night_end = _local(next_day, _draw_day(next_day).wake, tz)
-        if draws.waking is not None:
-            asleep, awake, second_quality = draws.waking
-            woke = night_start + timedelta(minutes=asleep)
-            back = woke + timedelta(minutes=awake)
-            if night_end - back >= timedelta(minutes=60):
-                plan.append(DemoSleep(night_start, woke, draws.night_quality))
-                plan.append(DemoSleep(back, night_end, second_quality))
-                continue
-        plan.append(DemoSleep(night_start, night_end, draws.night_quality))
+        night = _night(day, draws, tz, empty_day)
+        if night.waking is not None:
+            assert draws.waking is not None
+            woke, back = night.waking
+            plan.append(DemoSleep(night.start, woke, draws.night_quality))
+            plan.append(DemoSleep(back, night.end, draws.waking[2]))
+        else:
+            plan.append(DemoSleep(night.start, night.end, draws.night_quality))
     return plan
+
+
+def _cutoff_and_today(now: datetime, tz: ZoneInfo) -> tuple[datetime, date]:
+    """``now`` floored to the minute minus one minute (UTC), and today in ``tz``."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("now must be timezone-aware")
+    now_utc = now.astimezone(UTC)
+    return now_utc.replace(second=0, microsecond=0) - timedelta(minutes=1), now_utc.astimezone(tz).date()
 
 
 def generate_demo_sleeps(now: datetime, tz: ZoneInfo) -> list[DemoSleep]:
     """About four weeks of fictional sleep up to ``now`` (aware), sorted by start, no overlaps."""
-    if now.tzinfo is None or now.utcoffset() is None:
-        raise ValueError("now must be timezone-aware")
-    now_utc = now.astimezone(UTC)
-    cutoff = now_utc.replace(second=0, microsecond=0) - timedelta(minutes=1)
-    today = now_utc.astimezone(tz).date()
+    cutoff, today = _cutoff_and_today(now, tz)
 
     kept: list[DemoSleep] = []
     for sleep in sorted(_plan(today, tz), key=lambda s: (s.started_at, s.ended_at)):
@@ -146,4 +190,222 @@ def generate_demo_sleeps(now: datetime, tz: ZoneInfo) -> list[DemoSleep]:
         if any(overlaps(sleep.started_at, sleep.ended_at, k.started_at, k.ended_at) for k in kept):
             continue
         kept.append(sleep)
+    return kept
+
+
+# ---------------------------------------------------------------------------------------------
+# Meals (Story 3.4)
+
+# Own RNG stream per day, so the meal draws never change the sleeps.
+MEAL_RNG_SEED = RNG_SEED + 1
+
+_Kind = Literal["grain", "fruit", "dairy", "veg", "carb", "protein"]
+# Foods of these kinds are introduced at breakfast; the others at dinner.
+_BREAKFAST_KINDS = ("grain", "fruit", "dairy")
+
+
+@dataclass(frozen=True)
+class DemoFood:
+    name: str  # display spelling, also the name the meal is logged with
+    kind: _Kind
+    intro_offset: int  # first logged on today - intro_offset (never earlier)
+    unit: Unit
+    amounts: tuple[float, ...]  # the first one is the small first-time portion
+
+
+# Fictional, ordinary Norwegian baby foods (design screen 10 plus Gulrot, Potet, Laks). No two
+# names merge under normalize_name()/inflection_bases() (tested). The first four are there from
+# the first day; Blåbær and Avokado are first logged inside the last seven days, so the catalog
+# shows "Ny" for every "now" (AR25).
+FOODS: tuple[DemoFood, ...] = (
+    DemoFood("Havregrøt", "grain", DEMO_DAYS - 1, "ss", (3, 4, 5, 6)),
+    DemoFood("Banan", "fruit", DEMO_DAYS - 1, "stk", (0.5,)),
+    DemoFood("Gulrot", "veg", DEMO_DAYS - 1, "ss", (2, 3, 4)),
+    DemoFood("Potet", "carb", DEMO_DAYS - 1, "ss", (2, 3, 4)),
+    DemoFood("Pære", "fruit", 24, "ss", (2, 3)),
+    DemoFood("Kylling", "protein", 20, "g", (15, 20, 25, 30)),
+    DemoFood("Søtpotet", "carb", 17, "ss", (2, 3, 4)),
+    DemoFood("Yoghurt", "dairy", 13, "dl", (0.5, 1)),
+    DemoFood("Laks", "protein", 10, "g", (15, 20, 25)),
+    DemoFood("Brokkoli", "veg", 8, "ss", (1, 2, 3)),
+    DemoFood("Blåbær", "fruit", 2, "ss", (1, 2)),
+    DemoFood("Avokado", "veg", 1, "ss", (1, 2, 3)),
+)
+
+_SIDES: tuple[Side | None, ...] = ("left", "right", "both", None)
+_SIDE_WEIGHTS = (35, 35, 15, 15)
+_SUBTYPES: tuple[BottleSubtype, ...] = ("formula", "expressed_breast_milk")
+_SUBTYPE_WEIGHTS = (60, 40)
+
+
+@dataclass(frozen=True)
+class DemoItem:
+    name: str
+    amount: float | None
+    unit: Unit | None
+
+
+@dataclass(frozen=True)
+class DemoMeal:
+    meal_type: MealType
+    started_at: datetime  # UTC
+    ended_at: datetime | None = None  # UTC; breastfeeding only
+    side: Side | None = None
+    amount_ml: int | None = None
+    bottle_subtype: BottleSubtype | None = None
+    items: tuple[DemoItem, ...] = ()
+
+
+def _meal_rng(day: date) -> random.Random:
+    return random.Random(MEAL_RNG_SEED * 10_000_000 + day.toordinal())
+
+
+def _food_rng(day: date) -> random.Random:
+    """Food choices draw from their own stream, so the meal times of a calendar day do not depend
+    on which foods the day offers (that depends on "today")."""
+    return random.Random(MEAL_RNG_SEED * 10_000_000 + 5_000_000 + day.toordinal())
+
+
+class _DayMeals:
+    """Builds one local day's meals; times are minutes after local midnight."""
+
+    def __init__(self, day: date, offset: int, tz: ZoneInfo) -> None:
+        self.day, self.tz, self.rng, self.food_rng = day, tz, _meal_rng(day), _food_rng(day)
+        self.known = [f for f in FOODS if f.intro_offset > offset]
+        self.new = [f for f in FOODS if f.intro_offset == offset]
+        self.meals: list[DemoMeal] = []
+
+    def _side(self) -> Side | None:
+        return self.rng.choices(_SIDES, weights=_SIDE_WEIGHTS)[0]
+
+    def breastfeed_at(self, start: datetime, minutes: int) -> None:
+        self.meals.append(DemoMeal("breastfeeding", start, start + timedelta(minutes=minutes), side=self._side()))
+
+    def breastfeed(self, start: int, minutes: int) -> None:
+        self.breastfeed_at(_local(self.day, start, self.tz), minutes)
+
+    def bottle(self, start: int) -> None:
+        ml = self.rng.randint(12, 21) * 10
+        subtype = self.rng.choices(_SUBTYPES, weights=_SUBTYPE_WEIGHTS)[0]
+        self.meals.append(DemoMeal("bottle", _local(self.day, start, self.tz), amount_ml=ml, bottle_subtype=subtype))
+
+    def _item(self, food: DemoFood) -> DemoItem:
+        if food in self.new:
+            return DemoItem(food.name, food.amounts[0], food.unit)  # a small first taste
+        if self.food_rng.random() < 0.2:
+            return DemoItem(food.name, None, None)  # amount not noted
+        return DemoItem(food.name, self.food_rng.choice(food.amounts), food.unit)
+
+    def _pick(self, kinds: tuple[_Kind, ...]) -> DemoFood | None:
+        options = [f for f in self.known if f.kind in kinds]
+        return self.food_rng.choice(options) if options else None
+
+    def solids(self, start: int, foods: list[DemoFood | None], intro: tuple[_Kind, ...] = ()) -> None:
+        """A solids meal with ``foods`` plus today's new foods of the ``intro`` kinds."""
+        chosen: list[DemoFood] = []
+        for food in [*foods, *(f for f in self.new if f.kind in intro)]:
+            if food is not None and food not in chosen:
+                chosen.append(food)
+        if chosen:
+            items = tuple(self._item(f) for f in chosen)
+            self.meals.append(DemoMeal("solids", _local(self.day, start, self.tz), items=items))
+
+
+def _plan_day_meals(day: date, offset: int, draws: _Day, night: _Night | None, tz: ZoneInfo) -> list[DemoMeal]:
+    """One day's meals in its awake windows (see ``_draw_day`` for the sleep times)."""
+    m = _DayMeals(day, offset, tz)
+    rng, food_rng = m.rng, m.food_rng
+    wake = draws.wake
+    nap1_start, nap1_len, _ = draws.naps[0]
+    nap2_start, nap2_len, _ = draws.naps[1]
+    nap1_end, nap2_end = nap1_start + nap1_len, nap2_start + nap2_len
+    last_end = draws.naps[-1][0] + draws.naps[-1][1]
+
+    # Morning feed right after waking (ends <= wake + 30); breakfast before nap 1 (>= wake + 135).
+    m.breastfeed(wake + rng.randint(0, 10), rng.randint(10, 20))
+    breakfast = [m._pick(("grain",)) if food_rng.random() < 0.8 else m._pick(("dairy",)) or m._pick(("grain",))]
+    if food_rng.random() < 0.7:
+        breakfast.append(m._pick(("fruit",)))
+    m.solids(wake + rng.randint(45, 75), breakfast, intro=_BREAKFAST_KINDS)
+
+    # After nap 1: sometimes a short feed (ends <= nap1_end + 30); lunch on most days, before nap 2.
+    if rng.random() < 0.5:
+        m.breastfeed(nap1_end + rng.randint(5, 15), rng.randint(8, 15))
+    if rng.random() < 0.7:
+        lunch = [m._pick(("veg", "carb"))]
+        if food_rng.random() < 0.5:
+            lunch.append(m._pick(("fruit", "dairy")))
+        m.solids(nap1_end + rng.randint(45, 75), lunch)
+
+    # After nap 2: a bottle or a short feed (ends <= nap2_end + 30, before any catnap).
+    if rng.random() < 0.6:
+        m.bottle(nap2_end + rng.randint(5, 15))
+    else:
+        m.breastfeed(nap2_end + rng.randint(5, 15), rng.randint(8, 15))
+
+    # Dinner around 16:00-17:30, at least 45 min after the last nap and 45 min before bed.
+    dinner_at = min(max(rng.randint(16 * 60, 17 * 60 + 30), last_end + 45), draws.bedtime - 45)
+    dinner = [m._pick(("carb",)), m._pick(("veg",))]
+    if food_rng.random() < 0.7:
+        dinner.append(m._pick(("protein",)))
+    m.solids(dinner_at, dinner, intro=("veg", "carb", "protein"))
+
+    # Bedtime: a feed that ends just before bed, or a bottle 20-30 min before.
+    if rng.random() < 0.25:
+        m.bottle(draws.bedtime - rng.randint(20, 30))
+    else:
+        minutes = rng.randint(10, 20)
+        m.breastfeed(draws.bedtime - rng.randint(0, 5) - minutes, minutes)
+
+    # A night feed inside the night waking, when there is one (elapsed time: DST-safe).
+    if night is not None and night.waking is not None:
+        woke, back = night.waking
+        gap = (back - woke) // timedelta(minutes=1)
+        delay = rng.randint(2, 5)
+        m.breastfeed_at(woke + timedelta(minutes=delay), rng.randint(8, min(25, gap - delay - 2)))
+    return m.meals
+
+
+def _meal_plan(today: date, tz: ZoneInfo) -> list[DemoMeal]:
+    """Every planned meal for the local days ``today - DEMO_DAYS + 1`` … ``today``, before the cutoff."""
+    empty_day = today - timedelta(days=EMPTY_DAY_OFFSET)
+    plan: list[DemoMeal] = []
+    for offset in range(DEMO_DAYS - 1, -1, -1):
+        day = today - timedelta(days=offset)
+        if day == empty_day:
+            continue
+        draws = _draw_day(day)
+        plan.extend(_plan_day_meals(day, offset, draws, _night(day, draws, tz, empty_day), tz))
+    return plan
+
+
+def _meal_span(meal: DemoMeal) -> tuple[datetime, datetime]:
+    """A meal's interval for overlap checks; an instant counts as one minute."""
+    return meal.started_at, meal.ended_at or meal.started_at + timedelta(minutes=1)
+
+
+def generate_demo_meals(now: datetime, tz: ZoneInfo) -> list[DemoMeal]:
+    """About four weeks of fictional meals up to ``now`` (aware), sorted by start.
+
+    Nothing starts or ends after the cutoff (a breastfeed still running then is left out),
+    nothing starts on the empty day, and no meal overlaps a planned sleep or another meal.
+    """
+    cutoff, today = _cutoff_and_today(now, tz)
+    empty_day = today - timedelta(days=EMPTY_DAY_OFFSET)
+    sleeps = _plan(today, tz)
+
+    kept: list[DemoMeal] = []
+    for meal in sorted(_meal_plan(today, tz), key=lambda m: m.started_at):
+        start, end = _meal_span(meal)
+        if meal.started_at > cutoff or (meal.ended_at is not None and meal.ended_at > cutoff):
+            continue
+        # Defensive: the plan keeps all of these (tested), but a future plan bug must not turn
+        # into a 422 in the meal service that aborts startup (AD-17).
+        if meal.started_at.astimezone(tz).date() == empty_day or end <= start:
+            continue
+        if any(overlaps(start, end, s.started_at, s.ended_at) for s in sleeps):
+            continue
+        if kept and overlaps(start, end, *_meal_span(kept[-1])):
+            continue
+        kept.append(meal)
     return kept
