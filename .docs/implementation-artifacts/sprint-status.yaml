@@ -70,11 +70,11 @@ development_status:
   epic-5: in-progress
   5-1-today-on-the-board: done
   5-2-the-last-week-as-rows-on-a-clock-axis: done
-  5-3-open-a-day-and-delete-a-mistake: in-progress
+  5-3-open-a-day-and-delete-a-mistake: done
   epic-5-retrospective: optional
 
   epic-6: in-progress
-  6-1-the-three-journeys-pass-end-to-end: backlog
+  6-1-the-three-journeys-pass-end-to-end: in-progress
   6-2-readme-and-the-grading-path: backlog
   6-3-real-daily-use-on-railway-with-a-backup: in-progress
   6-4-confirm-the-real-ai-model: backlog
