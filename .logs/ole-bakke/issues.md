@@ -13,7 +13,7 @@
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Bytt tekstpila i «← sveip for tidligere» med et tegnet ikon
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Bestem om den forkastede BMad-UX-mappen `ux-G118-bakke-2026-12-03/` skal beholdes eller arkiveres
 - [x] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft AD-28: skal den ekte kontoen bo på en Railway-instans (anbefalt) eller lokalt med `cli backup`? (løst 2026-12-12: Railway)
-- [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft OpenRouter-modellen `mistralai/mistral-small-2603` med `cli ai-eval` (minst 8 av 10 per måltidstype, SM-2). Alternativ er `google/gemini-3.5-flash-lite`
+- [x] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft OpenRouter-modellen `mistralai/mistral-small-2603` med `cli ai-eval` (minst 8 av 10 per måltidstype, SM-2). Alternativ er `google/gemini-3.5-flash-lite` (løst 2026-12-13)
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Sett en kredittgrense på 5 USD på OpenRouter-nøkkelen (AD-20)
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Oppgrader Next.js til sikkerhetsoppdateringen i 16.5.x som kommer etter 2026-12-15
 - [x] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Design skjermen for å opprette første barn (`barn/ny`) og bildefeltet i barneprofilen med Impeccable (FR-2) (løst 2026-12-13: `barn/ny` designet som skjerm 22–25, bildeopplasting droppet fra Tier 1, se [barn-oppsett](994-2026-12-13-09-02-42-barn-oppsett.md))
@@ -32,6 +32,8 @@
 - [x] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Klikk gjennom innloggingsflyten på telefonbredde (Playwright i Story 6.1) (løst 2026-12-13, se [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md))
 - [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Start Story 6.2 (README og veien for sensor) (løst 2026-12-13)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Rull ut til Railway etter sjekklisten i README «Ekte bruk på Railway» (Story 6.3; risiko: `--host ::` er bare IPv6)
-- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Kjør `ai-eval` med OpenRouter-nøkkelen i `.env` (Story 6.4)
+- [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Kjør `ai-eval` med OpenRouter-nøkkelen i `.env` (Story 6.4) (løst 2026-12-13)
 - [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bekreft de strengere evalueringsreglene i `ai-eval` (Story 4.3) og regelen for markering av felt ved overlapp (Story 2.5) (løst 2026-12-13)
 - [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Gi appen en vei inn til dagens dagsvisning, for eksempel ved at «I dag» lenker til `/oversikt/{i dag}` (løst 2026-12-13)
+- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bekreft at OpenRouter-nøkkelen har kredittgrense på 5 USD; fjern da `[ASSUMPTION]` i spine linje om kredittgrensen (AD-20)
+- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — `.env` har nå den ekte nøkkelen: stakken på :3000 går ut av Mock Mode ved neste omstart, og Playwright krever Mock Mode (tøm nøkkelen før e2e-kjøring)
