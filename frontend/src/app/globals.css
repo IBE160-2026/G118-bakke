@@ -1,0 +1,262 @@
+@import "tailwindcss";
+
+/*
+ * Dagsrytme tokens (AD-23). Root DESIGN.md frontmatter is the single source; every
+ * token is declared here exactly once. tests/unit/design-tokens.test.ts fails on drift.
+ * Naming: colors.X -> --color-X, typography.X -> --text-X (+ --font-weight,
+ * --letter-spacing, --line-height), rounded.X -> --radius-X, spacing.X -> --spacing-X,
+ * components.C.prop -> --C-prop. Light mode only: there is no .dark block.
+ */
+@theme static {
+  /* Only design tokens exist: Tailwind's default palette, type scale and radii are
+     cleared, and every shadow namespace is set to none (Flat Board Rule). */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  /* fontFamily "Lexend, sans-serif", loaded from @fontsource-variable/lexend. */
+  --font-sans: "Lexend Variable", Lexend, sans-serif;
+
+  /* colors */
+  --color-lilac-ground: #f4f1fb;
+  --color-surface: #ffffff;
+  --color-ink: #221d3a;
+  --color-ink-sub: #5d5778;
+  --color-line: #e6e1f3;
+  --color-control-edge: #7d7699;
+  --color-quiet-lilac: #ebe6f7;
+  --color-navy: #1f2a6b;
+  --color-danger: #b42318;
+  --color-error-bg: #fdecec;
+  --color-error-line: #e08f8f;
+  --color-error-ink: #8a1c1c;
+  --color-sleep-fill: #cfd8ff;
+  --color-sleep-ink: #1f2a6b;
+  --color-breast-fill: #ffd6e1;
+  --color-breast-ink: #6e1d3b;
+  --color-bottle-fill: #cdeedc;
+  --color-bottle-ink: #14532d;
+  --color-solids-fill: #ffe1b6;
+  --color-solids-ink: #6b3c08;
+  /* typography */
+  --text-display: 44px;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.02em;
+  --text-wordmark: 34px;
+  --text-wordmark--font-weight: 600;
+  --text-wordmark--letter-spacing: -0.02em;
+  --text-headline: 24px;
+  --text-headline--font-weight: 600;
+  --text-headline--letter-spacing: -0.02em;
+  --text-title-lg: 17px;
+  --text-title-lg--font-weight: 600;
+  --text-title: 15px;
+  --text-title--font-weight: 600;
+  --text-tile-time: 16px;
+  --text-tile-time--font-weight: 700;
+  --text-body: 16px;
+  --text-body--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--font-weight: 400;
+  --text-body-sm--line-height: 19px;
+  --text-label: 13px;
+  --text-label--font-weight: 500;
+  --text-caption: 12px;
+  --text-caption--font-weight: 400;
+  --text-caption-sm: 11px;
+  --text-caption-sm--font-weight: 400;
+  /* rounded */
+  --radius-mini: 8px;
+  --radius-amount: 10px;
+  --radius-icon-square: 12px;
+  --radius-field: 14px;
+  --radius-tile: 16px;
+  --radius-card: 18px;
+  --radius-card-lg: 22px;
+  --radius-pill: 9999px;
+  /* spacing */
+  --spacing-row-gap: 6px;
+  --spacing-tile-gap: 8px;
+  --spacing-stack: 12px;
+  --spacing-gutter: 16px;
+  --spacing-inset: 24px;
+  /* components */
+  --button-primary-background-color: var(--color-navy);
+  --button-primary-text-color: var(--color-surface);
+  --button-primary-typography: var(--text-title-lg);
+  --button-primary-rounded: var(--radius-pill);
+  --button-primary-height: 56px;
+  --button-secondary-background-color: var(--color-surface);
+  --button-secondary-text-color: var(--color-ink);
+  --button-secondary-typography: var(--text-title);
+  --button-secondary-rounded: var(--radius-pill);
+  --button-secondary-height: 52px;
+  --button-danger-background-color: var(--color-danger);
+  --button-danger-text-color: var(--color-surface);
+  --button-danger-rounded: var(--radius-pill);
+  --button-danger-height: 44px;
+  --button-back-background-color: var(--color-surface);
+  --button-back-text-color: var(--color-ink);
+  --button-back-rounded: var(--radius-pill);
+  --button-back-size: 44px;
+  --button-delete-on-role-background-color: var(--color-surface);
+  --button-delete-on-role-rounded: var(--radius-pill);
+  --button-delete-on-role-size: 44px;
+  --button-delete-on-surface-background-color: var(--color-quiet-lilac);
+  --button-delete-on-surface-text-color: var(--color-ink-sub);
+  --button-delete-on-surface-rounded: var(--radius-pill);
+  --button-delete-on-surface-size: 44px;
+  --field-background-color: var(--color-surface);
+  --field-text-color: var(--color-ink);
+  --field-typography: var(--text-body);
+  --field-rounded: var(--radius-field);
+  --field-height: 52px;
+  --field-padding: 0 16px;
+  --chip-choice-background-color: var(--color-surface);
+  --chip-choice-text-color: var(--color-ink);
+  --chip-choice-rounded: var(--radius-pill);
+  --chip-choice-height: 44px;
+  --chip-choice-selected-sleep-background-color: var(--color-sleep-fill);
+  --chip-choice-selected-sleep-text-color: var(--color-sleep-ink);
+  --chip-choice-selected-sleep-rounded: var(--radius-pill);
+  --chip-choice-selected-sleep-height: 44px;
+  --tile-sleep-background-color: var(--color-sleep-fill);
+  --tile-sleep-text-color: var(--color-sleep-ink);
+  --tile-sleep-rounded: var(--radius-tile);
+  --tile-sleep-width: 94px;
+  --tile-sleep-height: 104px;
+  --tile-sleep-padding: 12px 14px;
+  --tile-breast-background-color: var(--color-breast-fill);
+  --tile-breast-text-color: var(--color-breast-ink);
+  --tile-breast-rounded: var(--radius-tile);
+  --tile-breast-width: 94px;
+  --tile-breast-height: 104px;
+  --tile-breast-padding: 12px 14px;
+  --tile-bottle-background-color: var(--color-bottle-fill);
+  --tile-bottle-text-color: var(--color-bottle-ink);
+  --tile-bottle-rounded: var(--radius-tile);
+  --tile-bottle-width: 94px;
+  --tile-bottle-height: 104px;
+  --tile-bottle-padding: 12px 14px;
+  --tile-solids-background-color: var(--color-solids-fill);
+  --tile-solids-text-color: var(--color-solids-ink);
+  --tile-solids-rounded: var(--radius-tile);
+  --tile-solids-width: 94px;
+  --tile-solids-height: 104px;
+  --tile-solids-padding: 12px 14px;
+  --add-tile-rounded: var(--radius-card);
+  --add-tile-height: 76px;
+  --add-tile-padding: 12px 14px;
+  --type-picker-tile-rounded: var(--radius-card);
+  --type-picker-tile-height: 104px;
+  --type-picker-tile-padding: 14px;
+  --entry-row-rounded: var(--radius-tile);
+  --entry-row-height: 56px;
+  --entry-row-padding: 0 14px;
+  --card-background-color: var(--color-surface);
+  --card-rounded: var(--radius-card);
+  --card-padding: 14px;
+  --week-row-background-color: var(--color-surface);
+  --week-row-rounded: var(--radius-tile);
+  --week-row-height: 56px;
+  --week-row-padding: 0 14px;
+  --banner-error-background-color: var(--color-error-bg);
+  --banner-error-text-color: var(--color-error-ink);
+  --banner-error-rounded: var(--radius-card);
+  --banner-error-padding: 16px;
+  --banner-info-background-color: var(--color-quiet-lilac);
+  --banner-info-text-color: var(--color-navy);
+  --banner-info-rounded: var(--radius-card);
+  --banner-info-padding: 16px;
+  --tab-bar-background-color: var(--color-surface);
+  --tab-bar-text-color: var(--color-ink-sub);
+  --tab-bar-typography: var(--text-caption);
+  --tab-bar-height: 70px;
+  --tab-item-active-background-color: var(--color-quiet-lilac);
+  --tab-item-active-text-color: var(--color-navy);
+  --tab-item-active-rounded: var(--radius-pill);
+  --tab-item-active-width: 60px;
+  --tab-item-active-height: 32px;
+  --avatar-background-color: var(--color-quiet-lilac);
+  --avatar-text-color: var(--color-navy);
+  --avatar-rounded: var(--radius-field);
+  --avatar-size: 44px;
+}
+
+/* shadcn variables, mapped onto the design tokens (no values of their own). */
+:root {
+  --background: var(--color-lilac-ground);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-navy);
+  --primary-foreground: var(--color-surface);
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-quiet-lilac);
+  --muted-foreground: var(--color-ink-sub);
+  --accent: var(--color-quiet-lilac);
+  --accent-foreground: var(--color-navy);
+  --destructive: var(--color-danger);
+  --border: var(--color-line);
+  --input: var(--color-control-edge);
+  --ring: var(--color-navy);
+  --radius: var(--radius-field);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-lilac-ground);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-lilac-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* UX-GAP1: a visible 2 px navy focus ring, offset 2 px, on every interactive element
+     for keyboard users. Never a box-shadow. Fields override it with their designed state. */
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,65 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import tailwindcss from "@tailwindcss/postcss";
+import postcss from "postcss";
+import { beforeAll, describe, expect, it } from "vitest";
+
+// Compiles globals.css the way `next build` does (PostCSS + Tailwind, scanning src/), so a
+// renamed token or a class that generates nothing fails here and not in the browser.
+const ROOT = process.cwd();
+const GLOBALS = join(ROOT, "src/app/globals.css");
+
+function sources(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sources(path);
+    return /\.tsx?$/.test(name) && !name.endsWith(".d.ts") ? [path] : [];
+  });
+}
+
+let css = "";
+beforeAll(async () => {
+  const result = await postcss([tailwindcss({ base: ROOT })]).process(readFileSync(GLOBALS, "utf8"), { from: GLOBALS });
+  css = result.css;
+}, 60_000);
+
+const escape = (cls: string) => cls.replace(/[^\w-]/g, (c) => `\\${c}`);
+
+describe("compiled Tailwind output", () => {
+  it.each([
+    "h-(--button-primary-height)",
+    "bg-(color:--button-primary-background-color)",
+    "text-title-lg",
+    "bg-surface/55",
+    "gap-tile-gap",
+    "px-gutter",
+    "px-inset",
+    "rounded-(--field-rounded)",
+    "outline-danger",
+    "bg-sleep-fill",
+    "focus:outline-breast-ink",
+    "max-w-160",
+    "h-(--tab-bar-height)",
+  ])("generates %s", (cls) => {
+    expect(css).toContain(`.${escape(cls)}`);
+  });
+
+  it("has no shadow scale, so shadow utilities generate nothing", () => {
+    // Bare `ring` can still be generated from a word in a comment; using it as a class is
+    // caught by the source rules in shell.test.tsx.
+    expect(css).not.toMatch(/--(?:shadow|inset-shadow|drop-shadow|text-shadow)-[\w]+\s*:/);
+    expect(css).not.toMatch(/\.(?:shadow|inset-shadow|drop-shadow|text-shadow)-[\w-]+\s*\{/);
+  });
+
+  it("every custom property a component references is declared", () => {
+    const declared = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+    const missing: string[] = [];
+    for (const file of sources(join(ROOT, "src"))) {
+      const text = readFileSync(file, "utf8");
+      for (const m of text.matchAll(/(?:\((?:color:)?|var\()(--[\w-]+)/g)) {
+        if (!m[1].startsWith("--tw-") && !declared.has(m[1])) missing.push(`${file}: ${m[1]}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+});

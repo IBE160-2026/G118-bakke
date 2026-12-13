@@ -6,3 +6,8 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-1-a-guard-that-only-keeps-what-the-sentence-says.md`
   summary: Decide the canonical food name when a confirmed AI draft keeps a definite or plural form ("bananen", "bananer") so the catalog does not split one food into two.
   evidence: Blind Hunter review: the guard keeps the provider's sentence-matched words and `normalize_name()` does not strip suffixes; Story 3.1's upsert keys on `normalize_name()` only.
+
+
+- source_spec: `.docs/implementation-artifacts/spec-1-2-dagsrytme-look-and-shared-controls.md`
+  summary: Add DESIGN.md frontmatter tokens for the sizes the components hard-code (header subline 14/400, chip text 13.5/500, avatar initials 18/600 and 28/600, confirm title 14/600, secondary heights 48 and 44, pressed-state mix ratios), then switch the components to them.
+  evidence: Blind Hunter review; the values come from DESIGN.md prose and the generator, but without frontmatter tokens the drift test cannot guard them.
