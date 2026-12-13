@@ -14,6 +14,7 @@ type SlotProps = { children: ReactNode; className?: string };
 export function Column({ children, className, withTabBar = false }: SlotProps & { withTabBar?: boolean }) {
   return (
     <main
+      data-slot="column"
       className={cn(
         "mx-auto flex w-full max-w-160 min-w-0 flex-col pb-inset",
         // Room for the fixed tab bar and the home indicator.
@@ -33,7 +34,7 @@ export function Column({ children, className, withTabBar = false }: SlotProps & 
  */
 export function FormBlock({ children, className }: SlotProps) {
   return (
-    <div className={cn("mx-auto flex w-full max-w-[calc(480px+2*var(--spacing-gutter))] flex-col gap-stack px-gutter", className)}>
+    <div data-slot="form-block" className={cn("mx-auto flex w-full max-w-[calc(480px+2*var(--spacing-gutter))] flex-col gap-stack px-gutter", className)}>
       {children}
     </div>
   );

@@ -75,6 +75,9 @@ describe("wide column", () => {
     expect(classes(screen.getByText("skjema"))).toEqual(
       expect.arrayContaining(["mx-auto", "w-full", "px-gutter", "max-w-[calc(480px+2*var(--spacing-gutter))]"]),
     );
+    // The hooks the Playwright screen check measures (Story 6.1).
+    expect(screen.getByRole("main").dataset.slot).toBe("column");
+    expect(screen.getByText("skjema").dataset.slot).toBe("form-block");
     expect(classes(screen.getByText("band"))).toEqual(expect.arrayContaining(["w-full", "band"]));
   });
 });

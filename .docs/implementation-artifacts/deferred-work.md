@@ -3,6 +3,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-1-run-the-app-with-one-command.md`
   summary: Automate the grading-path smoke check (compose up, then `:3000/api/health`, `/api/nope`, `/api/docs`).
   evidence: Verification Gap review: compose order, rewrite and startup sequence are only checked by hand; planned as Playwright against compose in Story 6.1.
+  resolved: Story 6.1 (`spec-6-1-the-three-journeys-pass-end-to-end.md`) -- `frontend/tests/e2e/grading-path.spec.ts` checks `/api/health` (200, `ai_mode: "mock"`), `/api/nope` (404 `not_found` envelope), `/api/docs` and `/api/openapi.json` through the frontend on the published port; the journeys then run against the same stack. That only the frontend port is published stays a compose-file fact, not a browser check.
 - source_spec: `.docs/implementation-artifacts/spec-4-1-a-guard-that-only-keeps-what-the-sentence-says.md`
   summary: (RESOLVED 2026-12-13 in Story 3.1: inflection_bases() merge rule, see spec-3-1) Decide the canonical food name when a confirmed AI draft keeps a definite or plural form ("bananen", "bananer") so the catalog does not split one food into two.
   evidence: Blind Hunter review: the guard keeps the provider's sentence-matched words and `normalize_name()` does not strip suffixes; Story 3.1's upsert keys on `normalize_name()` only.
@@ -62,6 +63,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
   summary: Check the Oversikt board in a real browser at 360, 390 and 640 px (no horizontal page scroll, the band spans the 640 px column, primary and add row in the 480 px block) against screens 02, 02-360 and 03.
   evidence: Blind Hunter review of Story 5.1; `board.test.tsx` asserts class names only (jsdom has no layout), and no dev server or Playwright run was available during the build. Natural home: Story 6.1's 360 px Playwright journeys.
+  resolved: Story 6.1 -- Playwright runs every journey at 360, 390, 640 and 1280 px: no horizontal page scroll on any screen, the band spans the column (`checkBoard`), and from 640 px every form block (primary, add row) is centred at up to 480 px. The run found and fixed one bug: an Amming tile's sr-only side text escaped the band's scroller and widened the page when the tile lay right of the view (`DayTile` is now `relative`).
 
 - source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
   summary: Test the day band's landing memory when sessionStorage throws (private mode / blocked storage), so new tiles still land from the in-page fallback.
@@ -74,6 +76,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-5-2-the-last-week-as-rows-on-a-clock-axis.md`
   summary: Check the week rows in a real browser at 360, 390 and 640 px: no horizontal page scroll, the legend on one line, marks and bands in the generator's places.
   evidence: The jsdom tests assert only classes and CSS strings; layout needs a browser run (Playwright, Story 6.1), as with 5.1's band.
+  resolved: Story 6.1 -- at 360, 390, 640 and 1280 px: no horizontal page scroll, the legend on one line, six rows spanning the column less the gutters, and yesterday's row's meal marks counted against its "{n} mål" before and after a delete (UJ-3). Exact mark and band positions against the generator are still only covered by the jsdom CSS-string tests.
 
 - source_spec: `.docs/implementation-artifacts/spec-5-3-open-a-day-and-delete-a-mistake.md`
   summary: Let `/sovn/ny` read `?fra=` (via `safeReturnPath`) so a sleep logged from the empty day view returns to `/oversikt/{dato}` instead of the Søvn tab.
@@ -82,7 +85,9 @@
 - source_spec: `.docs/implementation-artifacts/spec-5-3-open-a-day-and-delete-a-mistake.md`
   summary: Check the day view in a real browser at 360, 390 and 640 px (no horizontal page scroll, long food lists truncating, the live row's dashed edge) against screens 04 and 20.
   evidence: Blind Hunter review of Story 5.3; `day-view.test.tsx` runs in jsdom without layout, and no dev server or Playwright run was available during the build. Natural home: Story 6.1.
+  resolved: Story 6.1 -- UJ-2 and UJ-3 open the empty day, a day with one night sleep and a full demo day (incl. the inline delete confirmation) at 360, 390, 640 and 1280 px with no horizontal page scroll and every target at least 44 px. The live row's dashed edge is not reached: a running sleep only shows in today's day view, which has no in-app entry point (entry below).
 
 - source_spec: `.docs/implementation-artifacts/spec-5-3-open-a-day-and-delete-a-mistake.md`
   summary: Give today's day view an in-app entry point (for example the "I dag" band heading or a tile tap), so a meal logged today by mistake can be deleted without waiting a day.
   evidence: Story 5.3 planning; 5.2's week rows cover only the 6 days before today and the 5.1 band is not tappable, so `/oversikt/{today}` is reachable only by URL while FR-12 names the day view as the meal delete surface.
+  note: Story 6.1 left this open; UJ-3 deletes a meal from yesterday's day view (the first week row).

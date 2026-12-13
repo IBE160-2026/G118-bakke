@@ -1,0 +1,66 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * End-to-end runs of UJ-1…UJ-3 (Story 6.1, AR35) against the default compose stack in Mock
+ * Mode, not against `next dev`. Start it first (`docker compose up --build -d`); the tests
+ * reset the demo account through its `backend` service before each journey.
+ *
+ * - `E2E_BASE_URL` (default `http://localhost:3000`): where the stack's frontend answers.
+ * - `E2E_COMPOSE_PROJECT` (default `barneloggen`): the compose project whose `backend` runs
+ *   `cli reset-demo`.
+ * - `E2E_UJ1_CLOCK=fixed`: pin UJ-1's browser clock to yesterday 14:30 at any hour (see support.ts).
+ */
+const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+
+// The demo account is shared by every test, so the tests run one at a time.
+export default defineConfig({
+  testDir: "./tests/e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  forbidOnly: true,
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL,
+    // The demo data is generated in DEMO_TZ; the phone reads it in the same zone.
+    timezoneId: "Europe/Oslo",
+    locale: "nb-NO",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    {
+      name: "grading-path",
+      testMatch: /grading-path\.spec\.ts/,
+    },
+    // The journeys need a healthy stack in Mock Mode: fail fast on the smoke check first.
+    {
+      name: "phone-360",
+      dependencies: ["grading-path"],
+      testMatch: /uj\d-.*\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true },
+    },
+    // 390 (the design width) and 640 (where the column stops growing) also close the real-browser
+    // checks deferred from Stories 5.1–5.3; the AC itself names 360 and 1280.
+    {
+      name: "phone-390",
+      dependencies: ["grading-path"],
+      testMatch: /uj\d-.*\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    },
+    {
+      name: "column-640",
+      dependencies: ["grading-path"],
+      testMatch: /uj\d-.*\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 640, height: 800 } },
+    },
+    {
+      name: "wide-1280",
+      dependencies: ["grading-path"],
+      testMatch: /uj\d-.*\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+    },
+  ],
+});

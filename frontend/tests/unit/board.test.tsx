@@ -190,6 +190,9 @@ describe("sleeping (screen 02)", () => {
     }
     // The side is spoken, not shown (it does not fit the tile).
     expect(within(tiles()[3]).getByText(", venstre side").className).toContain("sr-only");
+    // ...inside a positioned tile, so the absolute sr-only text is clipped by the band's scroller
+    // instead of widening the page when the tile is scrolled out to the right (Story 6.1).
+    expect(tiles()[3].className).toEqual(expect.stringContaining("relative"));
     // Tile geometry and type (generator tile()).
     expect(tiles()[0].className).toEqual(expect.stringContaining("h-[104px]"));
     expect(tiles()[0].className).toEqual(expect.stringContaining("w-[94px]"));
@@ -354,6 +357,8 @@ describe("many tiles", () => {
     expect(list.scrollLeft).toBe(600);
     expect(list.tabIndex).toBe(0);
     expect(list.className).toEqual(expect.stringContaining("overflow-x-auto"));
+    // Positioned, so absolute descendants (sr-only text) are clipped here, not by the page (Story 6.1).
+    expect(list.className).toEqual(expect.stringContaining("relative"));
     expect(list.className).toEqual(expect.stringContaining("ml-inset"));
     const hint = await screen.findByText("sveip for tidligere");
     expect(hint.querySelector('[data-pictogram="back"]')).not.toBeNull();
