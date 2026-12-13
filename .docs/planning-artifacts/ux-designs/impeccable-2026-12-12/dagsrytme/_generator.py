@@ -771,6 +771,58 @@ def s_profil():
     return doc("Barneloggen – Profil", b)
 
 
+def s_barn_ny(state="empty"):
+    """First run on a Real Account with no child: create the child (FR-2). No tab bar until a child exists.
+    state: empty (arrival) | filled | error (validation on tap of save) | save_error (network/server).
+    The primary action is always enabled; validation runs when it is tapped."""
+    titles = {"empty": "", "filled": ", utfylt", "error": ", feil i skjemaet", "save_error": ", lagring feilet"}
+    b = statusbar()
+    b += t(24, 88, "Hvem skal du logge for?", 24, INK, 600, extra='letter-spacing="-.02em"')
+    b += t(24, 112, "Navn og fødselsdato er nok for å starte.", 14, SUB, 400)
+    top = 136
+    if state == "save_error":
+        bn, bh = banner(16, 128, W - 32, "Fikk ikke lagret – sjekk nettet", [])
+        b += bn
+        top = 128 + bh + 12
+    filled = state in ("filled", "save_error")
+    # live preview of how the child appears in the app (same card as Profil)
+    b += rect(16, top, W - 32, 96, 22, SURF)
+    if filled:
+        b += rect(32, top + 16, 64, 64, 18, QUIET) + t(64, top + 59, "E", 28, NAVY, 600, "middle")
+        b += t(112, top + 42, "Emma", 20, INK, 600) + t(112, top + 66, "9 måneder", 14, SUB, 400)
+    else:
+        b += rect(32, top + 16, 64, 64, 18, "none", CTRL, 1.5, "5 4") + t(64, top + 59, "?", 26, SUB, 500, "middle")
+        b += t(112, top + 42, "Barnet", 20, SUB, 600) + t(112, top + 66, "Alder vises her", 14, SUB, 400)
+    y = top + 128
+    note = "Vises bare i appen. KI-en får aldri navnet."
+    if state == "error":
+        b += field(16, y, W - 32, "Navn", "For eksempel Emma", True, state="error", note="Skriv inn navnet til barnet.")
+    elif filled:
+        b += field(16, y, W - 32, "Navn", "Emma", note=note)
+    else:
+        b += field(16, y, W - 32, "Navn", "For eksempel Emma", True, note=note)
+    y += 114
+    if state == "error":
+        b += field(16, y, W - 32, "Fødselsdato", "12.03.2027", state="error", note="Datoen kan ikke være frem i tid.")
+        y += 114
+    else:
+        b += field(16, y, W - 32, "Fødselsdato", "12.03.2026" if filled else "dd.mm.åååå", not filled)
+        y += 84
+    b += field(16, y, W - 32, "Kallenavn (valgfritt)", "Legg til kallenavn", True)
+    y += 84
+    b += field(16, y, W - 32, "Kommentar (valgfritt)", "For eksempel noe du vil huske", True)
+    y += 90
+    if state == "save_error":
+        b += primary(16, y, W - 32, "Prøv igjen", "retry")
+    else:
+        b += primary(16, y, W - 32, "Lagre og start", "check")
+    y += 104
+    b += t(24, y, "Feil konto?", 13, SUB, 400)
+    b += t(W - 24, y, "Logg ut", 15, NAVY, 600, "end", 'text-decoration="underline"')
+    b += rect(W / 2 - 67, H - 9, 134, 5, 2.5, INK)
+    return doc("Barneloggen – Legg til barnet" + titles[state], b)
+
+
 SOLIDS_DRAFT = dict(time="10:00", foods=[("Banan", "½"), ("Havregrøt", "?")])
 SCREENS = [
     ("01-logg-inn", lambda: s_login()),
@@ -794,8 +846,12 @@ SCREENS = [
     ("19-sovn-vaaken", s_sovn_vaaken),
     ("20-dag-tom", lambda: s_dag(("Søn", 6, "Søndag"))),
     ("21-mat-tom", lambda: s_mat(empty=True)),
+    ("22-barn-ny", lambda: s_barn_ny("empty")),
+    ("23-barn-ny-utfylt", lambda: s_barn_ny("filled")),
+    ("24-barn-ny-feil", lambda: s_barn_ny("error")),
+    ("25-barn-ny-lagring-feilet", lambda: s_barn_ny("save_error")),
 ]
-NARROW = ["02-oversikt", "05-sovn", "08-ki-utkast"]
+NARROW = ["02-oversikt", "05-sovn", "08-ki-utkast", "22-barn-ny"]
 
 
 def render(name, fn, width, height):

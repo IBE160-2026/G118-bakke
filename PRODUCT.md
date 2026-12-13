@@ -8,7 +8,11 @@ web
 
 ## Stack
 
-Undecided. The PRD (§10, Open Question 2) defers backend, frontend and hosting to the architecture phase (`bmad-architecture`); update this section once that decision is recorded. Committed so far: an existing component library, not a from-scratch design system (PRD §8.1); AI calls go through OpenRouter, server-side only.
+Decided on 2026-12-12 in `.docs/planning-artifacts/architecture/architecture-G118-bakke-2026-12-12/ARCHITECTURE-SPINE.md`, which is the authority for versions.
+- **Frontend:** Next.js 16.5 (App Router) with React 19 and TypeScript 6. Styling is Tailwind CSS v4 with shadcn/ui, restyled to the tokens in root `DESIGN.md`. Data fetching uses TanStack Query, and Lexend is self-hosted.
+- **Backend:** FastAPI on Python 3.14 with SQLAlchemy 2 (async) and Alembic, running on PostgreSQL 18.
+- **AI:** pydantic-ai calls OpenRouter with zero data retention, from the server only. Without a key, the app falls back to Mock Mode.
+- **Running and hosting:** `docker compose up` runs it locally with zero keys. Railway is the optional deploy target.
 
 ## Users
 

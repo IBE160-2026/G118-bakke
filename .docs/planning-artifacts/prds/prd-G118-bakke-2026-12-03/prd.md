@@ -2,7 +2,7 @@
 title: Barneloggen
 status: final
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # PRD: Barneloggen
@@ -60,7 +60,7 @@ Diaper logging, in-place history editing, a dashboard/statistics view, a calenda
 
 ## 3. Glossary
 
-- **Child** — a child profile owned by a user account (name, birth date, optional nickname/photo/comment). Every entry below belongs to exactly one Child via `child_id`.
+- **Child** — a child profile owned by a user account (name, birth date, optional nickname/comment). Every entry below belongs to exactly one Child via `child_id`.
 - **Sleep Entry** — a start time, an optional end time (added later for an open entry), a computed duration once both exist, and a Sleep Quality. No two Sleep Entries for the same Child may have overlapping intervals (touching endpoints allowed); cross-midnight intervals are supported.
 - **Sleep Quality** — one of `calm`, `restless`, or `not rated`. `not rated` is never treated as `calm` in any computation or summary.
 - **Meal Entry** — a logged feeding event of exactly one Meal Type for a Child.
@@ -90,7 +90,7 @@ A parent can sign in to their Real Account, or use a one-tap Demo login into the
 - Signing in to a Real Account and signing in via Demo login are server-side isolated; no code path reaches across them.
 
 #### FR-2: Child profile
-A parent can create, view, and edit a Child profile (name, birth date, optional nickname/photo/comment). Editing the profile is separate from the no-in-place-editing rule for Sleep and Meal Entries (FR-7, FR-12).
+A parent can create, view, and edit a Child profile (name, birth date, optional nickname/comment). A profile photo is Tier 2 (dropped from Tier 1 on 2026-12-13). Editing the profile is separate from the no-in-place-editing rule for Sleep and Meal Entries (FR-7, FR-12).
 
 **Consequences (testable):**
 - Every Sleep Entry and Meal Entry created afterward carries the `child_id` of the Child it was logged against.
