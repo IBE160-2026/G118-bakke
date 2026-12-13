@@ -183,6 +183,23 @@ export interface paths {
         patch: operations["update_sleep_api_children__child_id__sleeps__id__patch"];
         trace?: never;
     };
+    "/api/children/{child_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Overview */
+        get: operations["get_overview_api_children__child_id__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -376,6 +393,34 @@ export interface components {
             bottle_subtype: ("expressed_breast_milk" | "formula") | null;
             /** Items */
             items: components["schemas"]["DraftItem"][];
+        };
+        /**
+         * OverviewResponse
+         * @description One shared read of the day and week (AD-25). Instants are UTC with ``Z``.
+         */
+        OverviewResponse: {
+            /** @description The running sleep, regardless of the window. */
+            open_sleep: components["schemas"]["SleepResponse"] | null;
+            /**
+             * Last Sleep Ended At
+             * @description Latest end of any completed sleep, regardless of the window.
+             */
+            last_sleep_ended_at: string | null;
+            /**
+             * Last Meal Started At
+             * @description Always null until meals exist (Epic 3).
+             */
+            last_meal_started_at: string | null;
+            /**
+             * Sleeps
+             * @description Completed sleeps with from <= started_at < to, ordered by (started_at, id).
+             */
+            sleeps: components["schemas"]["SleepResponse"][];
+            /**
+             * Meals
+             * @description Always empty until meals exist (Epic 3).
+             */
+            meals: unknown[];
         };
         /**
          * Quality
@@ -852,6 +897,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SleepResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    get_overview_api_children__child_id__overview_get: {
+        parameters: {
+            query: {
+                /** @description Window start, inclusive: ISO-8601 date-time with an offset. */
+                from: string;
+                /** @description Window end, exclusive: ISO-8601 date-time with an offset; must be after from, at most 62 days later. */
+                to: string;
+            };
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
                 };
             };
             /** @description Error envelope */

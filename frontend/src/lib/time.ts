@@ -79,3 +79,58 @@ export function formatDayHeading(now: Date = new Date()): string {
   const text = new Intl.DateTimeFormat("nb-NO", { weekday: "long", day: "numeric", month: "long" }).format(now);
   return text.charAt(0).toLocaleUpperCase("nb-NO") + text.slice(1);
 }
+
+// --- Local days for the overview (Story 2.2, AD-7) -------------------------------------
+// The server never derives a local day: the client sends the window as instants and groups
+// what comes back by the device's calendar day here.
+
+/** Local midnight at the start of `localDate` shifted by `offsetDays` (DST-safe: built from parts). */
+function localMidnight(localDate: string, offsetDays = 0): Date {
+  const [y, m, d] = parts(localDate);
+  return new Date(y, m - 1, d + offsetDays);
+}
+
+/**
+ * The 7 local days ending with `localDate` ("YYYY-MM-DD"). `from` is local midnight 6 days
+ * before, `to` local midnight of the day after (exclusive), both as UTC ISO strings; `days`
+ * are the 7 "YYYY-MM-DD" keys, oldest first. A DST week is 167 or 169 hours long.
+ */
+export function sevenDayWindow(localDate: string): { from: string; to: string; days: string[] } {
+  const days = Array.from({ length: 7 }, (_, i) => localToday(localMidnight(localDate, i - 6)));
+  return {
+    from: localMidnight(localDate, -6).toISOString(),
+    to: localMidnight(localDate, 1).toISOString(),
+    days,
+  };
+}
+
+/** The local calendar day of an instant, e.g. a sleep's `started_at` (a sleep is never split). */
+export function dayKey(iso: string): string {
+  return localToday(new Date(iso));
+}
+
+/** Local 24-hour clock time of an instant, zero-padded: "09:30". */
+export function formatClock(iso: string): string {
+  const at = new Date(iso);
+  return `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
+
+/** Whole minutes as design copy: "0 min", "45 min", "2 t", "1 t 25 min". */
+export function formatDuration(minutes: number): string {
+  const total = Math.max(0, Math.floor(minutes));
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} t` : `${hours} t ${rest} min`;
+}
+
+/** A day key as a heading, e.g. "2026-12-12" -> "Lørdag 12. desember" (same text as formatDayHeading). */
+export function formatDate(localDate: string): string {
+  const [y, m, d] = parts(localDate);
+  return formatDayHeading(new Date(y, m - 1, d, 12));
+}
+
+/** Milliseconds from `now` to the next local midnight (always > 0). */
+export function msUntilNextLocalMidnight(now: Date = new Date()): number {
+  return localMidnight(localToday(now), 1).getTime() - now.getTime();
+}

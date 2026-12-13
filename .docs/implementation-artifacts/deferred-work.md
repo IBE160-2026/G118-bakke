@@ -30,3 +30,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-1-sleep-entries-that-can-never-overlap.md`
   summary: Type the error envelope's `details` (e.g. a `SleepConflictDetails {id, started_at, ended_at}` model) so `schema.d.ts` describes `details.conflict` and Story 2.5 needs no hand-written type (AD-4).
   evidence: Blind Hunter review; `ErrorBody.details` is `dict[str, Any]` since Story 1.1, so the generated client has no type for the `sleep_overlap` conflict.
+
+- source_spec: `.docs/implementation-artifacts/spec-2-2-one-shared-read-of-the-day-and-week.md`
+  summary: Refuse bare numeric strings (e.g. "1765062000", ".5") for `started_at`/`ended_at` on `POST/PATCH /sleeps`, as the overview query already does, ideally with one shared ISO-only validator in `app/core`.
+  evidence: Blind Hunter review of Story 2.2; `sleep/schemas.py::_iso_text_only` passes any `str`, and Pydantic's `AwareDatetime` reads numeric strings as Unix times (verified with `TypeAdapter(AwareDatetime).validate_python("1765062000")`).
