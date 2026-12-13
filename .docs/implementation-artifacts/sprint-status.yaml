@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-13-2026 09:39
-last_updated: 12-13-2026 23:12
+last_updated: 12-13-2026 23:15
 project: G118-bakke
 project_key: NOKEY
 tracking_system: file-system
@@ -86,7 +86,7 @@ action_items:
     action: "Bestem om demokontoen skal være skrivbar for alle (deferred 1.4), nå
       som den er offentlig på Railway"
     owner: "ole"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-6-retro-2026-12-13.md"
   - id: "epic-1-retro-item-2-gjør-oppretting-av-barn-trygg-ved-nytt-f"
     epic: 1
@@ -134,5 +134,5 @@ action_items:
     action: "Bestem om faglærer skal be om Railway-appen på GitHub-organisasjonen
       for automatisk deploy, eller om railway up holder"
     owner: "ole"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-6-retro-2026-12-13.md"
