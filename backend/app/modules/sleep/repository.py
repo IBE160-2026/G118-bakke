@@ -7,7 +7,7 @@ superset (inclusive bounds) for ``domain.find_conflict`` (AD-8).
 import uuid
 from datetime import datetime
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.children.models import Child
@@ -47,6 +47,35 @@ async def overlapping_candidates(
     if ended_at is not None:
         conditions.append(SleepEntry.started_at <= ended_at)
     stmt = select(SleepEntry).where(*conditions).order_by(SleepEntry.started_at, SleepEntry.id)
+    return list((await session.execute(stmt)).scalars())
+
+
+async def overview_rows(
+    session: AsyncSession, child_id: uuid.UUID, window_from: datetime, window_to: datetime
+) -> list[SleepEntry]:
+    """Everything the overview needs, in one statement (one snapshot, AD-25).
+
+    Rows: the open sleep, completed sleeps with ``window_from <= started_at < window_to``,
+    and the completed sleep(s) with the child's latest ``ended_at``. Separate queries could,
+    under READ COMMITTED, show a sleep completed in between both open and completed.
+    Ordered by ``(started_at, id)``; the overview service partitions the rows.
+    """
+    latest_end = (
+        select(func.max(SleepEntry.ended_at)).where(SleepEntry.child_id == child_id).scalar_subquery()
+    )
+    stmt = (
+        select(SleepEntry)
+        .where(
+            SleepEntry.child_id == child_id,
+            or_(
+                SleepEntry.ended_at.is_(None),
+                and_(SleepEntry.started_at >= window_from, SleepEntry.started_at < window_to),
+                SleepEntry.ended_at == latest_end,
+            ),
+        )
+        .order_by(SleepEntry.started_at, SleepEntry.id)
+        .execution_options(populate_existing=True)
+    )
     return list((await session.execute(stmt)).scalars())
 
 
