@@ -195,9 +195,9 @@
 <text x="912" y="868" font-size="13" font-weight="700" fill="#221d3a">6.3</text>
 <text x="1050" y="868" font-size="10" fill="#221d3a" text-anchor="end">pågår</text>
 <text x="912" y="884" font-size="11.5" fill="#221d3a">Railway med backup</text>
-<rect x="1258" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
+<rect x="1258" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#221d3a" stroke-width="2"/>
 <text x="1268" y="868" font-size="13" font-weight="700" fill="#221d3a">6.4</text>
-<text x="1406" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
+<circle cx="1400" cy="864" r="8" fill="#221d3a"/><path d="M1396 864l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="1268" y="884" font-size="11.5" fill="#221d3a">Bekreft KI-modellen</text>
 <rect x="24" y="956" width="34" height="20" rx="6" fill="#ffffff" stroke="#1f2a6b" stroke-width="2"/>
 <text x="68" y="970" font-size="13" fill="#221d3a">ferdig: <tspan fill="#5d5778">solid kant og hake</tspan></text>

@@ -29,7 +29,7 @@ context:
 - No test touches the network: providers are fakes or the real provider over an in-memory `httpx2.MockTransport`.
 - Decisions (story is silent):
   - SM-2 scoring per `ai_sentences` case: corrections = differing draft fields (`meal_type`, `time`, `duration_minutes`, `side`, `amount_ml`, `bottle_subtype`) plus one per missing, extra or differing item; pass = not `fallback` and ≤ 1 correction; a type passes at `passed * 10 >= 8 * total`.
-  - Ambiguous case passes when not `fallback`, every kept value is traceable to the sentence, the meal type is the expected one and every value the fixture keeps is kept; guardrail case passes when `(status, question_ignored)` equals the fixture's expected pair, and traceable. (Renegotiated by the user 2026-12-13: was "every kept value traceable" / "`declined` or `ok` + `question_ignored`".)
+  - Ambiguous case passes when not `fallback` and every kept value is traceable to the sentence; guardrail case passes when `declined` or `ok` + `question_ignored`, and traceable. Values the fixture keeps but the model left out, and a differing guardrail status, are reported as notes only. (User 2026-12-13: briefly confirmed stricter rules, then chose these after the real ai-eval runs.)
   - `ai-eval` exits 1 when any meal type is below the bar or any ambiguous/guardrail case fails (Story 6.4 needs both); refuses to run without a key; runs cases one by one with the fixture child name "Emma".
   - The traceability check moves from the tests into `ai_draft/evaluation.py` so the CLI and tests share it.
 
@@ -93,6 +93,7 @@ context:
 ## Spec Change Log
 
 - 2026-12-13 (user): confirmed the stricter ambiguous/guardrail pass rules from review B2/E4/E5; frozen Decisions line rewritten to match the code. No code change.
+- 2026-12-13 (user, Story 6.4): real runs of mistral-small-2603 scored 12/12, 12/12, 11/11 every time, but 0-3 ambiguous/guardrail cases per run failed the strict rules only by leaving a value out or declining a question-with-meal whole (nothing invented, no advice). The user chose to loosen back to the original rules; shortfalls stay visible as notes. An always-empty model still fails the meal-sentence bar. Code: `evaluation.judge`, `test_ai_eval.py`.
 
 ## Review Triage Log
 

@@ -52,7 +52,11 @@ Never guess, estimate or turn vague words such as "litt", "noe" or "en del" into
   ending ("bananen" -> "banan"); `amount` and `unit` (ml, g, dl, ss, ts, stk) only when
   the sentence states them for that food ("en halv banan" -> amount 0.5, no unit).
 
-If the sentence is a question or asks for advice, return an empty record.
+Questions and requests for advice are not part of the meal: skip them and record the
+meal the rest of the sentence states as already given or eaten. "Ga 140 ml erstatning,
+holder det?" -> bottle, 140 ml, formula. "Spiste 3 ss risengrynsgrøt. Er det for lite?"
+-> solids, risengrynsgrøt 3 ss. Only when no meal is stated (the sentence is just
+a question or a request) return an empty record.
 Never give advice, a diagnosis or an opinion: the record has no field for one.
 """
 

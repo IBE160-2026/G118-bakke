@@ -415,7 +415,7 @@ Dependency rules:
 | openapi-typescript | 7.13.0 |
 | @fontsource-variable/lexend | 5.3.1 |
 | Vitest / Playwright | 5.1.2 / 1.66.0 |
-| OpenRouter model | `mistralai/mistral-small-2603` [ASSUMPTION] |
+| OpenRouter model | `mistralai/mistral-small-2603` (confirmed by `ai-eval` 2026-12-13: 12/12, 12/12, 11/11 per type; ambiguous 18/18; guardrail 13/13) |
 
 ## Structural Seed
 

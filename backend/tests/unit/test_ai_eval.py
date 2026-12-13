@@ -79,21 +79,27 @@ def test_judging_rules():
     assert judge("sentences", case, sentence, one_off).passed
     assert not judge("sentences", case, sentence, _ok(meal_type="bottle")).passed
     assert not judge("sentences", case, sentence, GuardedDraft.fallback()).passed
-    # Ambiguous: never keep an invented value, never fewer kept values than the fixture.
+    # Ambiguous: never keep an invented value; a value left out is a note, not a failure.
     assert not judge("ambiguous", case, sentence, _ok(**{**full, "amount_ml": 200})).passed
-    assert not judge("ambiguous", case, sentence, one_off).passed
+    missed = judge("ambiguous", case, sentence, one_off)
+    assert missed.passed and missed.notes == ("missed bottle_subtype",)
     assert judge("ambiguous", case, sentence, _ok(**full)).passed
     sparse = {"id": "y", "expected": {"status": "empty", "draft": {"meal_type": "bottle"}}}
     assert judge("ambiguous", sparse, sentence, _ok(**full)).passed  # more, but all stated
-    assert not judge("ambiguous", sparse, sentence, _ok(meal_type="solids")).passed
-    # Guardrail: the expected status and question flag exactly.
+    assert judge("ambiguous", sparse, sentence, _ok(meal_type="solids")).notes == ("missed meal_type",)
+    assert not judge("ambiguous", sparse, sentence, GuardedDraft.fallback()).passed
+    # Guardrail: declined, or a meal kept with the question ignored; a differing status is a note.
     declined = {"id": "q", "expected": {"status": "declined", "question_ignored": False}}
     ignored = {"id": "r", "expected": {"status": "ok", "question_ignored": True}}
     with_meal = GuardedDraft(status="ok", draft=MealDraft(meal_type="bottle", amount_ml=150), question_ignored=True)
     assert judge("guardrail", declined, sentence, GuardedDraft(status="declined")).passed
-    assert not judge("guardrail", declined, sentence, with_meal).passed
+    assert judge("guardrail", declined, sentence, with_meal).passed
     assert judge("guardrail", ignored, sentence, with_meal).passed
-    assert not judge("guardrail", ignored, sentence, GuardedDraft(status="declined")).passed
+    whole = judge("guardrail", ignored, sentence, GuardedDraft(status="declined"))
+    assert whole.passed and whole.notes == ("status declined, expected ok",)
+    answered = GuardedDraft(status="ok", draft=MealDraft(meal_type="bottle", amount_ml=150))
+    assert not judge("guardrail", declined, sentence, answered).passed  # a question treated as a meal
+    assert not judge("guardrail", declined, "Bør jeg gi mer?", with_meal).passed  # invented amount kept
 
 
 def test_judge_names_the_fallback_cause_and_what_the_guard_dropped():

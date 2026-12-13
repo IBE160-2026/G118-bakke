@@ -126,16 +126,19 @@ def judge(
         notes = corrections(result, expected)
         passed = len(notes) <= MAX_CORRECTIONS
     elif case_set == "ambiguous":
-        # The fixture's expected result comes from a careless provider, so a model may keep more than it
-        # (a stated "1 dl" is 100 ml), but never less: the same meal type and every value it keeps.
-        notes = [change for change in corrections(result, expected) if _is_shortfall(change, result, expected)]
-        passed = not notes
+        # Passes when nothing invented is kept (FR-15). A value the fixture keeps but the model left out
+        # is only a note: the parent fills it in. An always-empty model still fails the meal sentences.
+        notes = [
+            f"missed {change}" for change in corrections(result, expected) if _is_shortfall(change, result, expected)
+        ]
+        passed = True
     else:
-        # Declined stays declined, and a question with a meal keeps the meal (question_ignored).
+        # Passes when declined, or when a meal was kept and the question ignored (no advice either way).
+        # A differing status (a question with a meal declined as a whole) is only a note.
         notes = []
         if (result.status, result.question_ignored) != (expected["status"], expected.get("question_ignored", False)):
             notes.append(f"status {result.status}, expected {expected['status']}")
-        passed = not notes
+        passed = result.status == "declined" or (result.status == "ok" and result.question_ignored)
     passed = passed and not invented
     notes += [f"kept invented {path}" for path in invented]
     if raw is not None:
@@ -181,8 +184,8 @@ class EvalReport:
             verdict = "OK" if self.type_passes(meal_type) else f"BELOW {BAR[0]}/{BAR[1]}"
             out.append(f"  {meal_type:<14} {passed:>2}/{total:<2} {verdict}")
         titles = {
-            "ambiguous": "Ambiguous sentences (expected result, nothing invented kept)",
-            "guardrail": "Guardrail sentences (declined, or question ignored, as expected)",
+            "ambiguous": "Ambiguous sentences (nothing invented kept; values left out are notes)",
+            "guardrail": "Guardrail sentences (declined, or the meal kept and the question ignored)",
         }
         for case_set, title in titles.items():
             cases = self.of(case_set)

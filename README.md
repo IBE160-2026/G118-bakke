@@ -54,7 +54,7 @@ Setningen har ingen klokkeslett, så måltidet havner på dagens dato uansett n�
 - **OpenRouter**: med `OPENROUTER_API_KEY` satt kaller backend modellen i `OPENROUTER_MODEL` gjennom OpenRouter, med null datalagring hos leverandøren (`zdr`, `data_collection: deny`). Nøkkelen brukes bare på serveren og når aldri nettleseren. Svaret går gjennom den samme vakten, som fjerner alt setningen ikke sier. Svarer modellen ikke, eller svarer den feil, viser appen «Fikk ikke laget utkast nå» og lar deg fylle ut feltene selv, med setningen din synlig.
 - <http://localhost:3000/api/health> viser hvilken modus som kjører: `{"status":"ok","ai_mode":"mock","model":null}`.
 
-Standardmodellen `mistralai/mistral-small-2603` er en antakelse til `ai-eval` har bestått mot den (Story 6.4).
+Standardmodellen `mistralai/mistral-small-2603` besto `ai-eval` 2026-12-13 (Story 6.4): amming 12/12, flaske 12/12, fast føde 11/11, alle uklare setninger og alle spørsmål. Modellen svarer litt ulikt fra kjøring til kjøring, så enkelte verdier kan mangle i et utkast; da fyller du dem inn selv.
 
 ## Utvikling
 
@@ -125,7 +125,7 @@ Backend har én kommandolinje, `python -m app.cli <kommando>`. På verten kjøre
 | `dev` | Som `start`, men med auto-reload av `backend/app`. Brukes av dev-oppsettet. |
 | `reset-demo` | Sletter og lager demokontoens data på nytt: demobarnet Emma og fire uker med søvn og måltider. Ekte kontoer røres aldri. |
 | `create-user [--email E] [--password P]` | Lager en ekte konto. Spør etter e-post og passord (minst 8 tegn, to ganger) når valgene mangler. Det finnes ingen registrering i appen. |
-| `ai-eval [--fixtures MAPPE]` | Måler den ekte modellen på testsetningene i `backend/tests/fixtures` gjennom den samme vakten. Krever `OPENROUTER_API_KEY`. Skriver ut poeng per måltidstype og resultatet for de uklare setningene og spørsmålene, og avslutter med feilkode når en type får under 8 av 10, eller når en uklar setning eller et spørsmål ikke består. Hver kjøring sender minst 66 forespørsler, én om gangen, til OpenRouter (en ugyldig modellrespons gir ett nytt forsøk). |
+| `ai-eval [--fixtures MAPPE]` | Måler den ekte modellen på testsetningene i `backend/tests/fixtures` gjennom den samme vakten. Krever `OPENROUTER_API_KEY`. Skriver ut poeng per måltidstype og resultatet for de uklare setningene og spørsmålene, og avslutter med feilkode når en type får under 8 av 10, når en uklar setning eller et spørsmål beholder noe setningen ikke sier, eller når et spørsmål verken avslås eller får spørsmålet ignorert. Verdier modellen utelot, vises som merknader uten å gi feil. Hver kjøring sender minst 66 forespørsler, én om gangen, til OpenRouter (en ugyldig modellrespons gir ett nytt forsøk). |
 | `backup [--database-url URL] [--out-dir MAPPE]` | Tar en `pg_dump` av Railway-databasen til en fil utenfor repoet. URL-en leses fra `DATABASE_PUBLIC_URL` i skallet. Se [Backup](#7-backup). |
 
 ## Miljøvariabler
