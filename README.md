@@ -55,6 +55,10 @@ Backend kjører `reset-demo` ved hver oppstart. For å starte på nytt uten å s
 
 Setningen har ingen klokkeslett, så måltidet havner på dagens dato uansett når manuset kjøres, og mango finnes ikke i demodataene, så den vises som ny i katalogen. Siden måltidet slettes til slutt, står bare demosøvnen igjen etter manuset.
 
+## Målt: logging på under 10 sekunder (SM-1)
+
+Suksessmålet SM-1 i PRD-en er at en forelder skal kunne logge en søvn eller et måltid på under 10 sekunder på mobil. Ole målte tiden med stoppeklokke på telefonen 13.12.2026. Med appen åpen og knappene klare tok en registrering under 10 sekunder. Tiden det tar å låse opp telefonen og åpne appen er ikke med i målingen.
+
 ## KI-utkast: Mock Mode og OpenRouter
 
 - **Mock Mode** (standard): uten `OPENROUTER_API_KEY` lager backend utkastene selv, med samme ordliste og regler som vakten. Det er deterministisk, går ikke ut på nettet og koster ingenting. Sensor og testene bruker alltid Mock Mode.
