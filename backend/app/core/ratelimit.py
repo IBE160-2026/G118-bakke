@@ -1,9 +1,16 @@
-"""In-memory, identity-keyed rate limits (AD-20). Assumes one backend instance; never IP-keyed."""
+"""In-memory rate limits (AD-20). Assumes one backend instance.
 
+Keyed on identity (email, user id) or global; only sign-up is also keyed on the client IP
+(AD-6, Story 1.6), where the global cap is the bound that holds if the IP is shared or spoofed.
+"""
+
+import ipaddress
 import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+
+from fastapi import Request
 
 from app.core.errors import ApiError, ErrorCode
 
@@ -79,9 +86,42 @@ login_attempts_global = RateLimiter(limit=30, window_seconds=60)
 demo_logins_global = RateLimiter(limit=60, window_seconds=60)
 # AI drafts per user id; all demo visitors share the demo user's bucket.
 ai_drafts_per_user = RateLimiter(limit=30, window_seconds=10 * 60)
+# Sign-up attempts per client IP and globally (every attempt counts, also a taken email).
+register_attempts_per_ip = RateLimiter(limit=10, window_seconds=60 * 60)
+register_attempts_global = RateLimiter(limit=50, window_seconds=60 * 60)
 
-ALL_LIMITERS = (login_failures_per_email, login_attempts_global, demo_logins_global, ai_drafts_per_user)
+ALL_LIMITERS = (
+    login_failures_per_email,
+    login_attempts_global,
+    demo_logins_global,
+    ai_drafts_per_user,
+    register_attempts_per_ip,
+    register_attempts_global,
+)
 GLOBAL_KEY = "*"
+
+
+def client_ip(request: Request) -> str:
+    """The client's IP for the sign-up limit.
+
+    The rightmost ``X-Forwarded-For`` entry is the one the nearest proxy in front of the app
+    (Railway's edge) added; entries to its left come from the client and are not trusted. The
+    Next rewrite forwards the header unchanged. Without it, the socket peer (locally the
+    frontend container, so one shared bucket). An IPv6 client is keyed on its /64, since one
+    client usually holds the whole prefix.
+    """
+    forwarded = request.headers.get("x-forwarded-for", "")
+    hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
+    ip = hops[-1][:64] if hops else (request.client.host if request.client else "unknown")
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    return str(addr)
 
 
 def reset_all() -> None:

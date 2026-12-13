@@ -9,7 +9,9 @@ import { FormBlock } from "@/components/ui/layout";
 import { ROLES, ROLE_CLASS, ROLE_PICTOGRAM } from "@/components/ui/roles";
 import { ApiError } from "@/lib/api/client";
 import { errorMessage } from "@/lib/errors";
+import { REGISTER_PATH } from "@/lib/routes";
 import { useDemoLogin, useLogin } from "../hooks";
+import { AuthSwitch } from "./AuthSwitch";
 
 /** What the banner says for a failed sign-in or demo start (screen 18 for wrong credentials). */
 export function signInFailure(error: unknown): { title: string; lines: string[]; wrongCredentials: boolean } {
@@ -20,7 +22,10 @@ export function signInFailure(error: unknown): { title: string; lines: string[];
   return { title: errorMessage(code), lines: [], wrongCredentials: false };
 }
 
-/** Screens 01 and 18: e-mail and password, "Logg inn", then "Prøv demo" below a divider. */
+/**
+ * Screens 01 and 18: e-mail and password, "Logg inn", then "Prøv demo" below a divider, and
+ * the quiet "Opprett konto" link last (Story 1.6).
+ */
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -99,6 +104,7 @@ export function LoginForm() {
         <p id="demo-note" className="text-center text-body-sm text-ink-sub">
           Fiktive data. Ingen konto eller nøkkel trengs.
         </p>
+        <AuthSwitch question="Ny her?" href={REGISTER_PATH} label="Opprett konto" />
       </FormBlock>
     </div>
   );

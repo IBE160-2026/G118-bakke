@@ -68,6 +68,13 @@ describe("LoginForm", () => {
     expect(submit.disabled).toBe(false);
   });
 
+  it("links quietly to /registrer with Opprett konto", () => {
+    wrap(<LoginForm />);
+    const link = screen.getByRole("link", { name: "Opprett konto" });
+    expect(link.getAttribute("href")).toBe("/registrer");
+    expect(screen.getByText("Ny her?")).toBeTruthy();
+  });
+
   it("signs in with the typed credentials and goes to Oversikt", async () => {
     fetchMock.mockResolvedValueOnce(json(200, me));
     wrap(<LoginForm />);

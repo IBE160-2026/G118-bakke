@@ -44,7 +44,7 @@ This epic closes Tier 1. It adds no new features. It proves that what Epics 1–
   - The backend entrypoint `python -m app.cli start` runs `alembic upgrade head`, then `reset-demo`, then uvicorn. Healthchecks gate startup order.
   - Dev setup: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up db backend` publishes db 5432 and backend 8000 and runs `cli dev`. `next dev` runs on the host with `API_INTERNAL_URL=http://localhost:8000`.
   - pytest runs on the host against `TEST_DATABASE_URL` (`barneloggen_test`, created by `db/init`).
-- **CLI (`app/cli.py`, click):** `start`, `dev`, `reset-demo`, `create-user`, `ai-eval`, `backup`. There is no registration endpoint; the Real Account comes only from `create-user`.
+- **CLI (`app/cli.py`, click):** `start`, `dev`, `reset-demo`, `create-user`, `ai-eval`, `backup`. Since Story 1.6 a Real Account can also be created in the app (`POST /api/auth/register`, `/registrer`); `create-user` stays.
 - **Railway (one project):**
   - The Postgres template plus two services built from the repo Dockerfiles. Each service auto-deploys from `main` with its own watch path.
   - `backend`: root `/backend`, no public domain, `PORT=8000`, uvicorn on `--host ::` (IPv6 private network), healthcheck `/api/health`.
@@ -52,7 +52,7 @@ This epic closes Tier 1. It adds no new features. It proves that what Epics 1–
   - Backend variables: `APP_ENV=production`, a required `JWT_SECRET` (non-default, at least 32 bytes outside local, otherwise the backend refuses to start), and `DATABASE_URL=${{Postgres.DATABASE_URL}}`. Config rewrites the scheme to `postgresql+asyncpg`.
   - Outside local, the `bl_session` cookie is Secure.
   - Migrations and `reset-demo` run on every deploy. They touch only the demo user.
-  - The Real Account is created once: `railway ssh` into `backend`, then `python -m app.cli create-user`.
+  - The Real Account is created in the app ("Opprett konto", Story 1.6), or once with `railway ssh` into `backend`, then `python -m app.cli create-user`.
 - **Backup:** `cli backup` runs `pg_dump` from the laptop against `DATABASE_PUBLIC_URL` and writes a timestamped file outside the repo. It is the guaranteed backup, because Railway Hobby volume backups are unconfirmed. The README documents how to restore into a local database.
 - **No CI:** Railway auto-deploys from `main`. Tests run locally before each push.
 - **AI model:**

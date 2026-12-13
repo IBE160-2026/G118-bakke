@@ -106,10 +106,21 @@ async def test_create_user_rejects_duplicates_and_demo_email(session):
         await service.create_user(session, service.DEMO_EMAIL, "riktig-passord")
 
 
-@pytest.mark.parametrize(("email", "password"), [("ikke-epost", "riktig-passord"), ("a@b.no", "kort"), ("a@b.no", "x" * 73)])
-async def test_create_user_validates_input(session, email, password):
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize(
+    ("email", "password", "field"),
+    [
+        ("ikke-epost", "riktig-passord", "email"),
+        ("ola@", "riktig-passord", "email"),
+        ("a b@c.no", "riktig-passord", "email"),
+        ("a@b.no", "kort", "password"),
+        ("a@b.no", "x" * 73, "password"),
+    ],
+)
+async def test_create_user_validates_input(session, email, password, field):
+    # The same rules as sign-up in the app (Story 1.6); still a ValueError for the CLI.
+    with pytest.raises(service.InvalidAccountInput) as exc:
         await service.create_user(session, email, password)
+    assert isinstance(exc.value, ValueError) and exc.value.field == field
 
 
 @pytest.mark.parametrize(("email", "password"), [("a\u0000b@c.no", "riktig-passord"), ("a" * 320 + "@b.no", "riktig-passord")])

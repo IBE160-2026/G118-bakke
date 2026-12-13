@@ -1,6 +1,6 @@
 // The only caller of fetch in the frontend (Consistency Conventions: Fetch transport).
 // Same-origin /api/* only; Next rewrites to the backend (AD-2).
-import { LOGIN_PATH } from "@/lib/routes";
+import { LOGIN_PATH, SIGNED_OUT_PATHS } from "@/lib/routes";
 import type { components } from "./schema";
 
 type ErrorEnvelope = components["schemas"]["ErrorEnvelope"];
@@ -27,7 +27,7 @@ export { LOGIN_PATH };
 
 function redirectToLogin(): void {
   if (typeof window === "undefined") return;
-  if (window.location.pathname !== LOGIN_PATH) window.location.assign(LOGIN_PATH);
+  if (!SIGNED_OUT_PATHS.has(window.location.pathname)) window.location.assign(LOGIN_PATH);
 }
 
 function isEnvelope(body: unknown): body is ErrorEnvelope {

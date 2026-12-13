@@ -171,6 +171,7 @@ async def test_secure_cookie_outside_local(app, client, real_user):
     assert "secure" in res.headers["set-cookie"].lower()
 
 
-async def test_no_registration_endpoint(client):
-    for path in ("/api/auth/register", "/api/auth/signup", "/api/users"):
+async def test_sign_up_has_one_endpoint(client):
+    # Sign-up is /api/auth/register only (Story 1.6, tests/api/test_register.py).
+    for path in ("/api/auth/signup", "/api/users"):
         assert (await client.post(path, json={})).status_code in (404, 405)

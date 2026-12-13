@@ -14,6 +14,7 @@ Barneloggen er en logg for søvn og måltider for et lite barn, laget for mobile
 
 - **KI-en gir aldri medisinske råd.** Den lager bare et utkast av måltidet du beskriver, med det setningen sier og ingenting mer. Er setningen bare et spørsmål, får du ett fast svar: «Barneloggen beskriver bare det du logger, og gir ikke råd.» Har setningen både et måltid og et spørsmål, får du utkastet av måltidet med linjen «Utkastet viser bare måltidet du skrev om.» Utkastet lagres aldri før du har sjekket det og trykket «Lagre måltid».
 - **Demodataene er oppdiktet.** Demobarnet «Emma» og de fire ukene med søvn og måltider lages av en generator ved hver oppstart. Ingen ekte barnedata finnes i repoet eller i den lokale stakken.
+- **Kontoer.** «Prøv demo» trenger ingen konto. En egen, ekte konto oppretter du i appen: «Opprett konto» under innloggingen fører til `/registrer` (e-post, passord på minst 8 tegn, gjentatt), og etterpå er du logget inn og legger til barnet. Registreringen er åpen for alle som når adressen. Den begrenses til 10 forsøk i timen per IP-adresse (IPv6 per /64) og 50 i timen totalt, i minnet til backend; en omstart av backend nullstiller grensene. IP-adressen er den siste i `X-Forwarded-For`. Lokalt finnes ingen proxy foran Next, så der deler alle nettlesere én grense, og en klient kan sette overskriften selv; den totale grensen holder uansett. På Railway er grensen per IP bare så god som adressen Railways proxy legger til, og det er ikke sjekket. Kontoer kan fortsatt lages med `create-user` på kommandolinjen (se [Kommandolinjen](#kommandolinjen)), med de samme reglene.
 
 ## For sensor: fra klone til KI-utkast
 
@@ -97,7 +98,7 @@ docker compose up --build -d --wait
 
 Pytest bruker `TEST_DATABASE_URL`, standard `postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/barneloggen_test`. Hver test kjører i en transaksjon som rulles tilbake, og migreringene kjøres én gang per kjøring. Vil du bruke en annen database, sett variabelen i skallet, for eksempel `TEST_DATABASE_URL=postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/min_test uv run pytest` (databasen må finnes; `test_db_smoke` forventer navnet `barneloggen_test`). Én fil: `uv run pytest tests/api/test_foods.py`.
 
-Playwright kjører en røyktest av API-et gjennom frontend, demomanuset over (ved 390 px) og de tre brukerreisene UJ-1 (måltid fra en setning), UJ-2 (søvn, søvn i ettertid over midnatt og en overlapp som avvises) og UJ-3 (slett fra dagsvisningen) ved 360, 390, 640 og 1280 px bredde. På hver skjerm sjekker testene at siden ikke scroller sidelengs og at alle knapper, lenker, valg og felt er minst 44×44 px, og fra 640 px at kolonnen er sentrert og høyst 640 px bred, med skjemaene på høyst 480 px. Testene krever Mock Mode, så `OPENROUTER_API_KEY` må være tom (ikke satt i `.env`); røyktesten av `/api/health` stopper kjøringen ellers. Før hver test kjøres `reset-demo` i `backend`-containeren, så demodataene lages på nytt. Rapporten havner i `frontend/playwright-report`. Bare demomanuset: `npm run test:e2e -- --project=demo-script`.
+Playwright kjører en røyktest av API-et gjennom frontend, demomanuset over (ved 390 px) og de tre brukerreisene UJ-1 (måltid fra en setning), UJ-2 (søvn, søvn i ettertid over midnatt og en overlapp som avvises) og UJ-3 (slett fra dagsvisningen) ved 360, 390, 640 og 1280 px bredde, og registreringen («Opprett konto» fra innloggingen til skjermen for å legge til barnet) ved 390 px. Registreringstesten lager en ny ekte konto med en unik e-post hver gang, fordi `reset-demo` aldri sletter ekte kontoer, og sender en unik `X-Forwarded-For` så gjentatte kjøringer ikke treffer grensen per IP. Kontoene forsvinner med `docker compose down -v`. På hver skjerm sjekker testene at siden ikke scroller sidelengs og at alle knapper, lenker, valg og felt er minst 44×44 px, og fra 640 px at kolonnen er sentrert og høyst 640 px bred, med skjemaene på høyst 480 px. Testene krever Mock Mode, så `OPENROUTER_API_KEY` må være tom (ikke satt i `.env`); røyktesten av `/api/health` stopper kjøringen ellers. Før hver test kjøres `reset-demo` i `backend`-containeren, så demodataene lages på nytt. Rapporten havner i `frontend/playwright-report`. Bare demomanuset: `npm run test:e2e -- --project=demo-script`.
 
 Playwright leser disse variablene fra skallet (ikke fra `.env`):
 
@@ -124,7 +125,7 @@ Backend har én kommandolinje, `python -m app.cli <kommando>`. På verten kjøre
 | `start [--host H] [--port P]` | Kjører migreringene (`alembic upgrade head`), så `reset-demo`, så uvicorn. Dette er containerens startkommando. Standard er `HOST` og `PORT`; Railway bruker `--host ::`. |
 | `dev` | Som `start`, men med auto-reload av `backend/app`. Brukes av dev-oppsettet. |
 | `reset-demo` | Sletter og lager demokontoens data på nytt: demobarnet Emma og fire uker med søvn og måltider. Ekte kontoer røres aldri. |
-| `create-user [--email E] [--password P]` | Lager en ekte konto. Spør etter e-post og passord (minst 8 tegn, to ganger) når valgene mangler. Det finnes ingen registrering i appen. |
+| `create-user [--email E] [--password P]` | Lager en ekte konto. Spør etter e-post og passord (minst 8 tegn, to ganger) når valgene mangler. Reglene er de samme som for «Opprett konto» i appen (`/registrer`), som er den vanlige veien; kommandoen finnes fortsatt for drift og testing. |
 | `ai-eval [--fixtures MAPPE]` | Måler den ekte modellen på testsetningene i `backend/tests/fixtures` gjennom den samme vakten. Krever `OPENROUTER_API_KEY`. Skriver ut poeng per måltidstype og resultatet for de uklare setningene og spørsmålene, og avslutter med feilkode når en type får under 8 av 10, når en uklar setning eller et spørsmål beholder noe setningen ikke sier, eller når et spørsmål verken avslås eller får spørsmålet ignorert. Verdier modellen utelot, vises som merknader uten å gi feil. Hver kjøring sender minst 66 forespørsler, én om gangen, til OpenRouter (en ugyldig modellrespons gir ett nytt forsøk). |
 | `backup [--database-url URL] [--out-dir MAPPE]` | Tar en `pg_dump` av Railway-databasen til en fil utenfor repoet. URL-en leses fra `DATABASE_PUBLIC_URL` i skallet. Se [Backup](#7-backup). |
 
@@ -218,7 +219,9 @@ Senere deployer hver tjeneste seg selv når en push til `main` endrer filer unde
 
 ### 5. Den ekte kontoen
 
-Det finnes ingen registrering. Kontoen lages én gang, inne i backend-containeren:
+Åpne `https://<domenet>`, trykk «Opprett konto» under innloggingen og registrer deg med e-post og passord (minst 8 tegn). Du er da logget inn og kommer rett til skjermen for å legge til barnet. Merk at registreringen er åpen for alle som kjenner adressen.
+
+Kontoen kan også lages med `create-user`, inne i backend-containeren:
 
 ```sh
 railway link                      # én gang: velg prosjektet
@@ -229,7 +232,7 @@ exit
 
 ### 6. Sjekk på telefonen
 
-- Logg inn med den ekte kontoen på `https://<domenet>`.
+- Logg inn med den ekte kontoen på `https://<domenet>` (etter «Opprett konto» er du allerede logget inn).
 - Legg til barnet under `barn/ny` og logg noe.
 - Logg ut, trykk «Prøv demo», og sjekk at ingenting av det ekte barnet vises.
 - Logg inn igjen og sjekk at det ekte barnet og dataene fortsatt er der.
