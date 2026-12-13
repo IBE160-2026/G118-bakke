@@ -44,6 +44,6 @@
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bestem om demokontoen på Railway skal være skrivbar for alle (retrospektiv, tiltak 6)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Legg regelen «kjør Playwright før push for UI-endringer» inn i CLAUDE.md (retrospektiv, tiltak 2)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Avklar om det finnes en del 2 av mappen (rapport/refleksjon) og hva sensorveiledningen krever
-- [ ] 2026-12-13 [retro-tiltak-3-4-7](988-2026-12-13-22-35-30-retro-tiltak-3-4-7.md) — Railway mangler retro-tiltak 3, 4 og 7: kjør `railway up` for backend og frontend (ingen migrasjon)
+- [ ] 2026-12-13 [retro-tiltak-3-4-7](988-2026-12-13-22-35-30-retro-tiltak-3-4-7.md) — Railway mangler retro-tiltak 3, 4 og 7 og museknappene i «I dag»-båndet: kjør `railway up` for backend og frontend (ingen migrasjon)
 - [ ] 2026-12-13 [retro-tiltak-3-4-7](988-2026-12-13-22-35-30-retro-tiltak-3-4-7.md) — Tapt svar + endret felt før «Prøv igjen» på `/barn/ny` kan gi et skjult barn nr. 2 (forslag: PATCH den lagrede id-en i stedet for ny POST)
 - [ ] 2026-12-13 [retro-tiltak-3-4-7](988-2026-12-13-22-35-30-retro-tiltak-3-4-7.md) — Sjekk feltfeil med ekte skjermleser (NVDA + Chrome, VoiceOver iOS), særlig felt som alt hadde fokus
