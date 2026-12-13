@@ -1,0 +1,11 @@
+# Railway service "frontend" (AD-28). Inert unless the service's config file path is set to
+# /frontend/railway.toml (it does not follow the Root Directory). The README lists the same
+# values for the dashboard.
+[build]
+builder = "DOCKERFILE"
+watchPatterns = ["/frontend/**"]
+
+[deploy]
+# Through the /api rewrite: a wrong API_INTERNAL_URL build arg fails the deploy here.
+healthcheckPath = "/api/health"
+restartPolicyType = "ON_FAILURE"
