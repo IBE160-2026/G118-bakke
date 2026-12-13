@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,11 +15,18 @@ import NewChildPage from "@/app/(app)/barn/ny/page";
 import OverviewPage from "@/app/(app)/oversikt/page";
 import { ApiError } from "@/lib/api/client";
 import { ActiveChildGuard, childRedirect } from "@/modules/children/components/ActiveChildGuard";
-import { saveFailureTitle, serverFieldErrors, validateChild } from "@/modules/children/components/NewChildForm";
+import {
+  isRetryable,
+  samePayload,
+  saveFailureTitle,
+  serverFieldErrors,
+  validateChild,
+} from "@/modules/children/components/NewChildForm";
 import { useActiveChild } from "@/modules/children/hooks";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const me = { id: "u1", email: "ola@eksempel.no", is_demo: false };
 const emma = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-01T10:00:00Z" };
 const nora = { ...emma, id: "c2", name: "Nora", created_at: "2026-12-02T10:00:00Z" };
@@ -248,7 +255,13 @@ describe("Legg til barnet (screens 22–25)", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/children");
     expect(init.method).toBe("POST");
-    expect(JSON.parse(init.body)).toEqual({ name: "Emma", birth_date: "2026-03-12", nickname: null, comment: "Liker bad" });
+    expect(JSON.parse(init.body)).toEqual({
+      name: "Emma",
+      birth_date: "2026-03-12",
+      nickname: null,
+      comment: "Liker bad",
+      id: expect.stringMatching(UUID),
+    });
   });
 
   it("a failed save keeps the input, shows the banner and offers Prøv igjen (screen 25)", async () => {
@@ -295,5 +308,177 @@ describe("Legg til barnet (screens 22–25)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Logg ut" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/logg-inn"));
     expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/logout");
+  });
+});
+
+describe("retry-safe save (AD-26)", () => {
+  type Sent = { id: string; name: string; birth_date: string; nickname: string | null; comment: string | null };
+  const posts = (): Sent[] =>
+    fetchMock.mock.calls
+      .filter(([url, init]) => url === "/api/children" && init?.method === "POST")
+      .map(([, init]) => JSON.parse(init.body));
+  const offline = () => Promise.reject(new TypeError("offline"));
+  const fillEmma = () => {
+    type("Navn", "Emma");
+    type("Fødselsdato", "12.03.2026");
+  };
+  const retryButton = () => screen.findByRole("button", { name: "Prøv igjen" });
+
+  it.each([
+    ["a lost reply", offline],
+    ["a server 500", async () => json(500, { error: { code: "internal_error", message: "boom" } })],
+    ["a 502 from the proxy", async () => new Response("bad gateway", { status: 502 })],
+  ])("a retry after %s resends the same id and lands on Oversikt", async (_, firstAnswer) => {
+    fetchMock.mockImplementationOnce(firstAnswer).mockResolvedValueOnce(json(200, emma)).mockResolvedValue(json(200, [emma]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    save();
+    fireEvent.click(await retryButton());
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(posts()).toHaveLength(2);
+    expect(posts()[0].id).toMatch(UUID);
+    expect(posts()[1]).toEqual(posts()[0]);
+  });
+
+  it("a failed retry keeps the body: the third attempt still sends the same id", async () => {
+    let failAgain: (e: Error) => void = () => {};
+    fetchMock
+      .mockImplementationOnce(offline)
+      .mockImplementationOnce(() => new Promise((_, reject) => (failAgain = reject)))
+      .mockResolvedValueOnce(json(200, emma))
+      .mockResolvedValue(json(200, [emma]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    save();
+    fireEvent.click(await retryButton());
+    // The resend is on its way (the old "Prøv igjen" is gone) before it fails too.
+    await waitFor(() => expect((screen.getByRole("button", { name: "Lagre og start" }) as HTMLButtonElement).disabled).toBe(true));
+    failAgain(new TypeError("offline"));
+    fireEvent.click(await retryButton());
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(posts()).toHaveLength(3);
+    expect(posts()[0].id).toMatch(UUID);
+    expect(posts()[1]).toEqual(posts()[0]);
+    expect(posts()[2]).toEqual(posts()[0]);
+  });
+
+  it.each([
+    ["Navn", "Nora", { name: "Nora" }],
+    ["Fødselsdato", "11.03.2026", { birth_date: "2026-03-11" }],
+    ["Kallenavn (valgfritt)", "Mini", { nickname: "Mini" }],
+    ["Kommentar (valgfritt)", "Liker bad", { comment: "Liker bad" }],
+  ])("editing %s after a failure saves with a new id", async (label, value, changed) => {
+    fetchMock.mockImplementationOnce(offline).mockResolvedValueOnce(json(201, emma)).mockResolvedValue(json(200, [emma]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    save();
+    await retryButton();
+    type(label, value);
+    save();
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(posts()[1].id).toMatch(UUID);
+    expect(posts()[1].id).not.toBe(posts()[0].id);
+    expect(posts()[1]).toMatchObject(changed);
+  });
+
+  it("an edit typed back to the same trimmed value is still the same retry", async () => {
+    fetchMock.mockImplementationOnce(offline).mockResolvedValueOnce(json(200, emma)).mockResolvedValue(json(200, [emma]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    save();
+    await retryButton();
+    type("Navn", "Emm");
+    type("Navn", " Emma ");
+    type("Kallenavn (valgfritt)", "   ");
+    save();
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(posts()[1]).toEqual(posts()[0]);
+  });
+
+  it("an edit made while the save is on its way gets a new id", async () => {
+    let fail: (e: Error) => void = () => {};
+    fetchMock
+      .mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+      .mockResolvedValueOnce(json(201, { ...emma, name: "Nora" }))
+      .mockResolvedValue(json(200, [{ ...emma, name: "Nora" }]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    save();
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    type("Navn", "Nora");
+    fail(new TypeError("offline"));
+    fireEvent.click(await retryButton());
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(posts()[0].name).toBe("Emma");
+    expect(posts()[1].name).toBe("Nora");
+    expect(posts()[1].id).not.toBe(posts()[0].id);
+  });
+
+  it("a save that is not retryable drops the id: the next save is a new child", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(409, { error: { code: "conflict", message: "Id is already used" } }))
+      .mockResolvedValueOnce(json(201, emma))
+      .mockResolvedValue(json(200, [emma]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    save();
+    expect(await screen.findByText("Dette kolliderer med noe som allerede er lagret.")).toBeTruthy();
+    save();
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(posts()).toHaveLength(2);
+    expect(posts()[1].id).not.toBe(posts()[0].id);
+    expect({ ...posts()[1], id: "" }).toEqual({ ...posts()[0], id: "" });
+  });
+
+  it("sends one request for a double tap", async () => {
+    let answer: (r: Response) => void = () => {};
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve))).mockResolvedValue(json(200, [emma]));
+    wrap(<NewChildPage />);
+    fillEmma();
+    const form = screen.getByRole("button", { name: "Lagre og start" }).closest("form")!;
+    // Both taps land before React renders the pending state.
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    await waitFor(() => expect((screen.getByRole("button", { name: "Lagre og start" }) as HTMLButtonElement).disabled).toBe(true));
+    expect(posts()).toHaveLength(1);
+    answer(json(201, emma));
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledTimes(1));
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("a retry answered with a child the cache holds replaces it instead of listing it twice", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    client.setQueryData(["children"], [emma, nora]);
+    const renamed = { ...emma, nickname: "Mini" };
+    fetchMock.mockResolvedValueOnce(json(200, renamed)).mockResolvedValue(json(200, [renamed, nora]));
+    render(<QueryClientProvider client={client}><NewChildPage /></QueryClientProvider>);
+    fillEmma();
+    save();
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/oversikt"));
+    expect(client.getQueryData(["children"])).toEqual([renamed, nora]);
+  });
+});
+
+describe("retry rules", () => {
+  it.each([
+    [new TypeError("offline"), true],
+    [new ApiError(0, "network_error", "x"), true],
+    [new ApiError(500, "internal_error", "x"), true],
+    [new ApiError(503, "internal_error", "x"), true],
+    [new ApiError(409, "conflict", "x"), false],
+    [new ApiError(422, "validation_error", "x"), false],
+    [new ApiError(429, "rate_limited", "x"), false],
+  ])("%s is retryable: %s", (error, expected) => {
+    expect(isRetryable(error)).toBe(expected);
+  });
+
+  it("compares the trimmed payload, not the id; a missing optional equals null", () => {
+    const sent = { id: "a", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null };
+    expect(samePayload(sent, { ...sent, id: "b" })).toBe(true);
+    expect(samePayload(sent, { name: "Emma", birth_date: "2026-03-12" })).toBe(true);
+    expect(samePayload(sent, { ...sent, comment: "Liker bad" })).toBe(false);
+    expect(samePayload(sent, { ...sent, birth_date: "2026-03-11" })).toBe(false);
   });
 });

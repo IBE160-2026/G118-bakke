@@ -79,6 +79,9 @@ Comment = Annotated[str | None, AfterValidator(lambda v: _optional(v, COMMENT_MA
 
 
 class ChildCreate(BaseModel):
+    id: uuid.UUID | None = Field(
+        default=None, description="Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry."
+    )
     name: ChildName
     birth_date: BirthDate
     nickname: Nickname = None

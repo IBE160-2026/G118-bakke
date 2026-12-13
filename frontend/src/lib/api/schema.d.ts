@@ -335,6 +335,11 @@ export interface components {
         /** ChildCreate */
         ChildCreate: {
             /**
+             * Id
+             * @description Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry.
+             */
+            id?: string | null;
+            /**
              * Name
              * @description Shown only in the app; never sent to the AI provider.
              */
@@ -1006,6 +1011,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Retry of a stored child (AD-26) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildResponse"];
+                };
+            };
             /** @description Successful Response */
             201: {
                 headers: {

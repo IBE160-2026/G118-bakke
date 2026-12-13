@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import current_user, require_owned_child, require_same_origin
@@ -16,14 +16,18 @@ router = APIRouter(prefix="/api/children", tags=["children"])
     response_model=ChildResponse,
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(require_same_origin)],
+    responses={status.HTTP_200_OK: {"model": ChildResponse, "description": "Retry of a stored child (AD-26)"}},
 )
 async def create_child(
     body: ChildCreate,
+    response: Response,
     user: User = Depends(current_user),
     session: AsyncSession = Depends(get_session),
 ) -> Child:
-    child = await service.create_child(session, user.id, body)
+    child, created = await service.create_or_replay(session, user.id, body)
     await session.commit()
+    if not created:
+        response.status_code = status.HTTP_200_OK
     return child
 
 

@@ -1,15 +1,25 @@
-"""Children: create, list, read, validation and isolation between accounts (Story 1.4)."""
+"""Children: create, list, read, validation and isolation between accounts (Story 1.4).
 
+Retry-safe create with a client id (AD-26, retro action 7) at the end.
+"""
+
+import asyncio
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.core.errors import ApiError
+from app.modules.children import repository as children_repository
 from app.modules.children import service as children_service
-from app.modules.children.models import COMMENT_MAX, NAME_MAX, NICKNAME_MAX
+from app.modules.children.models import COMMENT_MAX, NAME_MAX, NICKNAME_MAX, Child
 from app.modules.children.schemas import ChildCreate, latest_today
 from app.modules.identity import service as identity_service
+from app.modules.identity.models import User
 from app.seed.demo import reset_demo_in
 
 PASSWORD = "riktig-passord"
@@ -351,3 +361,136 @@ async def test_demo_edits_are_wiped_by_the_next_reset(client, session):
     await session.commit()
     after = (await client.get("/api/children")).json()
     assert [(c["name"], c["comment"]) for c in after] == [("Emma", None)]
+
+
+# --- Retro action 7: retry-safe create with a client id (AD-26) -----------------------------
+
+EMMA = {"name": "Emma", "birth_date": "2026-03-12"}
+
+
+async def test_create_without_id_makes_a_new_child_each_time(signed_in):
+    first = await signed_in.post("/api/children", json=EMMA)
+    second = await signed_in.post("/api/children", json=EMMA)
+    assert first.status_code == 201 and second.status_code == 201
+    assert first.json()["id"] != second.json()["id"]
+    assert len((await signed_in.get("/api/children")).json()) == 2
+
+
+async def test_create_with_a_client_id_stores_that_id(signed_in):
+    client_id = str(uuid.uuid4())
+    res = await signed_in.post("/api/children", json={**EMMA, "id": client_id})
+    assert res.status_code == 201 and res.json()["id"] == client_id
+    assert (await signed_in.get(f"/api/children/{client_id}")).json() == res.json()
+
+
+async def test_retry_with_the_same_id_returns_the_stored_child(signed_in):
+    body = {**EMMA, "id": str(uuid.uuid4()), "nickname": "Mini"}
+    first = await signed_in.post("/api/children", json=body)
+    assert first.status_code == 201
+    again = await signed_in.post("/api/children", json=body)
+    assert again.status_code == 200 and again.json() == first.json()
+    assert (await signed_in.get("/api/children")).json() == [first.json()]
+
+
+async def test_retry_with_another_body_ignores_the_payload(signed_in):
+    client_id = str(uuid.uuid4())
+    first = await signed_in.post("/api/children", json={**EMMA, "id": client_id})
+    assert first.status_code == 201
+    other = {"id": client_id, "name": "Nora", "birth_date": "2025-01-01", "nickname": "Nono", "comment": "Annen"}
+    res = await signed_in.post("/api/children", json=other)
+    assert res.status_code == 200 and res.json() == first.json()
+    assert (await signed_in.get("/api/children")).json() == [first.json()]
+
+
+async def test_retry_returns_the_child_as_it_is_now(signed_in):
+    client_id = str(uuid.uuid4())
+    first = await signed_in.post("/api/children", json={**EMMA, "id": client_id})
+    patched = await signed_in.patch(f"/api/children/{client_id}", json={"nickname": "Mus"})
+    assert patched.status_code == 200
+    res = await signed_in.post("/api/children", json={**EMMA, "id": client_id})
+    assert res.status_code == 200 and res.json() == {**first.json(), "nickname": "Mus"}
+
+
+async def test_retry_body_that_breaks_the_rules_is_422(signed_in):
+    # Validation runs before the id lookup, as for sleeps; an unchanged retry always passes it again.
+    client_id = str(uuid.uuid4())
+    first = await signed_in.post("/api/children", json={**EMMA, "id": client_id})
+    res = await signed_in.post("/api/children", json={"id": client_id, "name": "  ", "birth_date": "2026-03-12"})
+    assert res.status_code == 422 and "name" in res.json()["error"]["fields"]
+    assert (await signed_in.get("/api/children")).json() == [first.json()]
+
+
+async def test_malformed_client_id_is_422(signed_in):
+    res = await signed_in.post("/api/children", json={**EMMA, "id": "ikke-en-uuid"})
+    assert res.status_code == 422 and "id" in res.json()["error"]["fields"]
+    assert (await signed_in.get("/api/children")).json() == []
+
+
+async def test_id_of_another_accounts_child_is_409_and_stores_nothing(signed_in, session):
+    other = await identity_service.create_user(session, "kari@eksempel.no", PASSWORD)
+    theirs = await children_service.create_child(session, other.id, ChildCreate(name="Annen", birth_date=date(2026, 1, 1)))
+    await session.commit()
+    res = await signed_in.post("/api/children", json={"id": str(theirs.id), "name": "Kapret", "birth_date": "2026-03-12"})
+    assert res.status_code == 409 and res.json()["error"]["code"] == "conflict"
+    assert (await signed_in.get("/api/children")).json() == []
+    await session.refresh(theirs)
+    assert (theirs.user_id, theirs.name, theirs.birth_date) == (other.id, "Annen", date(2026, 1, 1))
+
+
+async def test_create_or_replay_for_a_user_that_is_gone_is_401(session):
+    data = ChildCreate(id=uuid.uuid4(), name="Emma", birth_date=date(2026, 3, 12))
+    with pytest.raises(ApiError) as info:
+        await children_service.create_or_replay(session, uuid.uuid4(), data)
+    assert info.value.status_code == 401 and info.value.code == "unauthorized"
+
+
+@pytest.fixture
+async def committed_user(engine):
+    """A user committed outside the rollback fixture; removed (with its children) afterwards."""
+    maker = async_sessionmaker(engine, expire_on_commit=False)
+    async with maker() as s:
+        user = await identity_service.create_user(s, f"race-{uuid.uuid4().hex}@eksempel.no", PASSWORD)
+        await s.commit()
+    try:
+        yield maker, user
+    finally:
+        async with maker() as s:
+            await s.execute(delete(User).where(User.id == user.id))
+            await s.commit()
+
+
+async def _create_and_commit(maker, user_id, data: ChildCreate):
+    async with maker() as s:
+        try:
+            child, created = await children_service.create_or_replay(s, user_id, data)
+            await s.commit()
+            return ("created" if created else "replayed", child.id)
+        except (ApiError, IntegrityError) as exc:
+            await s.rollback()
+            return ("error", exc)
+
+
+async def test_concurrent_retries_with_one_id_store_one_child(committed_user, monkeypatch):
+    maker, user = committed_user
+    data = ChildCreate(id=uuid.uuid4(), name="Emma", birth_date=date(2026, 3, 12))
+    # Deterministic race: each task's first lookup waits until both have seen "no row", so
+    # neither can replay early; only the lock and the re-check keep it to one child.
+    real_lookup = children_repository.get_any_user
+    both_looked = asyncio.Barrier(2)
+    looked: set[int] = set()
+
+    async def lookup_then_meet(session, child_id):
+        found = await real_lookup(session, child_id)
+        if id(session) not in looked:
+            looked.add(id(session))
+            await asyncio.wait_for(both_looked.wait(), timeout=10)
+        return found
+
+    monkeypatch.setattr(children_repository, "get_any_user", lookup_then_meet)
+    results = await asyncio.gather(_create_and_commit(maker, user.id, data), _create_and_commit(maker, user.id, data))
+    # The user-row lock serializes the two: one insert and one replay, never a unique violation.
+    assert sorted(r[0] for r in results) == ["created", "replayed"], results
+    assert {r[1] for r in results} == {data.id}
+    async with maker() as s:
+        count = (await s.execute(select(func.count()).select_from(Child).where(Child.user_id == user.id))).scalar_one()
+    assert count == 1
