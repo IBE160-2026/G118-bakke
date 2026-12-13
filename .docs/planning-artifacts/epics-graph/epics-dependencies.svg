@@ -113,9 +113,9 @@
 <circle cx="1400" cy="250" r="8" fill="#1f2a6b"/><path d="M1396 250l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="1268" y="270" font-size="11.5" fill="#1f2a6b">Start søvn og</text>
 <text x="1268" y="284" font-size="11.5" fill="#1f2a6b">oppvåkning</text>
-<rect x="1436" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="1436" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2"/>
 <text x="1446" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.4</text>
-<text x="1584" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">pågår</text>
+<circle cx="1578" cy="250" r="8" fill="#1f2a6b"/><path d="M1574 250l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="1446" y="270" font-size="11.5" fill="#1f2a6b">Kvalitet og sletting</text>
 <rect x="1436" y="302" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="1446" y="320" font-size="13" font-weight="700" fill="#1f2a6b">2.5</text>
