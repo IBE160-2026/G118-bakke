@@ -24,8 +24,12 @@ import { MealTypePicker } from "./MealTypePicker";
 import { SentenceStep, type SentenceNotice } from "./SentenceStep";
 
 /** The raw query of `/mat/ny`; anything unknown is ignored. */
+/** `?steg=skjema`: open on the manual form for the `?type=` tile. */
+export const MANUAL_STEP = "skjema";
+
 export type NewMealScreenProps = {
   type?: string | null;
+  steg?: string | null;
   dato?: string | null;
   fra?: string | null;
 };
@@ -68,7 +72,7 @@ type Step =
  * "Lagre måltid". Saving, "Forkast" and the header back on the sentence and manual steps
  * return to where the parent came from; back on the draft step returns to the sentence.
  */
-export function NewMealScreen({ type, dato: rawDato, fra }: NewMealScreenProps) {
+export function NewMealScreen({ type, steg, dato: rawDato, fra }: NewMealScreenProps) {
   const router = useRouter();
   const { child } = useActiveChild();
   // Only HH:MM is shown; the tap instant is read at submit.
@@ -85,6 +89,7 @@ export function NewMealScreen({ type, dato: rawDato, fra }: NewMealScreenProps) 
       childId={child.id}
       childName={child.name}
       initialType={initialType}
+      startManual={steg === MANUAL_STEP && initialType !== null}
       dato={dato}
       now={now}
       subline={subline}
@@ -98,6 +103,8 @@ type NewMealFlowProps = {
   childId: string;
   childName: string;
   initialType: MealType | null;
+  /** Open on the manual form for `initialType` (the Oversikt add tiles). */
+  startManual: boolean;
   dato: string | null;
   now: Date;
   subline: string;
@@ -105,9 +112,11 @@ type NewMealFlowProps = {
   leave: () => void;
 };
 
-function NewMealFlow({ childId, childName, initialType, dato, now, subline, back, leave }: NewMealFlowProps) {
+function NewMealFlow({ childId, childName, initialType, startManual, dato, now, subline, back, leave }: NewMealFlowProps) {
   const draftRequest = useMealDraft(childId);
-  const [step, setStep] = useState<Step>({ kind: "sentence" });
+  const [step, setStep] = useState<Step>(() =>
+    startManual ? { kind: "manual", seq: 0, type: initialType } : { kind: "sentence" },
+  );
   const [sentence, setSentence] = useState("");
   const [hint, setHint] = useState<MealType | null>(initialType);
   const [sentenceError, setSentenceError] = useState<string | null>(null);

@@ -40,8 +40,15 @@ describe("compiled Tailwind output", () => {
     "focus:outline-breast-ink",
     "max-w-160",
     "h-(--tab-bar-height)",
+    "motion-safe:animate-[tile-land_180ms_ease-out]",
+    "h-(--add-tile-height)",
   ])("generates %s", (cls) => {
     expect(css).toContain(`.${escape(cls)}`);
+  });
+
+  it("declares the tile landing keyframes the landing class animates", () => {
+    expect(css).toMatch(/@keyframes tile-land\s*\{/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*animation: tile-land 180ms ease-out/);
   });
 
   it("has no shadow scale, so shadow utilities generate nothing", () => {

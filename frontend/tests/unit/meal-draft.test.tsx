@@ -156,6 +156,22 @@ describe("sentence step (screen 07)", () => {
     ]);
   });
 
+  it("?steg=skjema with a type opens the manual form for that type (the Oversikt add tiles)", async () => {
+    const page = await NewMealPage({ searchParams: Promise.resolve({ type: "bottle", steg: "skjema" }) });
+    render(<QueryClientProvider client={client}>{page}</QueryClientProvider>);
+    await screen.findByRole("button", { name: "Skriv en setning i stedet" });
+    expect(screen.queryByRole("button", { name: "Lag utkast" })).toBeNull();
+    expect((screen.getByRole("radio", { name: "Flaske" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByLabelText("Tid")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Skriv en setning i stedet" })).toBeTruthy();
+  });
+
+  it("?steg=skjema without a valid type stays on the sentence step", async () => {
+    await renderPage({ steg: "skjema" });
+    expect(screen.getByRole("button", { name: "Lag utkast" })).toBeTruthy();
+    expect(screen.queryByLabelText("Tid")).toBeNull();
+  });
+
   it("sends no hint when none is picked, and nothing for a blank sentence", async () => {
     await renderPage();
     await makeDraft("   ");

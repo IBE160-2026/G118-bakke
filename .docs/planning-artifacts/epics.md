@@ -928,7 +928,7 @@ So that I see the day at a glance and log the next thing in seconds.
 
 **Given** the "Legg til" row
 **When** I tap Amming, Flaske or Fast føde
-**Then** `/mat/ny?type=…` opens on the manual form for that type, and the full-width "Skriv en setning" opens the sentence step
+**Then** `/mat/ny?type=…&steg=skjema` opens on the manual form for that type (plain `?type=` only pre-selects the hint on the sentence step, Story 4.4), and the full-width "Skriv en setning" opens the sentence step
 
 **Given** a day with no entries yet (screen 03, top part)
 **When** the band renders

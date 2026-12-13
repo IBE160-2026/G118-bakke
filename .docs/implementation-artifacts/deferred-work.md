@@ -56,3 +56,11 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-4-from-sentence-to-confirmed-meal.md`
   summary: Decide in Story 4.5 whether a draft with `question_ignored: true` shows a fixed bokmål line (for example that questions are not answered), since 4.4 shows nothing.
   evidence: Blind Hunter review of Story 4.4; the endpoint reports the flag but no screen or AC gives it copy.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
+  summary: Check the Oversikt board in a real browser at 360, 390 and 640 px (no horizontal page scroll, the band spans the 640 px column, primary and add row in the 480 px block) against screens 02, 02-360 and 03.
+  evidence: Blind Hunter review of Story 5.1; `board.test.tsx` asserts class names only (jsdom has no layout), and no dev server or Playwright run was available during the build. Natural home: Story 6.1's 360 px Playwright journeys.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
+  summary: Test the day band's landing memory when sessionStorage throws (private mode / blocked storage), so new tiles still land from the in-page fallback.
+  evidence: Verification Gap review of Story 5.1; replacing the `memory` fallback in `DayBand.tsx` with `undefined` still passed every test.
