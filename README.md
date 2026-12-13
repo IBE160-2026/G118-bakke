@@ -265,6 +265,8 @@ exit
 
 `cli backup` tar en `pg_dump` av Railway-databasen fra din egen maskin. Det er den sikre backupen, for det er ikke bekreftet at Hobby-planen tar backup av volumet. Ta en backup før større endringer og ellers jevnlig.
 
+Databasen må ha en offentlig TCP-proxy (Postgres → Settings → Networking → TCP Proxy, port 5432, eller `railway tcp-proxy create --service Postgres --port 5432`). Uten den når ingen backup databasen. Slå den gjerne av igjen etter backupen (`railway tcp-proxy delete`).
+
 1. Kopier `DATABASE_PUBLIC_URL` fra variablene til `Postgres`-tjenesten i Railway. Bruk den offentlige adressen, ikke `DATABASE_URL` (`*.railway.internal` nås ikke utenfra, og kommandoen avviser den).
 2. Sett den bare i skallet, aldri i `.env`, og kjør:
 
@@ -280,6 +282,12 @@ cd backend
 $env:DATABASE_PUBLIC_URL = 'postgresql://…'
 uv run python -m app.cli backup
 Remove-Item Env:DATABASE_PUBLIC_URL
+```
+
+Mangler `DATABASE_PUBLIC_URL` i variablene (noen Postgres-tjenester har den ikke), sett den sammen av `PGUSER`, `PGPASSWORD`, `RAILWAY_TCP_PROXY_DOMAIN`, `RAILWAY_TCP_PROXY_PORT` og `PGDATABASE` uten å skrive passordet ut, for eksempel i Git Bash med et lite skript som leser `railway variable list --service Postgres --json` fra stdin og skriver `postgresql://bruker:passord@domene:port/database`:
+
+```sh
+DATABASE_PUBLIC_URL="$(railway variable list --service Postgres --json | python pub_url.py)" uv run python -m app.cli backup
 ```
 
 Filen havner i `~/barneloggen-backups` med tidspunktet i UTC i navnet, for eksempel `barneloggen-20261213T120000Z.dump` (pg_dump custom format). Velg en annen mappe med `--out-dir`. Mapper inne i repoet avvises. Kommandoen bruker en lokal `pg_dump` versjon 18 eller nyere, og ellers Docker-imaget `postgres:18` (lastes ned første gang). Passordet sendes som miljøvariabel og havner aldri på kommandolinjen. Filen inneholder ekte barnedata: hold den privat, og aldri commit eller last den opp.
