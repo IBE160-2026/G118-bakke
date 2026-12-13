@@ -56,6 +56,14 @@ describe("apiFetch", () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
+  it("does not redirect from /registrer, where no session is the expected answer", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("window", { location: { pathname: "/registrer", assign } });
+    mockFetch(async () => json(401, { error: { code: "unauthorized", message: "no session" } }));
+    await expect(apiFetch("/auth/me")).rejects.toMatchObject({ code: "unauthorized" });
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it("returns undefined for 204", async () => {
     mockFetch(async () => new Response(null, { status: 204 }));
     await expect(apiFetch("/x", { method: "DELETE" })).resolves.toBeUndefined();

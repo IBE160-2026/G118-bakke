@@ -1,3 +1,6 @@
+import asyncio
+import re
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,10 +12,21 @@ from app.modules.identity.models import User
 
 DEMO_EMAIL = "demo@barneloggen.local"
 MAX_EMAIL_LENGTH = 320
+MIN_PASSWORD_LENGTH = 8
+# A local part and a domain, no spaces; deliverability is not checked (no email is sent).
+_EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s]+")
 
 
 class UserExistsError(Exception):
     pass
+
+
+class InvalidAccountInput(ValueError):
+    """A sign-up value breaks the account rules; ``field`` is ``email`` or ``password``."""
+
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__(message)
+        self.field = field
 
 
 def normalize_email(email: str) -> str:
@@ -75,16 +89,51 @@ async def ensure_demo_user(session: AsyncSession) -> User:
 
 
 async def create_user(session: AsyncSession, email: str, password: str) -> User:
-    """Create a Real Account (CLI only). Does not commit."""
+    """Create a Real Account: the one rule set for `cli create-user` and sign-up. Does not commit.
+
+    Raises ``InvalidAccountInput`` (a ValueError naming the field) or ``UserExistsError``.
+    """
     key = normalize_email(email)
-    if not key or "@" not in key or "\x00" in key:
-        raise ValueError("A valid email address is required")
+    if "\x00" in key or not _EMAIL_SHAPE.fullmatch(key):
+        raise InvalidAccountInput("email", "A valid email address is required")
     if len(key) > MAX_EMAIL_LENGTH:
-        raise ValueError(f"The email address must be at most {MAX_EMAIL_LENGTH} characters")
-    if len(password) < 8:
-        raise ValueError("The password must be at least 8 characters")
+        raise InvalidAccountInput("email", f"The email address must be at most {MAX_EMAIL_LENGTH} characters")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise InvalidAccountInput("password", f"The password must be at least {MIN_PASSWORD_LENGTH} characters")
     if password_too_long(password):
-        raise ValueError("The password must be at most 72 bytes")
+        raise InvalidAccountInput("password", "The password must be at most 72 bytes")
     if key == DEMO_EMAIL or await repository.get_by_email(session, key) is not None:
         raise UserExistsError(key)
-    return await repository.add(session, User(email=key, password_hash=hash_password(password), is_demo=False))
+    # bcrypt runs in a worker thread so a sign-up never blocks the event loop.
+    password_hash = await asyncio.to_thread(hash_password, password)
+    return await repository.add(session, User(email=key, password_hash=password_hash, is_demo=False))
+
+
+def _email_taken() -> ApiError:
+    return ApiError(
+        409, ErrorCode.conflict, "An account with this email already exists", fields={"email": "Already registered"}
+    )
+
+
+async def register(session: AsyncSession, email: str, password: str, client_ip: str) -> User:
+    """Create and commit a Real Account from the sign-up form (AD-6), or raise 409/422/429.
+
+    Every attempt counts against the per-IP and the global limit before any lookup or hash,
+    so the limits also bound email probing and bcrypt cost.
+    """
+    ratelimit.register_attempts_per_ip.raise_if_blocked(client_ip)
+    ratelimit.register_attempts_global.check_and_hit(ratelimit.GLOBAL_KEY)
+    ratelimit.register_attempts_per_ip.hit(client_ip)
+
+    try:
+        user = await create_user(session, email, password)
+        await session.commit()
+    except InvalidAccountInput as exc:
+        raise ApiError(422, ErrorCode.validation_error, "Request validation failed", fields={exc.field: str(exc)}) from exc
+    except UserExistsError as exc:
+        raise _email_taken() from exc
+    except IntegrityError as exc:
+        # A parallel sign-up with the same email won the unique index.
+        await session.rollback()
+        raise _email_taken() from exc
+    return user

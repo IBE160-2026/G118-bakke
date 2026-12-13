@@ -2,6 +2,10 @@
 import { isIsoDate } from "./time";
 
 export const LOGIN_PATH = "/logg-inn";
+/** Create an account (Story 1.6). */
+export const REGISTER_PATH = "/registrer";
+/** Signed-out screens: a 401 there is the expected answer, not a reason to go to /logg-inn. */
+export const SIGNED_OUT_PATHS: ReadonlySet<string> = new Set([LOGIN_PATH, REGISTER_PATH]);
 export const HOME_PATH = "/oversikt";
 /** Where an account with no child goes (AD-5). The tab bar is hidden there. */
 export const NEW_CHILD_PATH = "/barn/ny";

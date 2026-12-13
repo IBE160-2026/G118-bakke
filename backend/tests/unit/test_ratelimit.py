@@ -44,3 +44,40 @@ def test_reading_never_creates_or_restarts_a_window():
     assert rl.blocked("a") and rl.retry_after("a") == 30
     clock.t = 70
     assert not rl.blocked("a")
+
+
+def _request(headers: dict[str, str], peer: str | None = "10.0.0.9"):
+    from starlette.requests import Request
+
+    scope = {
+        "type": "http",
+        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+        "client": (peer, 1234) if peer else None,
+    }
+    return Request(scope)
+
+
+def test_client_ip_is_the_rightmost_forwarded_hop():
+    from app.core.ratelimit import client_ip
+
+    # The left entries come from the client and are not trusted; the proxy appends the real one.
+    assert client_ip(_request({"X-Forwarded-For": "1.1.1.1, 203.0.113.7"})) == "203.0.113.7"
+    assert client_ip(_request({"X-Forwarded-For": " 203.0.113.7 "})) == "203.0.113.7"
+
+
+def test_client_ip_falls_back_to_the_peer():
+    from app.core.ratelimit import client_ip
+
+    assert client_ip(_request({})) == "10.0.0.9"
+    assert client_ip(_request({"X-Forwarded-For": " , "})) == "10.0.0.9"
+    assert client_ip(_request({}, peer=None)) == "unknown"
+
+
+def test_client_ip_keys_ipv6_on_its_64_prefix():
+    from app.core.ratelimit import client_ip
+
+    a = client_ip(_request({"X-Forwarded-For": "2001:db8:1:2::1"}))
+    b = client_ip(_request({"X-Forwarded-For": "2001:db8:1:2:ffff::9"}))
+    assert a == b == "2001:db8:1:2::/64"
+    assert client_ip(_request({"X-Forwarded-For": "2001:db8:1:3::1"})) != a
+    assert client_ip(_request({"X-Forwarded-For": "::ffff:203.0.113.7"})) == "203.0.113.7"

@@ -113,7 +113,7 @@ async def _create_user(email: str, password: str) -> str:
 @click.option("--email", prompt="E-post")
 @click.password_option("--password", prompt="Passord", confirmation_prompt="Gjenta passord")
 def create_user_command(email: str, password: str) -> None:
-    """Create a Real Account. There is no sign-up endpoint (AD-6)."""
+    """Create a Real Account; the same rules as signing up in the app (AD-6)."""
     try:
         created = asyncio.run(_create_user(email, password))
     except identity_service.UserExistsError as exc:

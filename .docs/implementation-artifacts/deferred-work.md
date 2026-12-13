@@ -92,3 +92,11 @@
   evidence: Story 5.3 planning; 5.2's week rows cover only the 6 days before today and the 5.1 band is not tappable, so `/oversikt/{today}` is reachable only by URL while FR-12 names the day view as the meal delete surface.
   note: Story 6.1 left this open; UJ-3 deletes a meal from yesterday's day view (the first week row).
   resolved: 2026-12-13 (user-approved) -- the "I dag" heading in the day band is a link (with a chevron, 44 px hit area) to `/oversikt/{today}`; `board.test.tsx` checks the href.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-6-create-an-account-in-the-app.md`
+  summary: Bring the spine in line with open signup: AD-20 still says "There is no IP-based limiting" and that Next adds no X-Forwarded-For, and the out-of-scope list (and the Railway section) still says the one Real Account is created only by CLI.
+  evidence: Blind Hunter review of Story 1.6; AD-6 was amended 2026-12-13, but the build was not allowed to edit `.docs/planning-artifacts/`. Sign-up now has a per-IP limit (rightmost X-Forwarded-For, IPv6 per /64) plus a global cap of 50/h.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-6-create-an-account-in-the-app.md`
+  summary: On Railway, check that the per-IP sign-up key is the real client: two sign-ups from different networks land in different buckets, and a forged X-Forwarded-For does not escape the bucket.
+  evidence: Story 1.6 confirmed locally that the Next rewrite passes X-Forwarded-For through unchanged and adds none; whether Railway's edge appends the client IP as the rightmost entry is unverified without a deploy (Story 6.3). If it does not, the global cap (50/h) is the only bound. Unverified severity: medium.
