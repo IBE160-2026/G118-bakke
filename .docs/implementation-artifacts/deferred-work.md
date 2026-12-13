@@ -70,3 +70,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-5-when-the-draft-or-the-save-fails.md`
   summary: When a draft answer keeps the parent on the `/mat/ny` sentence step (declined, or an error such as 404), move focus to the new banner or the sentence box so keyboard and screen-reader users hear why.
   evidence: Blind Hunter and Edge Case Hunter review of Story 4.5; "Lag utkast" is disabled while the request runs, so focus falls to the body, and a `role="status"` banner mounted with its text may not be announced. Story 4.5 moves focus only on step changes.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-2-the-last-week-as-rows-on-a-clock-axis.md`
+  summary: Check the week rows in a real browser at 360, 390 and 640 px: no horizontal page scroll, the legend on one line, marks and bands in the generator's places.
+  evidence: The jsdom tests assert only classes and CSS strings; layout needs a browser run (Playwright, Story 6.1), as with 5.1's band.

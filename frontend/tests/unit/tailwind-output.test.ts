@@ -42,6 +42,20 @@ describe("compiled Tailwind output", () => {
     "h-(--tab-bar-height)",
     "motion-safe:animate-[tile-land_180ms_ease-out]",
     "h-(--add-tile-height)",
+    "h-(--week-row-height)",
+    "rounded-(--week-row-rounded)",
+    "border-[1.2px]",
+    "text-[11.5px]",
+    "w-[7px]",
+    "w-[18px]",
+    "rounded-[1.5px]",
+    "rounded-[3px]",
+    "top-[33px]",
+    "top-[41px]",
+    "top-[42px]",
+    "right-[34px]",
+    "min-h-[120px]",
+    "rounded-card-lg",
   ])("generates %s", (cls) => {
     expect(css).toContain(`.${escape(cls)}`);
   });
