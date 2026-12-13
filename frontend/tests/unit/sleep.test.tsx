@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/sovn", useRouter: () => ({ replace: vi.fn(), back: vi.fn() }) }));
@@ -23,10 +23,10 @@ type Call = { url: string; method: string; body?: Record<string, unknown> };
 type Handler = (call: Call) => Response | Promise<Response>;
 
 /**
- * A tiny fake server: the children list, the overview (`server.state` unless replaced), and
- * POST/PATCH on sleeps.
+ * A tiny fake server: the children list, the overview (`server.state` unless replaced), POST
+ * on sleeps, and PATCH/DELETE on any sleep id (the id is the last part of `call.url`).
  */
-let server: { state: Record<string, unknown>; overview: Handler; post: Handler; patch: Handler };
+let server: { state: Record<string, unknown>; overview: Handler; post: Handler; patch: Handler; del: Handler };
 let calls: Call[];
 let client: QueryClient;
 
@@ -74,6 +74,7 @@ beforeEach(() => {
     overview: () => json(200, server.state),
     post: () => apiError(500, "internal_error"),
     patch: () => apiError(500, "internal_error"),
+    del: () => apiError(500, "internal_error"),
   };
   vi.stubGlobal(
     "fetch",
@@ -87,7 +88,10 @@ beforeEach(() => {
       if (url === "/api/children") return json(200, [emma]);
       if (url.startsWith("/api/children/c1/overview")) return server.overview(call);
       if (url === "/api/children/c1/sleeps" && call.method === "POST") return server.post(call);
-      if (url === "/api/children/c1/sleeps/s1" && call.method === "PATCH") return server.patch(call);
+      if (/^\/api\/children\/c1\/sleeps\/[^/]+$/.test(url)) {
+        if (call.method === "PATCH") return server.patch(call);
+        if (call.method === "DELETE") return server.del(call);
+      }
       return apiError(404, "not_found");
     }),
   );
@@ -255,23 +259,31 @@ describe("sleeping (screen 05)", () => {
     await waitFor(() => expect(overviewCalls()).toHaveLength(2));
   });
 
-  it("records a wake-up the next morning across midnight, with a changed quality", async () => {
+  it("records a wake-up the next morning across midnight; a quality tap is its own PATCH", async () => {
     vi.setSystemTime(new Date(2026, 11, 13, 7, 10));
+    let quality = "not_rated";
     server.state = { ...empty, open_sleep: openSleep(at(12, 22, 40)) };
     server.patch = ({ body }) => {
+      if (body!.quality) {
+        quality = body!.quality as string;
+        server.state = { ...empty, open_sleep: openSleep(at(12, 22, 40), quality) };
+        return json(200, openSleep(at(12, 22, 40), quality));
+      }
       server.state = { ...empty, last_sleep_ended_at: body!.ended_at };
-      return json(200, { ...openSleep(at(12, 22, 40)), ...body, duration_minutes: 275 });
+      return json(200, { ...openSleep(at(12, 22, 40), quality), ...body, duration_minutes: 275 });
     };
     await renderSleep();
 
     fireEvent.change(await screen.findByLabelText("Våknet kl."), { target: { value: "03:15" } });
     expect(screen.queryByText("Satt til nå. Trykk for å endre.")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Rolig" }));
+    await waitFor(() => expect(writes("PATCH")).toHaveLength(1));
+    expect(writes("PATCH")[0]).toMatchObject({ url: "/api/children/c1/sleeps/s1", body: { quality: "calm" } });
     fireEvent.click(await saveButton());
 
     await startButton();
-    expect(writes("PATCH")[0].body).toEqual({ ended_at: new Date(2026, 11, 13, 3, 15).toISOString(), quality: "calm" });
-    expect(writes("PATCH")[0].body!.ended_at).toBe("2026-12-13T02:15:00.000Z");
+    expect(writes("PATCH")[1].body).toEqual({ ended_at: new Date(2026, 11, 13, 3, 15).toISOString() });
+    expect(writes("PATCH")[1].body!.ended_at).toBe("2026-12-13T02:15:00.000Z");
   });
 
   it("resolves a time later than now to yesterday and shows the server's 422 on the field", async () => {
@@ -320,7 +332,6 @@ describe("sleeping (screen 05)", () => {
       throw new TypeError("Failed to fetch");
     };
     await renderSleep();
-    fireEvent.click(await screen.findByRole("radio", { name: "Rolig" }));
     fireEvent.click(await saveButton());
 
     const banner = await screen.findByRole("alert");
@@ -340,16 +351,23 @@ describe("sleeping (screen 05)", () => {
     await screen.findByRole("button", { name: "Prøv igjen" });
     const [first, second] = writes("PATCH");
     expect(second.body).toEqual(first.body);
-    expect(first.body).toEqual({ ended_at: local(12, 14, 30, 5).toISOString(), quality: "calm" });
+    expect(first.body).toEqual({ ended_at: local(12, 14, 30, 5).toISOString() });
 
-    // An edit ends the retry; the next save keeps the sent instant with the new quality.
+    // A quality tap is its own PATCH and keeps the retry.
     await waitFor(() => expect((screen.getByRole("button", { name: "Prøv igjen" }) as HTMLButtonElement).disabled).toBe(false));
+    server.patch = ({ body }) => json(200, openSleep(at(12, 13, 5), body!.quality as string));
     fireEvent.click(screen.getByRole("radio", { name: "Urolig" }));
+    await waitFor(() => expect(writes("PATCH")).toHaveLength(3));
+    expect(writes("PATCH")[2].body).toEqual({ quality: "restless" });
+    expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
     expect(wakeField().value).toBe("14:30");
+
+    // Editing the time ends the retry; the next save sends the edited time only.
+    fireEvent.change(wakeField(), { target: { value: "14:29" } });
     server.patch = () => never();
     fireEvent.click(await saveButton());
-    await waitFor(() => expect(writes("PATCH")).toHaveLength(3));
-    expect(writes("PATCH")[2].body).toEqual({ ended_at: local(12, 14, 30, 5).toISOString(), quality: "restless" });
+    await waitFor(() => expect(writes("PATCH")).toHaveLength(4));
+    expect(writes("PATCH")[3].body).toEqual({ ended_at: local(12, 14, 29).toISOString() });
   });
 
   it("sends one wake-up for a double tap", async () => {
@@ -379,7 +397,7 @@ describe("sleeping (screen 05)", () => {
     expect(screen.getByTestId("live-duration").textContent).toBe("1 t 26 min");
   });
 
-  it("does not send a quality the parent did not pick, even after another device changed it", async () => {
+  it("never sends the quality with the wake-up, and shows one changed on another device", async () => {
     vi.setSystemTime(local(12, 14, 30));
     server.state = { ...empty, open_sleep: openSleep(at(12, 13, 5)) };
     server.patch = never;
@@ -443,6 +461,335 @@ describe("sleeping (screen 05)", () => {
     expect(screen.getByRole("alert").textContent).toBe(text);
     expect(subline()).toBe("Emma har vært våken i 30 min");
     expect(overviewCalls()).toHaveLength(2);
+  });
+});
+
+describe("today's sleeps (Story 2.4)", () => {
+  const done = (id: string, startedAt: string, endedAt: string, minutes: number, quality = "not_rated") => ({
+    id,
+    started_at: startedAt,
+    ended_at: endedAt,
+    quality,
+    duration_minutes: minutes,
+  });
+  const night = done("a0", at(11, 22, 40), at(12, 7, 10), 510, "restless");
+  const morning = done("a1", at(12, 9, 30), at(12, 10, 15), 45, "calm");
+  const nap = done("a2", at(12, 13, 5), at(12, 14, 30), 85);
+  const awakeDay = { ...empty, last_sleep_ended_at: at(12, 14, 30), sleeps: [night, nap, morning] };
+
+  const card = (range: string) => screen.getByText(range).closest("li") as HTMLElement;
+  const radio = (scope: HTMLElement, name: string) => within(scope).getByRole("radio", { name }) as HTMLInputElement;
+  const trash = (clock: string) => screen.getByRole("button", { name: `Slett søvn kl. ${clock}` });
+  const listHeading = (name: string) => screen.getByRole("heading", { level: 2, name });
+  function deferred() {
+    let resolve!: (response: Response) => void;
+    let reject!: (error: unknown) => void;
+    const promise = new Promise<Response>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  }
+
+  it("lists today's completed sleeps in start order with the total, not yesterday's night", async () => {
+    server.state = awakeDay;
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+
+    const heading = listHeading("I dag");
+    expect(heading.nextElementSibling?.textContent).toBe("2 t 10 min søvn");
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((li) => li.textContent?.slice(0, 13))).toEqual(["09:30 – 10:15", "13:05 – 14:30"]);
+    expect(screen.queryByText("22:40 – 07:10")).toBeNull();
+
+    const first = card("09:30 – 10:15");
+    expect(first.textContent).toContain("45 min");
+    expect(first.className).toEqual(expect.stringContaining("rounded-card"));
+    expect(first.className).toEqual(expect.stringContaining("bg-surface"));
+    expect(radio(first, "Rolig").checked).toBe(true);
+    const second = card("13:05 – 14:30");
+    expect(second.textContent).toContain("1 t 25 min");
+    expect(radio(second, "Ikke vurdert").checked).toBe(true);
+    expect(radio(second, "Rolig").checked).toBe(false);
+
+    // The chip question is for screen readers only; every control is a 44 px target.
+    const group = screen.getByRole("radiogroup", { name: "Hvordan var søvnen 13:05 – 14:30?" });
+    expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.className).toBe("sr-only");
+    expect(trash("13:05").className).toContain("size-(--button-delete-on-role-size)");
+    expect(trash("13:05").getAttribute("data-variant")).toBe("on-surface");
+    expect(radio(second, "Urolig").closest("label")?.className).toContain("h-(--chip-choice-height)");
+    expect(within(second).getByRole("radiogroup").className).toContain("max-w-[300px]");
+
+    expect(screen.getByText("Søvnkvalitet kan endres når som helst.")).toBeTruthy();
+    expect(screen.getByText("Tidspunkter rettes ved å slette og legge inn på nytt.")).toBeTruthy();
+    expect(screen.queryByText("Ingen søvn logget i dag.")).toBeNull();
+  });
+
+  it("says no sleep was logged today, without a total, when the day is empty", async () => {
+    server.state = { ...empty, sleeps: [night], last_sleep_ended_at: night.ended_at };
+    await renderSleep();
+    await screen.findByText("Ingen søvn logget i dag.");
+    expect(listHeading("I dag").nextElementSibling).toBeNull();
+    expect(screen.queryByText(/\d+ (min|t) søvn$/)).toBeNull();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.getByText("Søvnkvalitet kan endres når som helst.")).toBeTruthy();
+  });
+
+  it("shows 'Tidligere i dag' without a total while sleeping, and leaves it out when empty", async () => {
+    server.state = { ...empty, open_sleep: { ...openSleep(at(12, 15, 0)), id: "s1" }, sleeps: [morning] };
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+    expect(listHeading("Tidligere i dag").nextElementSibling).toBeNull();
+    expect(screen.queryByRole("heading", { name: "I dag" })).toBeNull();
+    cleanup();
+    client.clear();
+
+    server.state = { ...empty, open_sleep: openSleep(at(12, 15, 0)) };
+    await renderSleep();
+    await saveButton();
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+    expect(screen.queryByText("Ingen søvn logget i dag.")).toBeNull();
+    expect(screen.getByText("Tidspunkter rettes ved å slette og legge inn på nytt.")).toBeTruthy();
+  });
+
+  it("saves a quality tap at once with only the quality, and refetches when it settles", async () => {
+    server.state = awakeDay;
+    const answer = deferred();
+    server.patch = () => answer.promise;
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+
+    fireEvent.click(radio(card("09:30 – 10:15"), "Urolig"));
+    await waitFor(() => expect(radio(card("09:30 – 10:15"), "Urolig").checked).toBe(true));
+    expect(writes("PATCH")).toEqual([{ url: "/api/children/c1/sleeps/a1", method: "PATCH", body: { quality: "restless" } }]);
+    expect(overviewCalls()).toHaveLength(1);
+
+    server.state = { ...awakeDay, sleeps: [night, nap, { ...morning, quality: "restless" }] };
+    answer.resolve(json(200, { ...morning, quality: "restless" }));
+    await waitFor(() => expect(overviewCalls()).toHaveLength(2));
+    expect(radio(card("09:30 – 10:15"), "Urolig").checked).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("puts the chip back with a banner on the card when the quality cannot be saved", async () => {
+    server.state = awakeDay;
+    server.patch = () => {
+      throw new TypeError("Failed to fetch");
+    };
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+
+    fireEvent.click(radio(card("09:30 – 10:15"), "Urolig"));
+    const banner = await within(card("09:30 – 10:15")).findByRole("alert");
+    expect(banner.textContent).toContain("Fikk ikke lagret søvnkvaliteten");
+    expect(banner.textContent).toContain("Kvaliteten står som før. Sjekk nettet og prøv igjen.");
+    expect(radio(card("09:30 – 10:15"), "Rolig").checked).toBe(true);
+    expect(within(card("13:05 – 14:30")).queryByRole("alert")).toBeNull();
+
+    // The next action on that sleep clears the banner.
+    server.patch = never;
+    fireEvent.click(radio(card("09:30 – 10:15"), "Ikke vurdert"));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+
+  it("shows another quality failure's message and refetches", async () => {
+    server.state = awakeDay;
+    server.patch = () => apiError(404, "not_found");
+    await renderSleep();
+    await screen.findByText("13:05 – 14:30");
+    fireEvent.click(radio(card("13:05 – 14:30"), "Rolig"));
+    const banner = await within(card("13:05 – 14:30")).findByRole("alert");
+    expect(banner.textContent).toBe("Fant det ikke. Det kan være slettet.");
+    await waitFor(() => expect(overviewCalls()).toHaveLength(2));
+  });
+
+  it("sends quality PATCHes one after another; an older failure does not undo a newer tap; refetch after the last", async () => {
+    server.state = awakeDay;
+    const first = deferred();
+    const second = deferred();
+    const answers = [first, second];
+    server.patch = () => answers.shift()!.promise;
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+
+    fireEvent.click(radio(card("09:30 – 10:15"), "Urolig"));
+    await waitFor(() => expect(writes("PATCH")).toHaveLength(1));
+    fireEvent.click(radio(card("09:30 – 10:15"), "Ikke vurdert"));
+    // Shown at once, but sent only after the first PATCH settles.
+    await waitFor(() => expect(radio(card("09:30 – 10:15"), "Ikke vurdert").checked).toBe(true));
+    await act(async () => {});
+    expect(writes("PATCH")).toHaveLength(1);
+
+    first.reject(new TypeError("Failed to fetch"));
+    await within(card("09:30 – 10:15")).findByRole("alert");
+    await waitFor(() => expect(writes("PATCH")).toHaveLength(2));
+    expect(writes("PATCH")[1].body).toEqual({ quality: "not_rated" });
+    expect(radio(card("09:30 – 10:15"), "Ikke vurdert").checked).toBe(true);
+    expect(overviewCalls()).toHaveLength(1);
+
+    server.state = { ...awakeDay, sleeps: [night, nap, { ...morning, quality: "not_rated" }] };
+    second.resolve(json(200, { ...morning, quality: "not_rated" }));
+    await waitFor(() => expect(overviewCalls()).toHaveLength(2));
+    expect(radio(card("09:30 – 10:15"), "Ikke vurdert").checked).toBe(true);
+  });
+
+  it("saves the live sleep's quality at once; the failure banner follows the sleep into the list", async () => {
+    vi.setSystemTime(local(12, 14, 30));
+    server.state = { ...empty, open_sleep: openSleep(at(12, 13, 5)) };
+    server.patch = () => {
+      throw new TypeError("Failed to fetch");
+    };
+    await renderSleep();
+    fireEvent.click(await screen.findByRole("radio", { name: "Rolig" }));
+    await waitFor(() => expect(writes("PATCH")).toHaveLength(1));
+    expect(writes("PATCH")[0]).toMatchObject({ url: "/api/children/c1/sleeps/s1", body: { quality: "calm" } });
+
+    const banner = await screen.findByRole("alert");
+    expect(banner.textContent).toContain("Fikk ikke lagret søvnkvaliteten");
+    expect(banner.closest("form")).toBeTruthy();
+    expect((screen.getByRole("radio", { name: "Ikke vurdert" }) as HTMLInputElement).checked).toBe(true);
+
+    // Completed on another device: the banner now sits on its card.
+    server.state = {
+      ...empty,
+      last_sleep_ended_at: at(12, 14, 20),
+      sleeps: [done("s1", at(12, 13, 5), at(12, 14, 20), 75)],
+    };
+    await act(() => client.invalidateQueries());
+    await startButton();
+    expect(within(card("13:05 – 14:20")).getByRole("alert").textContent).toContain("Fikk ikke lagret søvnkvaliteten");
+  });
+
+  it("shows a quality failure at the top when the refetch removes its card, until the next start", async () => {
+    server.state = awakeDay;
+    server.patch = () => {
+      server.state = { ...awakeDay, sleeps: [night, nap] };
+      return apiError(404, "not_found");
+    };
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+    fireEvent.click(radio(card("09:30 – 10:15"), "Urolig"));
+
+    await waitFor(() => expect(screen.queryByText("09:30 – 10:15")).toBeNull());
+    const banner = screen.getByRole("alert");
+    expect(banner.textContent).toBe("Fant det ikke. Det kan være slettet.");
+    expect(banner.closest("li")).toBeNull();
+
+    server.post = never;
+    fireEvent.click(await startButton());
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+
+  it("puts the completed sleep in the list at once, with the quality picked while it ran", async () => {
+    vi.setSystemTime(local(12, 14, 30));
+    server.state = { ...empty, open_sleep: openSleep(at(12, 13, 5)), sleeps: [morning] };
+    server.patch = ({ body }) => {
+      server.state = { ...empty, open_sleep: openSleep(at(12, 13, 5), "calm"), sleeps: [morning] };
+      return json(200, openSleep(at(12, 13, 5), body!.quality as string));
+    };
+    await renderSleep();
+    fireEvent.click(radio((await saveButton()).closest("form") as HTMLElement, "Rolig"));
+    await waitFor(() => expect(overviewCalls()).toHaveLength(2));
+
+    const tap = local(12, 14, 31, 10);
+    vi.setSystemTime(tap);
+    server.patch = ({ body }) =>
+      json(200, { ...openSleep(at(12, 13, 5), "not_rated"), ended_at: body!.ended_at, duration_minutes: 86 });
+    fireEvent.click(await saveButton());
+    server.overview = never;
+
+    const added = await waitFor(() => card("13:05 – 14:31"));
+    expect(added.textContent).toContain("1 t 26 min");
+    expect(radio(added, "Rolig").checked).toBe(true);
+    expect(listHeading("I dag").nextElementSibling?.textContent).toBe("2 t 11 min søvn");
+  });
+
+  it("deletes a sleep after the inline confirmation and focuses the list heading", async () => {
+    server.state = awakeDay;
+    const answer = deferred();
+    server.del = () => answer.promise;
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+
+    fireEvent.click(trash("09:30"));
+    const confirm = screen.getByRole("group", { name: "Slette søvn kl. 09:30?" });
+    expect(confirm.textContent).toContain("Kan ikke angres.");
+    expect(document.activeElement).toBe(within(confirm).getByRole("button", { name: "Avbryt" }));
+    expect(screen.queryByText("09:30 – 10:15")).toBeNull();
+
+    fireEvent.click(within(confirm).getByRole("button", { name: "Slett" }));
+    await waitFor(() => expect(writes("DELETE")).toHaveLength(1));
+    expect(writes("DELETE")[0].url).toBe("/api/children/c1/sleeps/a1");
+    expect(confirm.getAttribute("aria-busy")).toBe("true");
+    expect((within(confirm).getByRole("button", { name: "Slett" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(confirm).getByRole("button", { name: "Avbryt" }) as HTMLButtonElement).disabled).toBe(true);
+
+    server.state = { ...awakeDay, sleeps: [night, nap] };
+    answer.resolve(new Response(null, { status: 204 }));
+    await waitFor(() => expect(screen.queryByRole("group")).toBeNull());
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    await waitFor(() => expect(document.activeElement).toBe(listHeading("I dag")));
+    await waitFor(() => expect(overviewCalls()).toHaveLength(2));
+    expect(listHeading("I dag").nextElementSibling?.textContent).toBe("1 t 25 min søvn");
+  });
+
+  it("restores the card with no request and focuses its trash after Avbryt", async () => {
+    server.state = awakeDay;
+    await renderSleep();
+    await screen.findByText("13:05 – 14:30");
+    fireEvent.click(trash("13:05"));
+    fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
+    expect(card("13:05 – 14:30")).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(trash("13:05")));
+    expect(writes("DELETE")).toHaveLength(0);
+  });
+
+  it("restores the card with a banner and focuses its trash when the delete fails", async () => {
+    server.state = awakeDay;
+    server.del = () => {
+      throw new TypeError("Failed to fetch");
+    };
+    await renderSleep();
+    await screen.findByText("13:05 – 14:30");
+    fireEvent.click(trash("13:05"));
+    fireEvent.click(screen.getByRole("button", { name: "Slett" }));
+
+    const banner = await within(await waitFor(() => card("13:05 – 14:30"))).findByRole("alert");
+    expect(banner.textContent).toContain("Fikk ikke slettet søvnen");
+    expect(banner.textContent).toContain("Søvnen er ikke slettet. Sjekk nettet og prøv igjen.");
+    await waitFor(() => expect(document.activeElement).toBe(trash("13:05")));
+    expect(overviewCalls()).toHaveLength(1);
+
+    // The next action on that sleep clears the banner.
+    fireEvent.click(trash("13:05"));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows another delete failure's message and refetches", async () => {
+    server.state = awakeDay;
+    server.del = () => apiError(404, "not_found");
+    await renderSleep();
+    await screen.findByText("13:05 – 14:30");
+    fireEvent.click(trash("13:05"));
+    fireEvent.click(screen.getByRole("button", { name: "Slett" }));
+    await waitFor(() =>
+      expect(within(card("13:05 – 14:30")).getByRole("alert").textContent).toBe("Fant det ikke. Det kan være slettet."),
+    );
+    await waitFor(() => expect(overviewCalls()).toHaveLength(2));
+  });
+
+  it("focuses the screen heading when the last earlier sleep is deleted while sleeping", async () => {
+    server.state = { ...empty, open_sleep: openSleep(at(12, 15, 0)), sleeps: [morning] };
+    server.del = () => {
+      server.state = { ...empty, open_sleep: openSleep(at(12, 15, 0)) };
+      return new Response(null, { status: 204 });
+    };
+    await renderSleep();
+    await screen.findByText("09:30 – 10:15");
+    fireEvent.click(trash("09:30"));
+    fireEvent.click(screen.getByRole("button", { name: "Slett" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { level: 2 })).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Søvn" })));
   });
 });
 

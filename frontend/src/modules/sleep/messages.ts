@@ -1,4 +1,4 @@
-// Bokmål copy and error sorting for the Søvn tab (Story 2.3).
+// Bokmål copy and error sorting for the Søvn tab (Stories 2.3 and 2.4).
 import { ApiError } from "@/lib/api/client";
 import { errorMessage, sleepOverlapMessage } from "@/lib/errors";
 import { formatClock } from "@/lib/time";
@@ -18,6 +18,20 @@ export const SLEEP_MESSAGES = {
   retryHint: "Sjekk nettet og trykk Prøv igjen.",
   wakeMissing: (name: string) => `Skriv inn når ${name} våknet.`,
   setToNow: "Satt til nå. Trykk for å endre.",
+  qualityFailed: "Fikk ikke lagret søvnkvaliteten",
+  qualityKept: "Kvaliteten står som før. Sjekk nettet og prøv igjen.",
+  deleteFailed: "Fikk ikke slettet søvnen",
+  deleteKept: "Søvnen er ikke slettet. Sjekk nettet og prøv igjen.",
+  today: "I dag",
+  earlierToday: "Tidligere i dag",
+  todayTotal: (duration: string) => `${duration} søvn`,
+  noneToday: "Ingen søvn logget i dag.",
+  qualityAnyTime: "Søvnkvalitet kan endres når som helst.",
+  fixTimes: "Tidspunkter rettes ved å slette og legge inn på nytt.",
+  qualityQuestion: (range: string) => `Hvordan var søvnen ${range}?`,
+  deleteLabel: (clock: string) => `Slett søvn kl. ${clock}`,
+  deleteConfirm: (clock: string) => `Slette søvn kl. ${clock}?`,
+  deleteDetail: "Kan ikke angres.",
 } as const;
 
 /**

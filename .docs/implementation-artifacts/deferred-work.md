@@ -34,3 +34,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-2-one-shared-read-of-the-day-and-week.md`
   summary: Refuse bare numeric strings (e.g. "1765062000", ".5") for `started_at`/`ended_at` on `POST/PATCH /sleeps`, as the overview query already does, ideally with one shared ISO-only validator in `app/core`.
   evidence: Blind Hunter review of Story 2.2; `sleep/schemas.py::_iso_text_only` passes any `str`, and Pydantic's `AwareDatetime` reads numeric strings as Unix times (verified with `TypeAdapter(AwareDatetime).validate_python("1765062000")`).
+
+- source_spec: `.docs/implementation-artifacts/spec-2-4-rate-and-delete-today-s-sleeps.md`
+  summary: Let the parent delete the open (running) sleep on the Søvn tab, so a sleep started by mistake or left running for over a day can be removed and re-logged.
+  evidence: Story 2.4 planning; screen 05 has no delete control on the live sleep card and the AC covers completed sleep cards only, while 'Tidspunkter rettes ved å slette og legge inn på nytt.' assumes every sleep can be deleted (the API already allows DELETE of an open sleep).

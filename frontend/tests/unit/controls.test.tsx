@@ -179,6 +179,8 @@ describe("choice chips", () => {
   it("is one native radio group; selecting gives the role fill, role-ink edge and a check", () => {
     render(<Quality />);
     const group = screen.getByRole("radiogroup", { name: "Hvordan var søvnen?" });
+    // Without hideLabel the question stays visible.
+    expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.classList.contains("sr-only")).toBe(false);
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(3);
     // One shared name: the browser moves the selection with the arrow keys.
