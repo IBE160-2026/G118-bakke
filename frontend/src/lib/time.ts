@@ -142,6 +142,29 @@ export function formatDate(localDate: string): string {
   return formatDayHeading(new Date(y, m - 1, d, 12));
 }
 
+const SHORT_MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"] as const;
+
+/**
+ * The local date of an instant as "13. des", with the year ("13. des 2025") when it is not in
+ * the year of `now` (the Food Catalog's "Første gang", the last meal on an earlier day).
+ */
+export function formatShortDate(iso: string, now: Date = new Date()): string {
+  const at = new Date(iso);
+  const text = `${at.getDate()}. ${SHORT_MONTHS[at.getMonth()]}`;
+  return at.getFullYear() === now.getFullYear() ? text : `${text} ${at.getFullYear()}`;
+}
+
+/**
+ * Time since `fromIso`, as design copy: formatDuration under 24 hours, then the local calendar
+ * days between the two days as "1 dag" / "{n} dager" (11. des 18:00 seen 13. des 12:00 is "2 dager").
+ */
+export function formatAgo(fromIso: string, now: Date = new Date()): string {
+  const minutes = elapsedMinutes(fromIso, now);
+  if (minutes < 24 * 60) return formatDuration(minutes);
+  const days = daysBetween(dayKey(fromIso), localToday(now));
+  return days === 1 ? "1 dag" : `${days} dager`;
+}
+
 /** Milliseconds from `now` to the next local midnight (always > 0). */
 export function msUntilNextLocalMidnight(now: Date = new Date()): number {
   return localMidnight(localToday(now), 1).getTime() - now.getTime();

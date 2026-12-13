@@ -131,3 +131,14 @@ class MealResponse(BaseModel):
     amount_ml: int | None
     bottle_subtype: BottleSubtype | None
     items: list[MealItemResponse] = Field(description="In the order they were sent.")
+
+
+class FoodResponse(BaseModel):
+    """One food of the child's Food Catalog; stats are derived per child at read time (AD-11)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str = Field(description="The food's display name (its first spelling).")
+    first_logged_at: datetime = Field(description="Start of the child's earliest meal holding this food.")
+    times_logged: int = Field(description="Number of the child's meal items of this food.")

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ApiError, ErrorCode
 from app.modules.meals import domain, repository
-from app.modules.meals.repository import Meal
+from app.modules.meals.repository import CatalogFood, Meal
 from app.modules.meals.schemas import BottleCreate, BreastfeedingCreate, MealCreate, SolidsCreate
 
 FUTURE_TOLERANCE = timedelta(minutes=5)
@@ -128,6 +128,11 @@ async def delete_meal(session: AsyncSession, child_id: uuid.UUID, meal_id: uuid.
     """Idempotent: a meal that is already gone is not an error. Its items go by cascade; foods stay."""
     await _lock_child(session, child_id)
     await repository.delete_for_child(session, child_id, meal_id)
+
+
+async def list_foods(session: AsyncSession, user_id: uuid.UUID, child_id: uuid.UUID) -> list[CatalogFood]:
+    """The child's Food Catalog, newest first (AD-11). Read only; nothing is stored."""
+    return await repository.catalog_for_child(session, user_id, child_id)
 
 
 async def delete_all_foods_for_user(session: AsyncSession, user_id: uuid.UUID) -> None:

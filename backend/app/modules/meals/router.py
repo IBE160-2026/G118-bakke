@@ -12,7 +12,7 @@ from app.core.db import get_session
 from app.modules.children.models import Child
 from app.modules.meals import service
 from app.modules.meals.domain import MEAL_TYPES
-from app.modules.meals.schemas import MealCreate, MealResponse
+from app.modules.meals.schemas import FoodResponse, MealCreate, MealResponse
 
 _TAG_ERRORS = {"union_tag_invalid", "union_tag_not_found"}
 
@@ -51,8 +51,8 @@ class MealRoute(APIRoute):
         return route_handler
 
 
-# No list or read route here: the overview endpoint reads meals; GET …/foods is Story 3.3. No PATCH:
-# a wrong meal is deleted and logged again.
+# No meal list or read route here: the overview endpoint reads meals; the Food Catalog is
+# ``foods_router`` below. No PATCH: a wrong meal is deleted and logged again.
 router = APIRouter(prefix="/api/children/{child_id}/meals", tags=["meals"], route_class=MealRoute)
 
 
@@ -85,3 +85,16 @@ async def delete_meal(
     await service.delete_meal(session, child.id, id)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# The Food Catalog of one child (Story 3.3). A GET, so no same-origin check.
+foods_router = APIRouter(prefix="/api/children/{child_id}/foods", tags=["meals"])
+
+
+@foods_router.get("", response_model=list[FoodResponse])
+async def list_foods(
+    child: Child = Depends(require_owned_child),
+    session: AsyncSession = Depends(get_session),
+) -> list[FoodResponse]:
+    foods = await service.list_foods(session, child.user_id, child.id)
+    return [FoodResponse.model_validate(food) for food in foods]
