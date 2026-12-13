@@ -54,21 +54,21 @@ development_status:
 
   epic-3: in-progress
   3-1-meal-entries-with-one-create-contract: done
-  3-2-log-a-meal-by-hand: in-progress
-  3-3-the-mat-tab-and-the-food-catalog: backlog
-  3-4-demo-meals-for-four-weeks: in-progress
+  3-2-log-a-meal-by-hand: done
+  3-3-the-mat-tab-and-the-food-catalog: in-progress
+  3-4-demo-meals-for-four-weeks: done
   epic-3-retrospective: optional
 
   epic-4: in-progress
   4-1-a-guard-that-only-keeps-what-the-sentence-says: done
   4-2-draft-endpoint-in-mock-mode: done
   4-3-real-model-with-a-safe-fallback: done
-  4-4-from-sentence-to-confirmed-meal: backlog
+  4-4-from-sentence-to-confirmed-meal: in-progress
   4-5-when-the-draft-or-the-save-fails: backlog
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-today-on-the-board: backlog
+  epic-5: in-progress
+  5-1-today-on-the-board: in-progress
   5-2-the-last-week-as-rows-on-a-clock-axis: backlog
   5-3-open-a-day-and-delete-a-mistake: backlog
   epic-5-retrospective: optional

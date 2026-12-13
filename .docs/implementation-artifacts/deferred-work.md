@@ -44,3 +44,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-5-log-a-sleep-after-the-fact.md`
   summary: Announce form field errors to screen readers (move focus to the first invalid field or add a live error summary) across all forms, starting with `components/ui/field.tsx`.
   evidence: Blind Hunter review of Story 2.5; field help is only linked via `aria-describedby` and no form calls `focus()`, so a screen-reader user tapping "Lagre søvn" with an empty or clashing time hears nothing (WCAG AA aim, NFR).
+
+- source_spec: `.docs/implementation-artifacts/spec-3-2-log-a-meal-by-hand.md`
+  summary: Merge the duplicate local-date validators `parseLocalDate` (Story 2.5) and `isIsoDate` (Story 3.2) in `frontend/src/lib/time.ts` into one, and use it for every `?dato=` reader.
+  evidence: Stories 2.5 and 3.2 were built in parallel and each added its own YYYY-MM-DD check (2.5 also rejects dates before 1900; 3.2 checks that in the caller).
