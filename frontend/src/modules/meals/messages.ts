@@ -26,6 +26,8 @@ export const MEAL_MESSAGES = {
   addFood: "Legg til matvare",
   foodPlaceholder: (name: string) => `Hva spiste ${name}?`,
   noFood: "Skriv inn minst én matvare.",
+  deleteFailed: "Fikk ikke slettet måltidet",
+  deleteKept: "Måltidet er ikke slettet. Sjekk nettet og prøv igjen.",
 } as const;
 
 /** Field help per flattened field path (`items[3].amount` is looked up as `items[].amount`). */

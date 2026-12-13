@@ -22,6 +22,10 @@ const mealsPath = (childId: string) => `/children/${encodeURIComponent(childId)}
 export const createMeal = (childId: string, body: MealCreate) =>
   apiFetch<Meal>(mealsPath(childId), { method: "POST", body: JSON.stringify(body) });
 
+/** Delete a meal. 204, also when it is already gone under an owned child. */
+export const deleteMeal = (childId: string, mealId: string) =>
+  apiFetch<void>(`${mealsPath(childId)}/${encodeURIComponent(mealId)}`, { method: "DELETE" });
+
 /** One food of the child's Food Catalog, with stats derived per child (AD-11). */
 export type Food = Schemas["FoodResponse"];
 

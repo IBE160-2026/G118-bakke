@@ -64,3 +64,15 @@
 - source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
   summary: Test the day band's landing memory when sessionStorage throws (private mode / blocked storage), so new tiles still land from the in-page fallback.
   evidence: Verification Gap review of Story 5.1; replacing the `memory` fallback in `DayBand.tsx` with `undefined` still passed every test.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-3-open-a-day-and-delete-a-mistake.md`
+  summary: Let `/sovn/ny` read `?fra=` (via `safeReturnPath`) so a sleep logged from the empty day view returns to `/oversikt/{dato}` instead of the Søvn tab.
+  evidence: Blind Hunter and Edge Case Hunter review of Story 5.3; `NewSleepForm` always calls `router.replace(SLEEP_PATH)` and its back button goes to `/sovn`, while the "Måltid" link already returns with `fra`.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-3-open-a-day-and-delete-a-mistake.md`
+  summary: Check the day view in a real browser at 360, 390 and 640 px (no horizontal page scroll, long food lists truncating, the live row's dashed edge) against screens 04 and 20.
+  evidence: Blind Hunter review of Story 5.3; `day-view.test.tsx` runs in jsdom without layout, and no dev server or Playwright run was available during the build. Natural home: Story 6.1.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-3-open-a-day-and-delete-a-mistake.md`
+  summary: Give today's day view an in-app entry point (for example the "I dag" band heading or a tile tap), so a meal logged today by mistake can be deleted without waiting a day.
+  evidence: Story 5.3 planning; 5.2's week rows cover only the 6 days before today and the 5.1 band is not tappable, so `/oversikt/{today}` is reachable only by URL while FR-12 names the day view as the meal delete surface.
