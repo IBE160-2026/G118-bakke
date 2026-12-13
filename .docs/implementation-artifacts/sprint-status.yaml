@@ -63,8 +63,8 @@ development_status:
   4-1-a-guard-that-only-keeps-what-the-sentence-says: done
   4-2-draft-endpoint-in-mock-mode: done
   4-3-real-model-with-a-safe-fallback: done
-  4-4-from-sentence-to-confirmed-meal: in-progress
-  4-5-when-the-draft-or-the-save-fails: backlog
+  4-4-from-sentence-to-confirmed-meal: done
+  4-5-when-the-draft-or-the-save-fails: in-progress
   epic-4-retrospective: optional
 
   epic-5: in-progress
