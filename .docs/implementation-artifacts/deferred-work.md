@@ -48,3 +48,11 @@
 - source_spec: `.docs/implementation-artifacts/spec-3-2-log-a-meal-by-hand.md`
   summary: Merge the duplicate local-date validators `parseLocalDate` (Story 2.5) and `isIsoDate` (Story 3.2) in `frontend/src/lib/time.ts` into one, and use it for every `?dato=` reader.
   evidence: Stories 2.5 and 3.2 were built in parallel and each added its own YYYY-MM-DD check (2.5 also rejects dates before 1900; 3.2 checks that in the caller).
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
+  summary: Check the Oversikt board in a real browser at 360, 390 and 640 px (no horizontal page scroll, the band spans the 640 px column, primary and add row in the 480 px block) against screens 02, 02-360 and 03.
+  evidence: Blind Hunter review of Story 5.1; `board.test.tsx` asserts class names only (jsdom has no layout), and no dev server or Playwright run was available during the build. Natural home: Story 6.1's 360 px Playwright journeys.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
+  summary: Test the day band's landing memory when sessionStorage throws (private mode / blocked storage), so new tiles still land from the in-page fallback.
+  evidence: Verification Gap review of Story 5.1; replacing the `memory` fallback in `DayBand.tsx` with `undefined` still passed every test.

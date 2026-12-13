@@ -260,3 +260,12 @@
     cursor: pointer;
   }
 }
+
+/* A day tile new on the Oversikt board lands: a short fade and slide from the right
+   (Story 5.1). Used only under motion-safe:, so reduced motion shows it at rest. */
+@keyframes tile-land {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}

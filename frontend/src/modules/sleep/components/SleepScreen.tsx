@@ -1,24 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Pictogram } from "@/components/pictograms";
 import { Banner } from "@/components/ui/banner";
-import { Button, PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import { Button, SecondaryButton } from "@/components/ui/button";
 import { FormBlock } from "@/components/ui/layout";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ApiError } from "@/lib/api/client";
-import { newClientId } from "@/lib/client-id";
 import { errorMessage } from "@/lib/errors";
 import { SLEEP_NEW_PATH } from "@/lib/routes";
-import { dayKey, elapsedMinutes, formatClock, formatDayHeading, formatDuration } from "@/lib/time";
+import { dayKey, elapsedMinutes, formatDayHeading, formatDuration } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import { useOverview } from "@/modules/overview/hooks";
-import type { Sleep, SleepCreate } from "../api";
-import { useDeleteSleep, useSetSleepQuality, useStartSleep } from "../hooks";
+import type { Sleep } from "../api";
+import { useDeleteSleep, useSetSleepQuality } from "../hooks";
 import { failureMessage, isRetryable, SLEEP_MESSAGES } from "../messages";
 import { LiveSleepCard } from "./LiveSleepCard";
 import type { SleepNotice } from "./SleepCard";
+import { StartSleepButton } from "./StartSleepButton";
 import { TodaySleeps } from "./TodaySleeps";
 import { WakeForm } from "./WakeForm";
 
@@ -181,11 +181,7 @@ export function SleepScreen() {
   );
 }
 
-/**
- * "Start søvn" (one tap, at now) and "Legg inn søvn i ettertid". A network failure keeps the
- * start time and turns the primary into "Prøv igjen", which resends the same id and
- * `started_at` (AD-26); any other failure shows its message, drops the id and refetches.
- */
+/** "Start søvn" (see StartSleepButton) and "Legg inn søvn i ettertid". */
 type AwakeActionsProps = {
   childId: string;
   /** A start was tapped: clear an earlier message. */
@@ -195,50 +191,9 @@ type AwakeActionsProps = {
 };
 
 function AwakeActions({ childId, onAction, onFailed }: AwakeActionsProps) {
-  const start = useStartSleep(childId);
-  const [pending, setPending] = useState<SleepCreate | null>(null);
-  // The mutation's isPending reaches the render a tick later; a fast double tap must not
-  // slip through with a second id.
-  const inFlight = useRef(false);
-
-  function onClick() {
-    if (inFlight.current || start.isPending) return;
-    inFlight.current = true;
-    const body: SleepCreate = pending ?? { id: newClientId(), started_at: new Date().toISOString() };
-    onAction();
-    start.mutate(body, {
-      onSettled: () => {
-        inFlight.current = false;
-      },
-      onSuccess: () => setPending(null),
-      onError: (error) => {
-        if (isRetryable(error)) {
-          setPending(body);
-          return;
-        }
-        setPending(null);
-        onFailed(failureMessage(error));
-      },
-    });
-  }
-
   return (
     <>
-      {pending ? (
-        <Banner
-          kind="error"
-          title={SLEEP_MESSAGES.startFailed}
-          lines={[SLEEP_MESSAGES.startKept(formatClock(pending.started_at)), SLEEP_MESSAGES.retryHint]}
-        />
-      ) : null}
-      <PrimaryButton
-        icon={pending ? "retry" : "moon"}
-        onClick={onClick}
-        disabled={start.isPending}
-        aria-busy={start.isPending || undefined}
-      >
-        {pending ? "Prøv igjen" : "Start søvn"}
-      </PrimaryButton>
+      <StartSleepButton childId={childId} onAction={onAction} onFailed={onFailed} />
       <Button variant="secondary" size="regular" asChild>
         <Link href={SLEEP_NEW_PATH}>
           <Pictogram name="clock" size={22} />
