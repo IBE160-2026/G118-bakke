@@ -24,14 +24,19 @@ export function useActiveChild() {
   return { ...query, child };
 }
 
-/** Create a child, put it in the cache and go to Oversikt. */
+/**
+ * Create a child, put it in the cache and go to Oversikt. A retry (AD-26) may answer with a
+ * child the cache already holds: it is replaced, never listed twice.
+ */
 export function useCreateChild() {
   const client = useQueryClient();
   const router = useRouter();
   return useMutation({
     mutationFn: (body: ChildCreate) => createChild(body),
     onSuccess: (child) => {
-      client.setQueryData<Child[]>(CHILDREN_KEY, (prev) => [...(prev ?? []), child]);
+      client.setQueryData<Child[]>(CHILDREN_KEY, (prev = []) =>
+        prev.some((c) => c.id === child.id) ? prev.map((c) => (c.id === child.id ? child : c)) : [...prev, child],
+      );
       void client.invalidateQueries({ queryKey: CHILDREN_KEY });
       router.replace(HOME_PATH);
     },

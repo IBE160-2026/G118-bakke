@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton, TextLink } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormBlock } from "@/components/ui/layout";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ApiError } from "@/lib/api/client";
+import { newClientId } from "@/lib/client-id";
 import { errorMessage } from "@/lib/errors";
 import { localToday, parseNbDate } from "@/lib/time";
 import { useLogout } from "@/modules/identity/hooks";
+import type { ChildCreate } from "../api";
 import { useCreateChild } from "../hooks";
 import { ChildCard } from "./ChildCard";
 
@@ -57,6 +59,25 @@ export function saveFailureTitle(error: unknown): string {
 }
 
 /**
+ * The request may not have reached the server, or the server failed: the child may be stored
+ * already, so a retry of the same payload resends the same id (AD-26).
+ */
+export function isRetryable(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return true;
+  return error.code === "network_error" || error.status >= 500;
+}
+
+/** The trimmed payload of two saves is the same (the client id aside). */
+export function samePayload(a: ChildCreate, b: ChildCreate): boolean {
+  return (
+    a.name === b.name &&
+    a.birth_date === b.birth_date &&
+    (a.nickname ?? null) === (b.nickname ?? null) &&
+    (a.comment ?? null) === (b.comment ?? null)
+  );
+}
+
+/**
  * Screens 22–25: "Hvem skal du logge for?". A live preview card, name, birth date and the two
  * optional fields. "Lagre og start" is always enabled; the rules run when it is tapped and
  * then follow every keystroke. A failed save keeps the input and offers "Prøv igjen".
@@ -69,6 +90,10 @@ export function NewChildForm() {
   const [checked, setChecked] = useState(false);
   const create = useCreateChild();
   const signOut = useLogout();
+  // The body of a save that failed in a retryable way: its id is reused only for the same payload.
+  const kept = useRef<ChildCreate | null>(null);
+  // isPending reaches the render a tick later; a fast double tap must not send twice.
+  const inFlight = useRef(false);
 
   const today = localToday();
   const birthDate = parseNbDate(birthText);
@@ -81,18 +106,31 @@ export function NewChildForm() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || inFlight.current) return;
     setChecked(true);
     const found = validateChild(name, birthText, localToday());
     if (found.name || found.birth) {
       create.reset();
       return;
     }
-    create.mutate({
+    const payload: ChildCreate = {
       name: name.trim(),
       birth_date: parseNbDate(birthText)!,
       nickname: nickname.trim() || null,
       comment: comment.trim() || null,
+    };
+    // AD-26: a retry of the unchanged payload resends the kept id, so a save whose reply was
+    // lost is not stored twice. Any other save is a new child with a new id.
+    const body = kept.current && samePayload(kept.current, payload) ? kept.current : { ...payload, id: newClientId() };
+    kept.current = null;
+    inFlight.current = true;
+    create.mutate(body, {
+      onSettled: () => {
+        inFlight.current = false;
+      },
+      onError: (error) => {
+        if (isRetryable(error)) kept.current = body;
+      },
     });
   }
 
