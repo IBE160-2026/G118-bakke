@@ -94,13 +94,13 @@
 <text x="734" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.4</text>
 <circle cx="866" cy="146" r="8" fill="#1f2a6b"/><path d="M862 146l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="734" y="166" font-size="11.5" fill="#1f2a6b">Legg til første barn</text>
-<rect x="902" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#7d7699" stroke-width="1"/>
+<rect x="902" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#1f2a6b" stroke-width="2"/>
 <text x="912" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.5</text>
-<text x="1050" y="150" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<circle cx="1044" cy="146" r="8" fill="#1f2a6b"/><path d="M1040 146l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="912" y="166" font-size="11.5" fill="#1f2a6b">Se og endre profil</text>
-<rect x="902" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<rect x="902" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="912" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.1</text>
-<text x="1050" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1050" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">pågår</text>
 <text x="912" y="270" font-size="11.5" fill="#1f2a6b">Søvn som aldri</text>
 <text x="912" y="284" font-size="11.5" fill="#1f2a6b">overlapper (API)</text>
 <rect x="1080" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
@@ -150,9 +150,9 @@
 <circle cx="510" cy="590" r="8" fill="#14532d"/><path d="M506 590l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="378" y="610" font-size="11.5" fill="#14532d">Guard: bare det</text>
 <text x="378" y="624" font-size="11.5" fill="#14532d">setningen sier</text>
-<rect x="902" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
+<rect x="902" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#14532d" stroke-width="2"/>
 <text x="912" y="594" font-size="13" font-weight="700" fill="#14532d">4.2</text>
-<text x="1050" y="594" font-size="10" fill="#14532d" text-anchor="end">ikke startet</text>
+<circle cx="1044" cy="590" r="8" fill="#14532d"/><path d="M1040 590l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="912" y="610" font-size="11.5" fill="#14532d">Utkast-endepunkt i</text>
 <text x="912" y="624" font-size="11.5" fill="#14532d">Mock Mode</text>
 <rect x="1080" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
@@ -191,9 +191,9 @@
 <text x="2158" y="868" font-size="13" font-weight="700" fill="#221d3a">6.2</text>
 <text x="2296" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
 <text x="2158" y="884" font-size="11.5" fill="#221d3a">README og retteveien</text>
-<rect x="902" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
+<rect x="902" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#221d3a" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="912" y="868" font-size="13" font-weight="700" fill="#221d3a">6.3</text>
-<text x="1050" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
+<text x="1050" y="868" font-size="10" fill="#221d3a" text-anchor="end">pågår</text>
 <text x="912" y="884" font-size="11.5" fill="#221d3a">Railway med backup</text>
 <rect x="1258" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
 <text x="1268" y="868" font-size="13" font-weight="700" fill="#221d3a">6.4</text>
