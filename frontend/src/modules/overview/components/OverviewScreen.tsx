@@ -15,8 +15,10 @@ import { useNow } from "@/lib/use-now";
 import { StartSleepButton } from "@/modules/sleep/components/StartSleepButton";
 import { useOverview } from "../hooks";
 import { boardHeader, todayEntries } from "../today";
+import { weekRows } from "../week";
 import { AddRow } from "./AddRow";
 import { DayBand } from "./DayBand";
+import { WeekSection } from "./WeekSection";
 
 export const BOARD_MESSAGES = {
   loadFailed: "Fikk ikke hentet dagens hendelser",
@@ -28,12 +30,13 @@ export const BOARD_MESSAGES = {
 /**
  * The top of the Oversikt board (screens 02, 02-360, 03): the status header, the white day
  * band "I dag" with today's tiles, the one navy primary ("{navn} våknet" or "Start søvn") and
- * "Legg til". The band spans the 640 px column; the primary and the add row stay in the
- * 480 px form block (UX-GAP3). If the overview fails to load, the band gives way to an error
- * banner, and "Start søvn" and the add row still work.
+ * "Legg til", then "Siste 7 dager" with a week row per earlier day (Story 5.2). The band and
+ * the week rows span the 640 px column; the primary and the add row stay in the 480 px form
+ * block (UX-GAP3). If the overview fails to load, the band gives way to an error banner, the
+ * week is not shown, and "Start søvn" and the add row still work.
  */
 export function OverviewScreen() {
-  const { data, child, localDate, isError, error, refetch } = useOverview();
+  const { data, child, localDate, week, isError, error, refetch } = useOverview();
   const now = useNow(60_000);
   // A rejected start (e.g. a sleep started on another device meanwhile); cleared by the next tap.
   const [notice, setNotice] = useState<string | null>(null);
@@ -96,6 +99,7 @@ export function OverviewScreen() {
         )}
         <AddRow />
       </FormBlock>
+      {data && child ? <WeekSection rows={weekRows(data, week.days, now)} /> : null}
     </>
   );
 }

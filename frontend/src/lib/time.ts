@@ -121,6 +121,36 @@ export function dayKey(iso: string): string {
   return localToday(new Date(iso));
 }
 
+/**
+ * Where an instant `t` falls on the 06→06 clock axis of the local day `localDate` (week rows,
+ * Story 5.2): the time elapsed since 06:00 that day divided by the real length of the span to
+ * 06:00 the next day (23 h or 25 h on a DST day), so 0 is 06:00 and 1 the next 06:00. An
+ * instant before 06:00 clamps to 0 (the left edge of its own day), one past the next 06:00
+ * to 1. A fraction, so positions scale with the row width.
+ */
+export function axisOffset(localDate: string, t: string | Date): number {
+  const [y, m, d] = parts(localDate);
+  const start = new Date(y, m - 1, d, 6).getTime();
+  const end = new Date(y, m - 1, d + 1, 6).getTime();
+  const at = (typeof t === "string" ? new Date(t) : t).getTime();
+  if (!Number.isFinite(at)) return 0;
+  return Math.min(1, Math.max(0, (at - start) / (end - start)));
+}
+
+const SHORT_WEEKDAYS = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"] as const;
+
+/** Whole minutes as a week row's sleep total (generator `fmt_short`): 710 -> "11 t 50", 0 -> "0 t 00". */
+export function formatHoursMinutes(minutes: number): string {
+  const total = Math.max(0, Math.floor(minutes));
+  return `${Math.floor(total / 60)} t ${pad(total % 60)}`;
+}
+
+/** A week row's day label: "2026-12-11" -> "Fre 11.". */
+export function formatWeekRowDay(localDate: string): string {
+  const [y, m, d] = parts(localDate);
+  return `${SHORT_WEEKDAYS[new Date(y, m - 1, d, 12).getDay()]} ${d}.`;
+}
+
 /** Local 24-hour clock time of an instant, zero-padded: "09:30". */
 export function formatClock(iso: string): string {
   const at = new Date(iso);

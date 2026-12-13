@@ -64,3 +64,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-5-1-today-on-the-board.md`
   summary: Test the day band's landing memory when sessionStorage throws (private mode / blocked storage), so new tiles still land from the in-page fallback.
   evidence: Verification Gap review of Story 5.1; replacing the `memory` fallback in `DayBand.tsx` with `undefined` still passed every test.
+- source_spec: `.docs/implementation-artifacts/spec-5-2-the-last-week-as-rows-on-a-clock-axis.md`
+  summary: Check the week rows in a real browser at 360, 390 and 640 px: no horizontal page scroll, the legend on one line, marks and bands in the generator's places.
+  evidence: The jsdom tests assert only classes and CSS strings; layout needs a browser run (Playwright, Story 6.1), as with 5.1's band.
