@@ -24,4 +24,9 @@
 - [x] 2026-12-13 [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md) — Bestem rekkefølgen for den kritiske stien og hva som kan kuttes av de 27 storiene før fristen 2026-12-15 (løst 2026-12-13: ingen kutt, alle 27 bygges i rekkefølge)
 - [x] 2026-12-13 [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md) — Kjør `bmad-sprint-planning` (eller `bmad-build` på Story 1.1) med `epics.md` som inndata (løst 2026-12-13: sprint-status.yaml generert, se [sprint-planning](992-2026-12-13-09-39-16-sprint-planning.md))
 - [x] 2026-12-13 [sprint-planning](992-2026-12-13-09-39-16-sprint-planning.md) — Start `bmad-build` på Story 1.1 (`1-1-run-the-app-with-one-command`) (løst 2026-12-13: commit 65b43f8, se [story-1-1-skjelett](991-2026-12-13-10-05-44-story-1-1-skjelett.md))
-- [ ] 2026-12-13 [story-1-1-skjelett](991-2026-12-13-10-05-44-story-1-1-skjelett.md) — Start `bmad-build` på Story 1.2 (Dagsrytme-tokens og felles kontroller)
+- [x] 2026-12-13 [story-1-1-skjelett](991-2026-12-13-10-05-44-story-1-1-skjelett.md) — Start `bmad-build` på Story 1.2 (Dagsrytme-tokens og felles kontroller) (løst 2026-12-13: 3a4bc56, se [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md))
+- [ ] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Start `bmad-build` på Story 1.4 (første barn); deretter kan 1.5, 2.1, 4.2 og 6.3 bygges parallelt
+- [ ] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Legg inn frontmatter-tokens i DESIGN.md for størrelsene komponentene i 1.2 hardkoder (deferred-work.md)
+- [ ] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Velg kanonisk matnavn for bøyde former («bananen», «bananer») i Story 3.1/4.4 (deferred-work.md)
+- [ ] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Tilbaketrekking av sesjoner på serveren (tokenversjon på users), utsatt til Tier 2 (deferred-work.md)
+- [ ] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Klikk gjennom innloggingsflyten på telefonbredde (Playwright i Story 6.1)
