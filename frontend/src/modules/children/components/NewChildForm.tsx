@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton, TextLink } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, useFocusFirstInvalid } from "@/components/ui/field";
 import { FormBlock } from "@/components/ui/layout";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ApiError } from "@/lib/api/client";
@@ -78,6 +78,8 @@ export function NewChildForm() {
   const errors: FormErrors = { name: localErrors.name ?? serverErrors?.name, birth: localErrors.birth ?? serverErrors?.birth };
   const saveFailed = create.isError && !serverErrors;
   const busy = create.isPending || create.isSuccess;
+  // A failed tap (the local rules, or a 422) takes focus to the first invalid field.
+  const { ref, focusFirstInvalid } = useFocusFirstInvalid(serverErrors ? create.error : null);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -86,6 +88,7 @@ export function NewChildForm() {
     const found = validateChild(name, birthText, localToday());
     if (found.name || found.birth) {
       create.reset();
+      focusFirstInvalid();
       return;
     }
     create.mutate({
@@ -107,7 +110,7 @@ export function NewChildForm() {
       <FormBlock>
         {saveFailed ? <Banner kind="error" title={saveFailureTitle(create.error)} /> : null}
         <ChildCard name={name} birthDate={previewBirth} today={today} />
-        <form className="flex flex-col gap-stack pt-2" onSubmit={onSubmit} noValidate>
+        <form ref={ref} className="flex flex-col gap-stack pt-2" onSubmit={onSubmit} noValidate>
           <Field
             label="Navn"
             name="name"

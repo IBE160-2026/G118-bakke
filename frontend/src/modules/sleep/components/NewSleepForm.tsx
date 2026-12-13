@@ -5,7 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
-import { Field } from "@/components/ui/field";
+import { Field, useFocusFirstInvalid } from "@/components/ui/field";
 import { FormBlock } from "@/components/ui/layout";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ApiError } from "@/lib/api/client";
@@ -72,8 +72,12 @@ function LogForm({ childId, childName, dato, onSaved }: LogFormProps) {
   // After a sleep_overlap the same times would clash again: saving waits for a time change.
   const [blocked, setBlocked] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Failed sends so far: keys the retry banner, so a retry that fails again is announced again.
+  const [failures, setFailures] = useState(0);
   // isPending reaches the render a tick later; a fast double tap must not send twice.
   const inFlight = useRef(false);
+  // Field errors from a tap (missing times, or the server's answer) take focus to the first marked field.
+  const { ref, focusFirstInvalid } = useFocusFirstInvalid();
 
   function onTimeChange(field: TimeField, value: string) {
     if (field === "start") setStartText(value);
@@ -95,12 +99,14 @@ function LogForm({ childId, childName, dato, onSaved }: LogFormProps) {
     if (!times || errors.end) {
       setFieldErrors(errors);
       setMessage(null);
+      focusFirstInvalid();
       return null;
     }
     return { id: newClientId(), started_at: times.start.toISOString(), ended_at: times.end.toISOString(), quality };
   }
 
   function onError(error: unknown, body: SleepCreate) {
+    setFailures((n) => n + 1);
     if (isRetryable(error)) {
       setRetryBody(body);
       return;
@@ -114,12 +120,16 @@ function LogForm({ childId, childName, dato, onSaved }: LogFormProps) {
       setOverlapLine(sleepOverlapMessage(overlapClock(error), childName));
       setFieldErrors(clashingFields(body.started_at, error.details?.conflict));
       setBlocked(true);
+      // Without details no field is marked: the alert banner speaks and focus stays.
+      focusFirstInvalid();
     } else if (error.code === "sleep_end_before_start") {
       setFieldErrors({ end: errorMessage(error.code) });
+      focusFirstInvalid();
     } else if (error.code === "in_future") {
       const named = Object.keys(error.fields ?? {}).flatMap((key) => (isApiTimeField(key) ? [API_FIELD[key]] : []));
       const fields = named.length > 0 ? named : (["end"] as TimeField[]);
       setFieldErrors(Object.fromEntries(fields.map((f) => [f, errorMessage(error.code)])));
+      focusFirstInvalid();
     } else {
       setMessage(failureMessage(error));
     }
@@ -145,10 +155,11 @@ function LogForm({ childId, childName, dato, onSaved }: LogFormProps) {
 
   return (
     <FormBlock>
-      <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={log.isPending || undefined}>
+      <form ref={ref} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={log.isPending || undefined}>
         {overlapLine ? <Banner kind="error" title={SLEEP_OVERLAP_TITLE} lines={[overlapLine]} /> : null}
         {retryBody?.ended_at ? (
           <Banner
+            key={failures}
             kind="error"
             title={NEW_SLEEP_MESSAGES.saveFailed}
             lines={[

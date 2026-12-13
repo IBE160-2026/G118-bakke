@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
-import { Field } from "@/components/ui/field";
+import { Field, useFocusFirstInvalid } from "@/components/ui/field";
 import { ApiError } from "@/lib/api/client";
 import { formatClock, resolveDraftTime } from "@/lib/time";
 import type { Quality, Sleep, SleepUpdate } from "../api";
@@ -42,8 +42,12 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone,
   const [retryBody, setRetryBody] = useState<SleepUpdate | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Failed sends so far: keys the retry banner, so a retry that fails again is announced again.
+  const [failures, setFailures] = useState(0);
   // isPending reaches the render a tick later; a fast double tap must not send twice.
   const inFlight = useRef(false);
+  // A field error from a tap (an unreadable time, or a 422) takes focus to the field.
+  const { ref, focusFirstInvalid } = useFocusFirstInvalid();
 
   function clearOutcome() {
     setRetryBody(null);
@@ -65,6 +69,7 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone,
         if (!at) {
           setFieldError(SLEEP_MESSAGES.wakeMissing(childName));
           setMessage(null);
+          focusFirstInvalid();
           return;
         }
         endedAt = at.toISOString();
@@ -81,6 +86,7 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone,
         inFlight.current = false;
       },
       onError: (error) => {
+        setFailures((n) => n + 1);
         if (isRetryable(error)) {
           setRetryBody(body);
           setSentEndedAt(body.ended_at ?? null);
@@ -89,8 +95,10 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone,
         setRetryBody(null);
         const code = error instanceof ApiError ? error.code : null;
         if (code === "sleep_already_completed" || code === "not_found") onGone(failureMessage(error));
-        else if (error instanceof ApiError && error.status === 422) setFieldError(failureMessage(error));
-        else setMessage(failureMessage(error));
+        else if (error instanceof ApiError && error.status === 422) {
+          setFieldError(failureMessage(error));
+          focusFirstInvalid();
+        } else setMessage(failureMessage(error));
       },
     });
   }
@@ -99,9 +107,10 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone,
   const followsClock = edited === null && sentEndedAt === null;
 
   return (
-    <form className="flex flex-col gap-stack pt-4" onSubmit={onSubmit} noValidate aria-busy={end.isPending || undefined}>
+    <form ref={ref} className="flex flex-col gap-stack pt-4" onSubmit={onSubmit} noValidate aria-busy={end.isPending || undefined}>
       {retryBody?.ended_at ? (
         <Banner
+          key={failures}
           kind="error"
           title={SLEEP_MESSAGES.wakeFailed}
           lines={[SLEEP_MESSAGES.wakeKept(formatClock(retryBody.ended_at)), SLEEP_MESSAGES.retryHint]}

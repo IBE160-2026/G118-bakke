@@ -1,6 +1,15 @@
 "use client";
 
-import { useId, useState, type ChangeEvent, type ComponentProps, type FocusEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type FocusEvent,
+} from "react";
 import { cn } from "@/lib/utils";
 import { ROLE_CLASS, type Role } from "./roles";
 
@@ -144,4 +153,54 @@ export function Field({
       ) : null}
     </div>
   );
+}
+
+// --- Focus on field errors ------------------------------------------------------------------
+
+const INVALID = '[aria-invalid="true"]';
+const FOCUSABLE =
+  'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex^="-"])';
+
+/**
+ * The control a field error should take focus to: the first focusable control marked
+ * `aria-invalid="true"` (DOM order is screen order), else the first focusable control inside
+ * the first invalid group (the "Innhold" chips, the "Matvarer" list). Null when nothing is invalid.
+ */
+export function firstInvalidControl(root: ParentNode | null): HTMLElement | null {
+  if (!root) return null;
+  const invalid = Array.from(root.querySelectorAll<HTMLElement>(INVALID));
+  return invalid.find((el) => el.matches(FOCUSABLE)) ?? invalid[0]?.querySelector<HTMLElement>(FOCUSABLE) ?? null;
+}
+
+function focusFirstInvalidIn(root: ParentNode | null) {
+  const target = firstInvalidControl(root);
+  if (!target) return;
+  // Already focused (Enter in the field): blur first, so the screen reader reads it again.
+  if (target === document.activeElement) target.blur();
+  target.focus();
+}
+
+/**
+ * Field errors are read when focus lands (WCAG 3.3.1): after a submit that ends with field
+ * errors, focus moves to the first invalid control in `ref`, whose label and error
+ * (`aria-describedby`) the screen reader then reads. Call `focusFirstInvalid()` where a submit
+ * sets field errors; focus moves after the render that shows them. `answer` is for errors a
+ * form derives from a mutation: each new truthy value (a new error object) does the same.
+ * Nothing invalid leaves focus where it is, and typing never moves it.
+ */
+export function useFocusFirstInvalid<T extends HTMLElement = HTMLFormElement>(answer?: unknown) {
+  const ref = useRef<T>(null);
+  // A state tick, not a ref flag: the same error set twice still renders, so the request runs.
+  const [request, setRequest] = useState(0);
+
+  useEffect(() => {
+    if (request > 0) focusFirstInvalidIn(ref.current);
+  }, [request]);
+
+  useEffect(() => {
+    if (answer) focusFirstInvalidIn(ref.current);
+  }, [answer]);
+
+  const focusFirstInvalid = useCallback(() => setRequest((n) => n + 1), []);
+  return { ref, focusFirstInvalid };
 }

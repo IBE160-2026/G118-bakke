@@ -4,6 +4,7 @@ import { useId, type FormEvent } from "react";
 import { Pictogram } from "@/components/pictograms";
 import { Banner, type BannerProps } from "@/components/ui/banner";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import { useFocusFirstInvalid } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import type { MealType } from "../api";
 import { DRAFT_MESSAGES } from "../draft";
@@ -49,14 +50,19 @@ export function SentenceStep({
   const boxId = useId();
   const hintId = useId();
   const errorId = useId();
+  const { ref, focusFirstInvalid } = useFocusFirstInvalid();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!pending) onMakeDraft();
+    if (pending) return;
+    onMakeDraft();
+    // A blank sentence is marked invalid in the same render: focus goes to the box. A sent
+    // sentence marks nothing (the box is locked), so focus stays.
+    focusFirstInvalid();
   }
 
   return (
-    <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={pending || undefined}>
+    <form ref={ref} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={pending || undefined}>
       {notice ? <Banner {...notice} /> : null}
       <MealTypePicker value={hint} onChange={onHint} disabled={pending} tall />
       <div className="flex flex-col gap-2">

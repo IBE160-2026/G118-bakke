@@ -60,6 +60,11 @@ test("UJ-2: start and wake a sleep, log 22:40–03:15 after the fact, an overlap
   await page.locator('[data-slot="empty-day"]').getByRole("link", { name: "Søvn" }).click();
   await expect(page).toHaveURL(new RegExp(`/sovn/ny\\?dato=${emptyDay}$`));
   await checkScreen(page, "sovn/ny");
+  // An empty "Lagre søvn" sends nothing; focus lands on Sovnet, described by its error.
+  await page.getByRole("button", { name: "Lagre søvn" }).click();
+  await expect(page.getByLabel("Sovnet")).toBeFocused();
+  await expect(page.getByLabel("Sovnet")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Sovnet")).toHaveAccessibleDescription("Skriv inn når Emma sovnet.");
   await page.getByLabel("Sovnet").fill("22:40");
   await page.getByLabel("Våknet", { exact: true }).fill("03:15");
   const logged = page.waitForResponse((r) => r.request().method() === "POST" && SLEEPS_POST.test(new URL(r.url()).pathname));
@@ -90,6 +95,9 @@ test("UJ-2: start and wake a sleep, log 22:40–03:15 after the fact, an overlap
   await expect(page.getByText("Overlapper med en annen søvn")).toBeVisible();
   await expect(page.getByText("Emma sov 22:40–03:15. Endre tidene, eller slett den andre søvnen først.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Lagre søvn" })).toBeDisabled();
+  // The server's answer marks Sovnet (it starts inside the other sleep): focus goes there.
+  await expect(page.getByLabel("Sovnet")).toBeFocused();
+  await expect(page.getByLabel("Sovnet")).toHaveAccessibleDescription("Må være 03:15 eller senere");
   await expect(page).toHaveURL(new RegExp(`/sovn/ny\\?dato=${emptyDay}$`));
   await checkScreen(page, "sovn/ny overlap");
 

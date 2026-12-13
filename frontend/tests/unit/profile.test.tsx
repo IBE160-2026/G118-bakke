@@ -220,6 +220,9 @@ describe("Profil (screen 09)", () => {
     save();
     expect(screen.getByText(message)).toBeTruthy();
     expect(field(label).getAttribute("aria-invalid")).toBe("true");
+    // Focus moves to the field, so a screen reader reads its error (aria-describedby).
+    expect(document.activeElement).toBe(field(label));
+    expect(document.getElementById(field(label).getAttribute("aria-describedby")!)?.textContent).toBe(message);
     expect(patches()).toEqual([]);
     // Then the rule follows the keystrokes.
     type(label, label === "Navn" ? "Nora" : "12.03.2026");
@@ -234,6 +237,7 @@ describe("Profil (screen 09)", () => {
     save();
     expect(await screen.findByText("Datoen kan ikke være frem i tid.")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(field("Fødselsdato")));
     // Editing the rejected field clears the server's message.
     type("Fødselsdato", "11.12.2026");
     expect(screen.queryByText("Datoen kan ikke være frem i tid.")).toBeNull();

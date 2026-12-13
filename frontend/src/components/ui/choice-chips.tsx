@@ -19,6 +19,8 @@ export type ChoiceChipsProps<T extends string> = {
   disabled?: boolean;
   /** Keep the question for screen readers only (e.g. chips on a sleep card). Default false. */
   hideLabel?: boolean;
+  /** Error help below the chips (Error Wine 12/500); marks the group invalid and describes each chip. */
+  error?: string;
   className?: string;
 };
 
@@ -36,13 +38,20 @@ export function ChoiceChips<T extends string>({
   name,
   disabled = false,
   hideLabel = false,
+  error,
   className,
 }: ChoiceChipsProps<T>) {
   const autoName = useId();
   const labelId = useId();
+  const errorId = useId();
   const roleClass = ROLE_CLASS[role];
   return (
-    <div role="radiogroup" aria-labelledby={labelId} className={cn("flex flex-col gap-2", className)}>
+    <div
+      role="radiogroup"
+      aria-labelledby={labelId}
+      aria-invalid={error ? true : undefined}
+      className={cn("flex flex-col gap-2", className)}
+    >
       <span id={labelId} className={hideLabel ? "sr-only" : "text-label text-ink"}>
         {label}
       </span>
@@ -70,6 +79,8 @@ export function ChoiceChips<T extends string>({
                 value={option.value}
                 checked={selected}
                 disabled={disabled}
+                // On each chip, so the error is read wherever focus lands in the group.
+                aria-describedby={error ? errorId : undefined}
                 onChange={() => {
                   if (!disabled) onChange(option.value);
                 }}
@@ -80,6 +91,11 @@ export function ChoiceChips<T extends string>({
           );
         })}
       </div>
+      {error ? (
+        <p id={errorId} className="text-caption font-medium text-error-ink">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

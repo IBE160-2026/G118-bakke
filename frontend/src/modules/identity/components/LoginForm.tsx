@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Pictogram } from "@/components/pictograms";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, useFocusFirstInvalid } from "@/components/ui/field";
 import { FormBlock } from "@/components/ui/layout";
 import { ROLES, ROLE_CLASS, ROLE_PICTOGRAM } from "@/components/ui/roles";
 import { ApiError } from "@/lib/api/client";
@@ -34,6 +34,8 @@ export function LoginForm() {
   const pending = signIn.isPending || demo.isPending || signIn.isSuccess || demo.isSuccess;
   const failed = signIn.error ?? demo.error;
   const failure = failed ? signInFailure(failed) : null;
+  // Wrong credentials mark Passord: focus goes there, so its error is read.
+  const { ref } = useFocusFirstInvalid(failed);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,7 +68,7 @@ export function LoginForm() {
 
       <FormBlock>
         {failure ? <Banner kind="error" title={failure.title} lines={failure.lines} /> : null}
-        <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate>
+        <form ref={ref} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate>
           <Field
             label="E-post"
             type="email"

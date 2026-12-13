@@ -25,6 +25,8 @@ export type StartSleepButtonProps = {
 export function StartSleepButton({ childId, onAction, onFailed }: StartSleepButtonProps) {
   const start = useStartSleep(childId);
   const [pending, setPending] = useState<SleepCreate | null>(null);
+  // Failed starts so far: keys the retry banner, so a retry that fails again is announced again.
+  const [failures, setFailures] = useState(0);
   // The mutation's isPending reaches the render a tick later; a fast double tap must not
   // slip through with a second id.
   const inFlight = useRef(false);
@@ -41,6 +43,7 @@ export function StartSleepButton({ childId, onAction, onFailed }: StartSleepButt
       onSuccess: () => setPending(null),
       onError: (error) => {
         if (isRetryable(error)) {
+          setFailures((n) => n + 1);
           setPending(body);
           return;
         }
@@ -54,6 +57,7 @@ export function StartSleepButton({ childId, onAction, onFailed }: StartSleepButt
     <>
       {pending ? (
         <Banner
+          key={failures}
           kind="error"
           title={SLEEP_MESSAGES.startFailed}
           lines={[SLEEP_MESSAGES.startKept(formatClock(pending.started_at)), SLEEP_MESSAGES.retryHint]}

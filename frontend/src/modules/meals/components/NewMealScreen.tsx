@@ -321,8 +321,10 @@ function ManualMealForm({ childId, childName, initialType, dato, now, onSaved, o
   }
 
   return (
-    <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={save.pending || undefined}>
-      {save.retrying ? <Banner kind="error" title={MEAL_MESSAGES.saveFailed} lines={[MEAL_MESSAGES.saveKept]} /> : null}
+    <form ref={save.formRef} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={save.pending || undefined}>
+      {save.retrying ? (
+        <Banner key={save.failures} kind="error" title={MEAL_MESSAGES.saveFailed} lines={[MEAL_MESSAGES.saveKept]} />
+      ) : null}
       {save.message ? <Banner kind="error" title={save.message} /> : null}
       <MealTypePicker value={state.type} onChange={(type) => save.edit({ ...state, type })} disabled={save.locked} />
       <MealForm

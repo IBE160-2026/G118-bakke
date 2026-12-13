@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useFocusFirstInvalid } from "@/components/ui/field";
 import { ApiError } from "@/lib/api/client";
 import { newClientId } from "@/lib/client-id";
 import { errorMessage } from "@/lib/errors";
@@ -40,6 +41,10 @@ export function useMealSave({ childId, initial, dato, onSaved }: MealSaveOptions
   const [retry, setRetry] = useState<Sent | null>(null);
   // Saved and navigating away: nothing may be sent again meanwhile.
   const [saved, setSaved] = useState(false);
+  // Failed sends so far: keys the failure banner, so a retry that fails again is announced again.
+  const [failures, setFailures] = useState(0);
+  // Field errors from a send (the pre-check or a 422) take focus to the first invalid field.
+  const { ref: formRef, focusFirstInvalid } = useFocusFirstInvalid();
   // isPending reaches the render a tick later; a fast double tap must not send twice.
   const inFlight = useRef(false);
 
@@ -70,6 +75,7 @@ export function useMealSave({ childId, initial, dato, onSaved }: MealSaveOptions
       if (!result.ok) {
         setErrors(result.errors);
         setMessage(null);
+        focusFirstInvalid();
         return false;
       }
       sent = { body: { ...result.body, id: newClientId() }, rowKeys: result.rowKeys };
@@ -89,6 +95,7 @@ export function useMealSave({ childId, initial, dato, onSaved }: MealSaveOptions
       },
       onError: (error) => {
         const code = error instanceof ApiError ? error.code : "network_error";
+        setFailures((n) => n + 1);
         if (isRetryable(error) && edits.current === editsAtSend) {
           setRetry(sent);
           // Freeze an untouched time at the sent start, so the field shows what is resent.
@@ -101,6 +108,7 @@ export function useMealSave({ childId, initial, dato, onSaved }: MealSaveOptions
           const mapped = serverFieldErrors(error, latest.current, sent.rowKeys);
           setErrors(mapped.errors);
           if (mapped.unmapped) setMessage(errorMessage(code));
+          focusFirstInvalid();
           return;
         }
         setMessage(errorMessage(code));
@@ -116,6 +124,10 @@ export function useMealSave({ childId, initial, dato, onSaved }: MealSaveOptions
     errors,
     message,
     retrying: retry !== null,
+    /** Failed sends so far: the key of the retry banner, so each failure is announced. */
+    failures,
+    /** The form element: field errors from a send move focus to its first invalid control. */
+    formRef,
     pending: create.isPending,
     /** Sending, or saved and navigating away: the form takes no input. */
     locked: create.isPending || saved,

@@ -187,11 +187,15 @@ describe("Legg inn søvn (screen 06)", () => {
     fireEvent.click(primary());
     expect(help(startField())).toBe("Skriv inn når Emma sovnet.");
     expect(help(endField())).toBe("Skriv inn når Emma våknet.");
+    // Focus goes to the first invalid field, so its error is read.
+    expect(document.activeElement).toBe(startField());
+    expect(startField().getAttribute("aria-invalid")).toBe("true");
 
     fill("09:00", "09:00");
     fireEvent.click(primary());
     expect(help(endField())).toBe("Våknet må være etter sovnet.");
     expect(endField().getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(endField());
     expect(posts()).toHaveLength(0);
   });
 
@@ -205,6 +209,8 @@ describe("Legg inn søvn (screen 06)", () => {
     await screen.findByText("Overlapper med en annen søvn");
     screen.getByText("Emma sov 09:30–10:15. Endre tidene, eller slett den andre søvnen først.");
     expect(help(endField())).toBe("Må være 09:30 eller tidligere");
+    expect(document.activeElement).toBe(endField());
+    expect(screen.getByRole("alert").textContent).toContain("Overlapper med en annen søvn");
     expect(primary().disabled).toBe(true);
     screen.getByText("Lagres når tidene ikke overlapper.");
     // Disabled means no second request, even from a submit.
@@ -239,6 +245,7 @@ describe("Legg inn søvn (screen 06)", () => {
     await screen.findByText("Overlapper med en annen søvn");
     expect(help(startField())).toBe("Må være 10:15 eller senere");
     expect(help(endField())).toBeUndefined();
+    expect(document.activeElement).toBe(startField());
   });
 
   it("marks only Våknet when the new sleep starts before a running one", async () => {
@@ -261,6 +268,8 @@ describe("Legg inn søvn (screen 06)", () => {
     await screen.findByText("Emma sover fortsatt – søvnen pågår siden kl. 13:05. Avslutt den eller slett den først.");
     expect(help(endField())).toBe("Må være 13:05 eller tidligere");
     expect(help(startField())).toBe("Må være 13:05 eller tidligere");
+    // Both marked: the first one in the form takes focus.
+    expect(document.activeElement).toBe(startField());
     expect(primary().disabled).toBe(true);
   });
 
@@ -268,10 +277,14 @@ describe("Legg inn søvn (screen 06)", () => {
     post = () => apiError(409, "sleep_overlap");
     await renderPage();
     fill("22:40", "03:15");
+    const before = document.activeElement;
     fireEvent.click(primary());
     await screen.findByText("Endre tidene, eller slett den andre søvnen først.");
     expect(help(startField())).toBeUndefined();
     expect(help(endField())).toBeUndefined();
+    // No field to go to: the alert banner speaks, and focus is not moved.
+    expect(document.activeElement).toBe(before);
+    expect(screen.getByRole("alert")).toBeTruthy();
     expect(primary().disabled).toBe(true);
   });
 
@@ -281,11 +294,13 @@ describe("Legg inn søvn (screen 06)", () => {
     fill("22:40", "03:15");
     fireEvent.click(primary());
     await waitFor(() => expect(help(endField())).toBe("Våknet må være etter sovnet."));
+    await waitFor(() => expect(document.activeElement).toBe(endField()));
 
     post = () => apiError(422, "in_future", { fields: { started_at: "Is in the future" } });
     fireEvent.change(startField(), { target: { value: "22:41" } });
     fireEvent.click(primary());
     await waitFor(() => expect(help(startField())).toBe("Tidspunktet kan ikke være frem i tid."));
+    await waitFor(() => expect(document.activeElement).toBe(startField()));
     expect(help(endField())).toBeUndefined();
     expect(primary().disabled).toBe(false);
   });
@@ -311,11 +326,15 @@ describe("Legg inn søvn (screen 06)", () => {
     expect(primary().textContent).toBe("Prøv igjen");
 
     // Retry later: the identical body, although now has moved on.
+    const firstAlert = screen.getByRole("alert");
     vi.setSystemTime(local(12, 7, 20));
     fireEvent.click(primary());
     await waitFor(() => expect(posts()).toHaveLength(2));
     await screen.findByRole("button", { name: "Prøv igjen" });
     expect(posts()[1].body).toEqual(posts()[0].body);
+    // The same failure again is a new alert (remounted), so it is announced again.
+    await waitFor(() => expect(screen.getByRole("alert")).not.toBe(firstAlert));
+    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke lagret søvnen");
 
     // Any edit (here the quality) drops the id; the next save is a new entry.
     fireEvent.click(screen.getByRole("radio", { name: "Rolig" }));

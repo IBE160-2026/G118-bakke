@@ -243,6 +243,26 @@ describe("field and chip wiring", () => {
     expect(input.getAttribute("aria-describedby")).toBe(`extra ${screen.getByText("Skriv inn navnet til barnet.").id}`);
   });
 
+  it("chip error: Error Wine help below the chips, the group invalid and every chip described by it", () => {
+    render(
+      <ChoiceChips
+        label="Innhold"
+        role="bottle"
+        value={null}
+        onChange={() => {}}
+        error="Velg hva som var i flasken."
+        options={[{ value: "a", label: "Morsmelk" }, { value: "b", label: "Morsmelkerstatning" }]}
+      />,
+    );
+    const group = screen.getByRole("radiogroup", { name: "Innhold" });
+    expect(group.getAttribute("aria-invalid")).toBe("true");
+    const help = screen.getByText("Velg hva som var i flasken.");
+    expect(classes(help)).toEqual(expect.arrayContaining(["text-error-ink", "font-medium", "text-caption"]));
+    // Below the chip row, inside the group.
+    expect(help.parentElement).toBe(group);
+    for (const radio of screen.getAllByRole("radio")) expect(radio.getAttribute("aria-describedby")).toBe(help.id);
+  });
+
   it("disabled chips cannot be chosen", () => {
     const onChange = vi.fn();
     render(

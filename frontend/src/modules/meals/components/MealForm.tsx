@@ -162,8 +162,8 @@ export function MealForm({ state, onChange, errors, now, dato, childName, disabl
             role="bottle"
             name="bottle_subtype"
             disabled={disabled}
+            error={errors.bottle_subtype}
           />
-          {errors.bottle_subtype ? <ErrorHelp>{errors.bottle_subtype}</ErrorHelp> : null}
           {chipNote("bottle_subtype", MISSING_NOTES.bottle_subtype)}
         </div>
       </>
@@ -248,6 +248,8 @@ function FoodList({ rows, errors, placeholder, disabled, draft, onRow, onRemove,
     <div
       role="group"
       aria-labelledby={labelId}
+      // A list-level error marks the list, so focus after a failed save lands on its first row.
+      aria-invalid={errors.items ? true : undefined}
       aria-describedby={cn(errors.items && listHelpId, (noName || noAmount.length > 0) && noteId) || undefined}
       className="flex flex-col gap-2">
       <span id={labelId} className={cn("text-label", draft ? ROLE_CLASS[draft.role].ink : "text-ink")}>
@@ -261,6 +263,8 @@ function FoodList({ rows, errors, placeholder, disabled, draft, onRow, onRemove,
             index={index}
             nameError={errors[`items[${index}].name`]}
             amountError={amountError(index)}
+            // Focus after a list-level error lands on the first row: its name also reads the error.
+            listHelpId={index === 0 && errors.items ? listHelpId : undefined}
             placeholder={placeholder}
             disabled={disabled}
             draft={
@@ -305,6 +309,8 @@ type FoodRowInputProps = {
   index: number;
   nameError?: string;
   amountError?: string;
+  /** The list-level error's id, on the first row only. */
+  listHelpId?: string;
   placeholder: string;
   disabled: boolean;
   /** In the draft card: no row edge, filled amount chips, dashed role-ink marks for missing values. */
@@ -313,7 +319,7 @@ type FoodRowInputProps = {
   onRemove: () => void;
 };
 
-function FoodRowInput({ row, index, nameError, amountError, placeholder, disabled, draft, onChange, onRemove }: FoodRowInputProps) {
+function FoodRowInput({ row, index, nameError, amountError, listHelpId, placeholder, disabled, draft, onChange, onRemove }: FoodRowInputProps) {
   const nameHelpId = useId();
   const amountHelpId = useId();
   const n = index + 1;
@@ -339,7 +345,7 @@ function FoodRowInput({ row, index, nameError, amountError, placeholder, disable
           className="food-name h-full min-w-0 flex-1 bg-transparent text-body text-(color:--field-text-color) caret-navy placeholder:text-ink-sub focus:outline-none"
           aria-label={`Matvare ${n}`}
           aria-invalid={nameError ? true : undefined}
-          aria-describedby={nameError ? nameHelpId : draft?.nameMissing ? draft.noteId : undefined}
+          aria-describedby={cn(nameError ? nameHelpId : draft?.nameMissing ? draft.noteId : undefined, listHelpId) || undefined}
           placeholder={placeholder}
           maxLength={NAME_MAX}
           autoComplete="off"

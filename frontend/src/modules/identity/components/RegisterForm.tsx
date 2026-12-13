@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, useFocusFirstInvalid } from "@/components/ui/field";
 import { FormBlock } from "@/components/ui/layout";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ApiError } from "@/lib/api/client";
@@ -88,6 +88,9 @@ export function RegisterForm() {
   };
   const failed = signUp.isError && !server;
   const busy = signUp.isPending || signUp.isSuccess;
+  // A failed tap (the local rules, or a server answer on a field) takes focus to the first
+  // invalid field. A banner-only failure leaves focus where it is.
+  const { ref, focusFirstInvalid } = useFocusFirstInvalid(server ? signUp.error : null);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -95,6 +98,7 @@ export function RegisterForm() {
     setChecked(true);
     if (hasErrors(validateRegistration(email, password, repeat))) {
       signUp.reset();
+      focusFirstInvalid();
       return;
     }
     signUp.mutate({ email: email.trim(), password });
@@ -110,7 +114,7 @@ export function RegisterForm() {
       <ScreenHeader title="Opprett konto" subline="E-post og passord er alt som trengs." />
       <FormBlock>
         {failed ? <Banner kind="error" title={registerFailureTitle(signUp.error)} /> : null}
-        <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate>
+        <form ref={ref} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate>
           <Field
             label="E-post"
             type="email"
