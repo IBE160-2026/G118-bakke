@@ -4,7 +4,7 @@
   summary: Automate the grading-path smoke check (compose up, then `:3000/api/health`, `/api/nope`, `/api/docs`).
   evidence: Verification Gap review: compose order, rewrite and startup sequence are only checked by hand; planned as Playwright against compose in Story 6.1.
 - source_spec: `.docs/implementation-artifacts/spec-4-1-a-guard-that-only-keeps-what-the-sentence-says.md`
-  summary: Decide the canonical food name when a confirmed AI draft keeps a definite or plural form ("bananen", "bananer") so the catalog does not split one food into two.
+  summary: (RESOLVED 2026-12-13 in Story 3.1: inflection_bases() merge rule, see spec-3-1) Decide the canonical food name when a confirmed AI draft keeps a definite or plural form ("bananen", "bananer") so the catalog does not split one food into two.
   evidence: Blind Hunter review: the guard keeps the provider's sentence-matched words and `normalize_name()` does not strip suffixes; Story 3.1's upsert keys on `normalize_name()` only.
 
 - source_spec: `.docs/implementation-artifacts/spec-1-2-dagsrytme-look-and-shared-controls.md`

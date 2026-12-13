@@ -53,10 +53,10 @@ development_status:
   epic-2-retrospective: optional
 
   epic-3: in-progress
-  3-1-meal-entries-with-one-create-contract: in-progress
-  3-2-log-a-meal-by-hand: backlog
+  3-1-meal-entries-with-one-create-contract: done
+  3-2-log-a-meal-by-hand: in-progress
   3-3-the-mat-tab-and-the-food-catalog: backlog
-  3-4-demo-meals-for-four-weeks: backlog
+  3-4-demo-meals-for-four-weeks: in-progress
   epic-3-retrospective: optional
 
   epic-4: in-progress
