@@ -16,7 +16,7 @@
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft OpenRouter-modellen `mistralai/mistral-small-2603` med `cli ai-eval` (minst 8 av 10 per måltidstype, SM-2). Alternativ er `google/gemini-3.5-flash-lite`
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Sett en kredittgrense på 5 USD på OpenRouter-nøkkelen (AD-20)
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Oppgrader Next.js til sikkerhetsoppdateringen i 16.5.x som kommer etter 2026-12-15
-- [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Design skjermen for å opprette første barn (`barn/ny`) og bildefeltet i barneprofilen med Impeccable (FR-2)
+- [x] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Design skjermen for å opprette første barn (`barn/ny`) og bildefeltet i barneprofilen med Impeccable (FR-2) (løst 2026-12-13: `barn/ny` designet som skjerm 22–25, bildeopplasting droppet fra Tier 1, se [barn-oppsett](994-2026-12-13-09-02-42-barn-oppsett.md))
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Sjekk kursets vurderingsrubrikk (PRD åpent spørsmål 4) før epics og stories ferdigstilles
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Kjør `bmad-create-epics-and-stories` i et nytt kontekstvindu, med ARCHITECTURE-SPINE.md som inndata
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Opprett Railway-kontoen (Hobby) og prosjektet når backend og frontend har Dockerfiler (AD-28)
