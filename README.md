@@ -173,7 +173,7 @@ Ekte barnedata ligger bare på Railway. Den lokale compose-stakken har bare demo
 | Restart Policy | On Failure |
 | Offentlig domene | Nei. Backend nås bare fra frontend over det private nettet. |
 
-Config-filen følger ikke Root Directory, så stien må settes. Railway merker config-as-code som utgående (eldre tjenester støttes til 2027-01-01). Sett derfor også verdiene i tabellen i dashbordet. `--host ::` får uvicorn til å lytte på IPv6, som det private nettet bruker. Pythons asyncio-server binder `::` bare til IPv6. Blir helsesjekken aldri grønn ved første deploy, se i deploy-loggen. I et nytt Railway-miljø med både IPv4 og IPv6 kan startkommandoen bruke `--host 0.0.0.0` i stedet; skriv det i så fall inn både i dashbordet og i `backend/railway.toml`.
+Config-filen følger ikke Root Directory, så stien må settes. Railway merker config-as-code som utgående (eldre tjenester støttes til 2027-01-01). Sett derfor også verdiene i tabellen i dashbordet. `--host ::` åpner én socket som tar imot både IPv6 (det private nettet, `backend.railway.internal`) og IPv4 (helsesjekken og nyere miljøer), så startkommandoen er den samme i alle Railway-miljøer. Blir helsesjekken aldri grønn ved første deploy, se i deploy-loggen.
 
 Variabler:
 

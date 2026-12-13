@@ -6,7 +6,8 @@ builder = "DOCKERFILE"
 watchPatterns = ["/backend/**"]
 
 [deploy]
-# :: binds the IPv6 private network, so the frontend reaches backend.railway.internal:8000.
+# :: opens one dual-stack socket: IPv6 for the private network (backend.railway.internal:8000)
+# and IPv4 for the healthcheck and newer environments.
 startCommand = "python -m app.cli start --host ::"
 healthcheckPath = "/api/health"
 restartPolicyType = "ON_FAILURE"
