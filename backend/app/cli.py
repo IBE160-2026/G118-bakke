@@ -19,11 +19,14 @@ from alembic.config import Config
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_sessionmaker
 from app.core.logging import configure_logging
+from app.modules.ai_draft import evaluation
+from app.modules.ai_draft.providers import select_provider
 from app.modules.identity import service as identity_service
 from app.seed.demo import reset_demo
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = BACKEND_DIR.parent
+AI_FIXTURES_DIR = BACKEND_DIR / "tests" / "fixtures"
 logger = logging.getLogger("barneloggen.cli")
 
 
@@ -118,6 +121,42 @@ def create_user_command(email: str, password: str) -> None:
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(f"Created user {created}")
+
+
+# --- ai-eval (SM-2): the AI fixture sets against the real model ---
+
+
+@cli.command("ai-eval")
+@click.option(
+    "--fixtures",
+    "fixtures_dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    default=AI_FIXTURES_DIR,
+    show_default=True,
+    help="Folder with ai_sentences.json, ai_ambiguous.json and ai_guardrail.json.",
+)
+def ai_eval(fixtures_dir: Path) -> None:
+    """Score the real model on the AI fixture sets; exit 1 below 8 of 10 per meal type."""
+    settings = get_settings()
+    if settings.ai_mode != "openrouter":
+        raise click.ClickException("ai-eval needs OPENROUTER_API_KEY (in .env or the shell); Mock Mode is not evaluated")
+    try:
+        cases = evaluation.load_cases(fixtures_dir)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise click.ClickException(f"Could not read the AI fixtures in {fixtures_dir}: {exc}") from exc
+    total = sum(len(c) for c in cases.values())
+    click.echo(f"Evaluating {settings.openrouter_model} on {total} sentences, one at a time ...")
+    provider = select_provider(settings)
+
+    def progress(result: evaluation.CaseResult) -> None:
+        click.echo(f"  {'pass' if result.passed else 'FAIL'} {result.case_set}/{result.case_id}")
+
+    report = asyncio.run(
+        evaluation.run_eval(provider, cases, timeout_seconds=settings.ai_timeout_seconds, on_result=progress)
+    )
+    click.echo("\n".join(report.lines()))
+    if not report.passed:
+        raise SystemExit(1)
 
 
 # --- backup (AD-28): pg_dump of the Railway database, run from the laptop ---

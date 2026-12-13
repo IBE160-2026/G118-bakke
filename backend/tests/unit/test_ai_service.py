@@ -12,7 +12,8 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.config import Settings
-from app.modules.ai_draft.providers import MockProvider, UnconfiguredProvider, select_provider
+from app.modules.ai_draft.providers import MockProvider, select_provider
+from app.modules.ai_draft.providers.openrouter import OpenRouterProvider
 from app.modules.ai_draft.providers.mock import mock_draft
 from app.modules.ai_draft.schemas import DraftRequest, GuardedDraft, MealDraft, ProviderInput
 from app.modules.ai_draft.service import create_meal_draft, redact_child_names
@@ -138,7 +139,7 @@ def test_draft_request_trims_the_sentence():
 def test_provider_selection():
     assert isinstance(select_provider(Settings(_env_file=None, openrouter_api_key=None)), MockProvider)
     assert isinstance(select_provider(Settings(_env_file=None, openrouter_api_key="  ")), MockProvider)
-    assert isinstance(select_provider(Settings(_env_file=None, openrouter_api_key="sk-test")), UnconfiguredProvider)
+    assert isinstance(select_provider(Settings(_env_file=None, openrouter_api_key="sk-test")), OpenRouterProvider)
 
 
 async def test_mock_mode_makes_no_network_call(monkeypatch):
@@ -195,8 +196,8 @@ async def test_guardrail_inputs_through_the_mock(case: dict):
 
 @pytest.mark.parametrize(
     ("provider", "timeout"),
-    [(FailingProvider(), 10.0), (SlowProvider(), 0.01), (UnconfiguredProvider(), 10.0)],
-    ids=["error", "timeout", "unconfigured"],
+    [(FailingProvider(), 10.0), (SlowProvider(), 0.01)],
+    ids=["error", "timeout"],
 )
 async def test_provider_failure_returns_an_empty_fallback(provider, timeout, caplog):
     caplog.set_level(logging.DEBUG)
@@ -231,14 +232,16 @@ def _imports(path: Path) -> set[str]:
 def test_service_and_providers_import_no_repository_or_session(path: Path):
     for module in _imports(path):
         assert not module.startswith(("sqlalchemy", "app.core.db", "app.core.auth", "fastapi")), module
-        assert "repository" not in module and "models" not in module, module
+        assert "repository" not in module, module
+        if module.startswith("app."):  # pydantic_ai.models.* are LLM models, not ORM models
+            assert "models" not in module, module
         if module.startswith("app.modules."):
             assert module.startswith("app.modules.ai_draft"), module
 
 
 def test_service_and_providers_load_no_database_code():
     code = (
-        "import sys; import app.modules.ai_draft.service, app.modules.ai_draft.providers; "
+        "import sys; import app.modules.ai_draft.service, app.modules.ai_draft.providers.openrouter; "
         "bad = [m for m in sys.modules if m.startswith(('sqlalchemy', 'asyncpg', 'app.core.db')) or 'repository' in m]; "
         "print(bad); sys.exit(1 if bad else 0)"
     )
@@ -291,3 +294,13 @@ def test_mock_keeps_the_head_food_when_a_joined_name_is_too_long():
     long_food = "banan" + "x" * 70  # 75 chars: fits alone, not joined with " med eple"
     draft = mock_draft(f"Spiste {long_food} med eple")
     assert [item.name for item in draft.items] == [long_food, "eple"]
+
+
+def test_mock_mode_never_loads_pydantic_ai():
+    code = (
+        "import sys; from app.core.config import Settings; from app.modules.ai_draft.providers import select_provider; "
+        "select_provider(Settings(_env_file=None, openrouter_api_key=None)); "
+        "sys.exit(1 if 'pydantic_ai' in sys.modules else 0)"
+    )
+    done = subprocess.run([sys.executable, "-c", code], cwd=BACKEND, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stdout + done.stderr

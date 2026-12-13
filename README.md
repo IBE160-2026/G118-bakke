@@ -38,6 +38,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up db backend
 (cd frontend && npm run gen:api)
 ```
 
+Med `OPENROUTER_API_KEY` i `.env` måler `(cd backend && uv run python -m app.cli ai-eval)` den ekte modellen på testsetningene i `backend/tests/fixtures`. Den skriver ut poeng per måltidstype og resultatet for de uklare setningene og spørsmålene, og avslutter med feilkode når en type får under 8 av 10, eller når en uklar setning eller et spørsmål ikke består. Hver kjøring sender minst 66 forespørsler, én om gangen, til OpenRouter (en ugyldig modellrespons gir ett nytt forsøk).
+
 Testdatabasen `barneloggen_test` lages bare når databasevolumet er nytt. Har du et eldre volum, kjør `docker compose down -v` én gang (det sletter de lokale demodataene, som uansett lages på nytt).
 
 ## Ekte bruk på Railway
