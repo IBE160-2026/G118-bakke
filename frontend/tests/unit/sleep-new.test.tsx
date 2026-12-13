@@ -97,8 +97,8 @@ describe("Legg inn søvn (screen 06)", () => {
     await renderPage();
     expect(subline()).toBe("Lørdag 12. desember");
     expect(screen.getByRole("link", { name: "Tilbake" }).getAttribute("href")).toBe("/sovn");
-    expect(startField().type).toBe("time");
-    expect(endField().type).toBe("time");
+    expect(startField().inputMode).toBe("numeric"); // 24-hour text field, never AM/PM
+    expect(endField().inputMode).toBe("numeric");
     expect(startField().closest(".grid")).toBe(endField().closest(".grid"));
     expect(screen.getByRole("radio", { name: "Ikke vurdert" })).toHaveProperty("checked", true);
     expect(screen.getAllByRole("button")).toHaveLength(1);

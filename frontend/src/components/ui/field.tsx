@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ComponentProps } from "react";
+import { useId, useState, type ChangeEvent, type ComponentProps, type FocusEvent } from "react";
 import { cn } from "@/lib/utils";
 import { ROLE_CLASS, type Role } from "./roles";
 
@@ -18,11 +18,74 @@ export type FieldProps = Omit<ComponentProps<"input">, "id"> & {
   containerClassName?: string;
 };
 
+// --- 24-hour time --------------------------------------------------------------------------
+// A native <input type="time"> follows the browser's or the OS's locale, so it can show
+// AM/PM. A time Field is a numeric text field instead: always 24-hour "HH:MM".
+
+/** "HH:MM" from a complete reading ("9:30", "09:30"), else "" (as a native time input). */
+export function canonicalTime(text: string): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
+  if (!match) return "";
+  const [hours, minutes] = [Number(match[1]), Number(match[2])];
+  if (hours > 23 || minutes > 59) return "";
+  return `${String(hours).padStart(2, "0")}:${match[2]}`;
+}
+
+/**
+ * What the field shows while typing: the parent's own "H:MM"/"HH:MM" as typed, otherwise the
+ * digits with a colon put in ("930" -> "9:30", "1430" -> "14:30").
+ */
+export function typedTime(raw: string): string {
+  if (/^\d{1,2}:\d{0,2}$/.test(raw)) return raw;
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  const split = digits.length === 3 ? 1 : 2;
+  return `${digits.slice(0, split)}:${digits.slice(split)}`;
+}
+
+type InputProps = ComponentProps<"input">;
+
+/** Shows what is typed; tells the parent only a complete "HH:MM" or "" (e.target.value). */
+function TimeInput({ value, onChange, onBlur, ...props }: InputProps) {
+  const outer = typeof value === "string" ? value : "";
+  const [text, setText] = useState(outer);
+  // The parent moved the value (the clock, a reset): show it, unless it is what is typed.
+  const [seen, setSeen] = useState(outer);
+  if (outer !== seen) {
+    setSeen(outer);
+    if (outer !== canonicalTime(text)) setText(outer);
+  }
+  return (
+    <input
+      {...props}
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder="tt:mm"
+      maxLength={5}
+      value={text}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => {
+        const next = typedTime(e.target.value);
+        setText(next);
+        const time = canonicalTime(next);
+        setSeen(time);
+        // Callers read only e.target.value, so the event carries the canonical time.
+        onChange?.({ ...e, target: { ...e.target, name: e.target.name, value: time } } as ChangeEvent<HTMLInputElement>);
+      }}
+      onBlur={(e: FocusEvent<HTMLInputElement>) => {
+        const time = canonicalTime(text);
+        if (time) setText(time);
+        onBlur?.(e);
+      }}
+    />
+  );
+}
+
 /**
  * Label above (13/500), a 52 px white field with a 14 px radius, a 1.5 px Control Edge and a
  * 16 px inset (UX-DR9). Focus is the designed 2 px navy outline on the field edge; error is
  * a 2 px Warning Red edge and missing a 2 px dashed role-ink edge, both kept while focused.
- * Never auto-filled.
+ * Never auto-filled. `type="time"` is a 24-hour "HH:MM" text field (never AM/PM).
  */
 export function Field({
   label,
@@ -41,13 +104,14 @@ export function Field({
   const helpId = `${inputId}-help`;
   const help = error ?? missing?.note ?? note;
   const state = error ? "error" : missing ? "missing" : "default";
+  const Input = props.type === "time" ? TimeInput : "input";
 
   return (
     <div className={cn("flex w-full flex-col gap-2", containerClassName)} data-state={state}>
       <label htmlFor={inputId} className={cn("text-label", labelRole ? ROLE_CLASS[labelRole].ink : "text-ink")}>
         {label}
       </label>
-      <input
+      <Input
         {...props}
         id={inputId}
         aria-invalid={error ? true : props["aria-invalid"]}
