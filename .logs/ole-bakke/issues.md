@@ -48,3 +48,5 @@
 - [ ] 2026-12-13 [retro-tiltak-3-4-7](988-2026-12-13-22-35-30-retro-tiltak-3-4-7.md) — Tapt svar + endret felt før «Prøv igjen» på `/barn/ny` kan gi et skjult barn nr. 2 (forslag: PATCH den lagrede id-en i stedet for ny POST)
 - [ ] 2026-12-13 [retro-tiltak-3-4-7](988-2026-12-13-22-35-30-retro-tiltak-3-4-7.md) — Sjekk feltfeil med ekte skjermleser (NVDA + Chrome, VoiceOver iOS), særlig felt som alt hadde fokus
 - [ ] 2026-12-13 [mus-i-dag-baandet](987-2026-12-13-22-45-50-mus-i-dag-baandet.md) — Nullstill demoen på Railway like før innlevering (`railway restart --service backend`), når Ole sier fra
+- [ ] 2026-12-14 [bleier-epic-7](986-2026-12-14-00-24-48-bleier-epic-7.md) — Oppdater `.impeccable/design.json` med Lemon Bleie, dråpemerket og fem faner (`/impeccable document`)
+- [ ] 2026-12-14 [bleier-epic-7](986-2026-12-14-00-24-48-bleier-epic-7.md) — Forklaringen i «Siste 7 dager» har ca. 4 px margin ved 360 px og brytes under 360 px
