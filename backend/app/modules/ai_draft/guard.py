@@ -179,7 +179,7 @@ def _crosses_boundary(tokens: tuple[str, ...], start: int, end: int, *, allow_co
     return any(t in CLAUSE_BOUNDARIES and not (allow_comma and t == ",") for t in tokens[start:end])
 
 
-def _bound_food(tokens: tuple[str, ...], spans: list[tuple[int, int]], start: int, end: int) -> int | None:
+def bound_food(tokens: tuple[str, ...], spans: list[tuple[int, int]], start: int, end: int) -> int | None:
     """Index of the food a quantity or vague word at [start, end) describes.
 
     The nearest food after it in the same clause, else the nearest food before it
@@ -201,11 +201,11 @@ def _guard_amounts(
     tokens = reading.tokens
     bound: dict[int, list[Quantity]] = {}
     for q in reading.quantities:
-        k = _bound_food(tokens, spans, q.start, q.end)
+        k = bound_food(tokens, spans, q.start, q.end)
         if k is not None:
             bound.setdefault(k, []).append(q)
-    vague = {_bound_food(tokens, spans, p, p + 1) for p in reading.vague_positions}
-    negated = {_bound_food(tokens, spans, p, p + 1) for p in reading.negation_positions}
+    vague = {bound_food(tokens, spans, p, p + 1) for p in reading.vague_positions}
+    negated = {bound_food(tokens, spans, p, p + 1) for p in reading.negation_positions}
 
     guarded: list[DraftItem] = []
     for k, item in enumerate(items):

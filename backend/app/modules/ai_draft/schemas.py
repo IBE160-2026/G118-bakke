@@ -21,7 +21,7 @@ HHMM_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"
 class DraftItem(BaseModel):
     """One solids item, sent by name like `SolidsCreate.items[]`."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     name: str = Field(min_length=1, max_length=80)
     amount: float | None = Field(default=None, gt=0, le=10_000)
@@ -35,7 +35,7 @@ class MealDraft(BaseModel):
     time is not a start, so the guard leaves `time` blank instead.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     meal_type: MealType | None = None
     time: str | None = Field(default=None, pattern=HHMM_PATTERN)
@@ -53,7 +53,7 @@ class GuardedDraft(BaseModel):
     form as the meal create endpoint's 422 paths.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     status: DraftStatus
     draft: MealDraft = Field(default_factory=MealDraft)
@@ -64,3 +64,33 @@ class GuardedDraft(BaseModel):
     def fallback(cls) -> "GuardedDraft":
         """Provider failure or timeout: an empty draft the parent fills by hand (AD-14)."""
         return cls(status="fallback")
+
+
+SENTENCE_MAX = 500
+
+
+class DraftRequest(BaseModel):
+    """`POST /api/children/{child_id}/ai/meal-draft` body (AD-12, AD-15).
+
+    `client_local_time` is the phone's local wall-clock time as "HH:MM": the guard
+    needs only hour and minute to resolve 12-hour readings, so no date or offset is sent.
+    """
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    sentence: str = Field(min_length=1, max_length=SENTENCE_MAX)
+    meal_type: MealType | None = None
+    client_local_time: str = Field(pattern=HHMM_PATTERN)
+
+
+class ProviderInput(BaseModel):
+    """Everything a provider may see (AD-15): the redacted sentence, the hint and the local time.
+
+    Never a child id, name, birth date or comment.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    sentence: str
+    meal_type_hint: MealType | None = None
+    client_local_time: str = Field(pattern=HHMM_PATTERN)

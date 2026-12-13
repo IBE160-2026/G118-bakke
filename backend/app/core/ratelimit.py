@@ -77,8 +77,10 @@ def rate_limited(retry_after: int) -> ApiError:
 login_failures_per_email = RateLimiter(limit=5, window_seconds=15 * 60)
 login_attempts_global = RateLimiter(limit=30, window_seconds=60)
 demo_logins_global = RateLimiter(limit=60, window_seconds=60)
+# AI drafts per user id; all demo visitors share the demo user's bucket.
+ai_drafts_per_user = RateLimiter(limit=30, window_seconds=10 * 60)
 
-ALL_LIMITERS = (login_failures_per_email, login_attempts_global, demo_logins_global)
+ALL_LIMITERS = (login_failures_per_email, login_attempts_global, demo_logins_global, ai_drafts_per_user)
 GLOBAL_KEY = "*"
 
 

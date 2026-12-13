@@ -124,6 +124,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/children/{child_id}/ai/meal-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a meal from one sentence
+         * @description Returns a guarded, unsaved draft. Nothing is stored; save through the meals endpoint.
+         */
+        post: operations["create_meal_draft_api_children__child_id__ai_meal_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -169,6 +189,33 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * DraftItem
+         * @description One solids item, sent by name like `SolidsCreate.items[]`.
+         */
+        DraftItem: {
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: number | null;
+            /** Unit */
+            unit: ("ml" | "g" | "dl" | "ss" | "ts" | "stk") | null;
+        };
+        /**
+         * DraftRequest
+         * @description `POST /api/children/{child_id}/ai/meal-draft` body (AD-12, AD-15).
+         *
+         *     `client_local_time` is the phone's local wall-clock time as "HH:MM": the guard
+         *     needs only hour and minute to resolve 12-hour readings, so no date or offset is sent.
+         */
+        DraftRequest: {
+            /** Sentence */
+            sentence: string;
+            /** Meal Type */
+            meal_type?: ("breastfeeding" | "bottle" | "solids") | null;
+            /** Client Local Time */
+            client_local_time: string;
+        };
         /** ErrorBody */
         ErrorBody: {
             code: components["schemas"]["ErrorCode"];
@@ -191,6 +238,28 @@ export interface components {
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /**
+         * GuardedDraft
+         * @description What the parent is shown: the guarded draft, its blank fields and a status.
+         *
+         *     `missing` holds flattened field paths (`time`, `items[1].amount`), the same
+         *     form as the meal create endpoint's 422 paths.
+         */
+        GuardedDraft: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "empty" | "declined" | "fallback";
+            draft: components["schemas"]["MealDraft"];
+            /** Missing */
+            missing: string[];
+            /**
+             * Question Ignored
+             * @default false
+             */
+            question_ignored: boolean;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -225,6 +294,29 @@ export interface components {
             email: string;
             /** Is Demo */
             is_demo: boolean;
+        };
+        /**
+         * MealDraft
+         * @description The meal create contract's fields, all optional, with `time` for `started_at`.
+         *
+         *     `time` is a local "HH:MM" start time. There is no `ended_at`: a stated end
+         *     time is not a start, so the guard leaves `time` blank instead.
+         */
+        MealDraft: {
+            /** Meal Type */
+            meal_type: ("breastfeeding" | "bottle" | "solids") | null;
+            /** Time */
+            time: string | null;
+            /** Duration Minutes */
+            duration_minutes: number | null;
+            /** Side */
+            side: ("left" | "right" | "both") | null;
+            /** Amount Ml */
+            amount_ml: number | null;
+            /** Bottle Subtype */
+            bottle_subtype: ("expressed_breast_milk" | "formula") | null;
+            /** Items */
+            items: components["schemas"]["DraftItem"][];
         };
     };
     responses: never;
@@ -462,6 +554,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChildResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_meal_draft_api_children__child_id__ai_meal_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardedDraft"];
                 };
             };
             /** @description Error envelope */
