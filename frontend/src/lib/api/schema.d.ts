@@ -124,6 +124,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/children/{child_id}/sleeps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Sleep */
+        post: operations["create_sleep_api_children__child_id__sleeps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/children/{child_id}/sleeps/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Sleep */
+        delete: operations["delete_sleep_api_children__child_id__sleeps__id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Sleep */
+        patch: operations["update_sleep_api_children__child_id__sleeps__id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -225,6 +260,65 @@ export interface components {
             email: string;
             /** Is Demo */
             is_demo: boolean;
+        };
+        /**
+         * Quality
+         * @enum {string}
+         */
+        Quality: "calm" | "restless" | "not_rated";
+        /** SleepCreate */
+        SleepCreate: {
+            /**
+             * Id
+             * @description Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry.
+             */
+            id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Ended At
+             * @description Set only for a sleep logged after the fact.
+             */
+            ended_at?: string | null;
+            /** @description Defaults to not_rated. */
+            quality?: components["schemas"]["Quality"];
+        };
+        /** SleepResponse */
+        SleepResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            quality: components["schemas"]["Quality"];
+            /**
+             * Duration Minutes
+             * @description Whole minutes, floored; null while the sleep is open.
+             */
+            readonly duration_minutes: number | null;
+        };
+        /**
+         * SleepUpdate
+         * @description Only ``ended_at`` (while open) and ``quality`` (AD-9). Applied with ``exclude_unset``;
+         *     an explicit null is a 422.
+         */
+        SleepUpdate: {
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at?: string;
+            quality?: components["schemas"]["Quality"];
         };
     };
     responses: never;
@@ -462,6 +556,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChildResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_sleep_api_children__child_id__sleeps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SleepCreate"];
+            };
+        };
+        responses: {
+            /** @description Retry of a stored sleep (AD-26) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SleepResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SleepResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_sleep_api_children__child_id__sleeps__id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    update_sleep_api_children__child_id__sleeps__id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SleepUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SleepResponse"];
                 };
             };
             /** @description Error envelope */
