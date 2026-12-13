@@ -11,6 +11,8 @@ import { errorMessage } from "@/lib/errors";
 import { HOME_PATH } from "@/lib/routes";
 import { formatDate } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
+import { useDeleteDiaper } from "@/modules/diapers/hooks";
+import { DIAPER_MESSAGES } from "@/modules/diapers/messages";
 import { useDeleteMeal } from "@/modules/meals/hooks";
 import { MEAL_MESSAGES } from "@/modules/meals/messages";
 import { useDeleteSleep } from "@/modules/sleep/hooks";
@@ -100,6 +102,7 @@ function DayEntries({ childId, dato, entries, refetch }: DayEntriesProps) {
   const pendingFocus = useRef<Focus | null>(null);
   const removeSleep = useDeleteSleep(childId);
   const removeMeal = useDeleteMeal(childId);
+  const removeDiaper = useDeleteDiaper(childId);
 
   useEffect(() => {
     const focus = pendingFocus.current;
@@ -129,14 +132,16 @@ function DayEntries({ childId, dato, entries, refetch }: DayEntriesProps) {
   async function remove(entry: BoardEntry): Promise<boolean> {
     try {
       if (entry.kind === "sleep") await removeSleep.mutateAsync(entry.id);
+      else if (entry.kind === "diaper") await removeDiaper.mutateAsync(entry.id);
       else await removeMeal.mutateAsync(entry.id);
       return true;
     } catch (failure) {
-      const notice: EntryNotice = isRetryable(failure)
-        ? entry.kind === "sleep"
-          ? { title: SLEEP_MESSAGES.deleteFailed, lines: [SLEEP_MESSAGES.deleteKept] }
-          : { title: MEAL_MESSAGES.deleteFailed, lines: [MEAL_MESSAGES.deleteKept] }
-        : { title: failureMessage(failure) };
+      const kept = {
+        sleep: { title: SLEEP_MESSAGES.deleteFailed, lines: [SLEEP_MESSAGES.deleteKept] },
+        meal: { title: MEAL_MESSAGES.deleteFailed, lines: [MEAL_MESSAGES.deleteKept] },
+        diaper: { title: DIAPER_MESSAGES.deleteFailed, lines: [DIAPER_MESSAGES.deleteKept] },
+      }[entry.kind];
+      const notice: EntryNotice = isRetryable(failure) ? kept : { title: failureMessage(failure) };
       setNotices((prev) => ({ ...prev, [entry.id]: notice }));
       if (!isRetryable(failure)) refetch();
       return false;

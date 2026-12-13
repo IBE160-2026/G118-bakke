@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * End-to-end runs of UJ-1…UJ-3 (Story 6.1, AR35), the README's demo script (Story 6.2), sign-up
+ * End-to-end runs of UJ-1…UJ-3 (Story 6.1, AR35) and UJ-4, the diaper journey (Story 7.6), the README's demo script (Story 6.2), sign-up
  * (Story 1.6) and the add-child retry after a lost reply (AD-26) against the default compose
  * stack in Mock Mode, not against `next dev`. Start it first
  * (`docker compose up --build -d --wait`); the tests reset the demo account through its
