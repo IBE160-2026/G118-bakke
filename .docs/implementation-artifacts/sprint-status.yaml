@@ -1,0 +1,81 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-13-2026 09:39
+last_updated: 12-13-2026 10:05
+project: G118-bakke
+project_key: NOKEY
+tracking_system: file-system
+story_location: .docs/implementation-artifacts
+development_status:
+  epic-1: in-progress
+  1-1-run-the-app-with-one-command: review
+  1-2-dagsrytme-look-and-shared-controls: backlog
+  1-3-sign-in-and-one-tap-demo: backlog
+  1-4-add-the-first-child: backlog
+  1-5-view-and-edit-the-child-s-profile: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-sleep-entries-that-can-never-overlap: backlog
+  2-2-one-shared-read-of-the-day-and-week: backlog
+  2-3-start-a-sleep-and-record-the-wake-up: backlog
+  2-4-rate-and-delete-today-s-sleeps: backlog
+  2-5-log-a-sleep-after-the-fact: backlog
+  2-6-demo-sleeps-for-four-weeks: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-meal-entries-with-one-create-contract: backlog
+  3-2-log-a-meal-by-hand: backlog
+  3-3-the-mat-tab-and-the-food-catalog: backlog
+  3-4-demo-meals-for-four-weeks: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-a-guard-that-only-keeps-what-the-sentence-says: backlog
+  4-2-draft-endpoint-in-mock-mode: backlog
+  4-3-real-model-with-a-safe-fallback: backlog
+  4-4-from-sentence-to-confirmed-meal: backlog
+  4-5-when-the-draft-or-the-save-fails: backlog
+  epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-today-on-the-board: backlog
+  5-2-the-last-week-as-rows-on-a-clock-axis: backlog
+  5-3-open-a-day-and-delete-a-mistake: backlog
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-the-three-journeys-pass-end-to-end: backlog
+  6-2-readme-and-the-grading-path: backlog
+  6-3-real-daily-use-on-railway-with-a-backup: backlog
+  6-4-confirm-the-real-ai-model: backlog
+  epic-6-retrospective: optional

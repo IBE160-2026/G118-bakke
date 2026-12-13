@@ -239,6 +239,7 @@ Dependency rules:
   - **Registry:** codes come only from this list:
     - `validation_error`, `unauthorized`, `invalid_credentials`, `not_found`, `rate_limited`, `conflict`
     - `sleep_overlap`, `sleep_end_before_start`, `sleep_already_completed`, `in_future`
+    - `internal_error` (any unhandled 500)
     - `network_error` (created client-side only)
   - **Frontend:** `frontend/src/lib/errors.ts` maps every code to bokmål. It also has wording for a missing `details` and for an open conflict ("pågår").
 
@@ -349,7 +350,7 @@ Dependency rules:
 - **Binds:** all stories, AD-22
 - **Prevents:** each story inventing its own way to run, reload or test against the database.
 - **Rule:**
-  - **Dev profile:** `docker compose --profile dev` publishes db `5432` and backend `8000`, bind-mounts `backend/`, and runs `cli dev` (migrate and `reset-demo` once, then uvicorn `--reload`).
+  - **Dev setup:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml up db backend` publishes db `5432` and backend `8000`, bind-mounts `backend/app` and `backend/alembic` (not all of `backend/`, which would hide the image's `.venv`), and runs `cli dev` (migrate and `reset-demo` once, then uvicorn `--reload`). An override file replaces the earlier "--profile dev", because compose profiles cannot add ports or mounts to an existing service.
   - **Test database:** `db/init` creates `barneloggen_test`, and `TEST_DATABASE_URL` points at it.
   - **Frontend:** `next dev` runs on the host with `API_INTERNAL_URL=http://localhost:8000`.
   - **Test runs:** pytest runs on the host against the dev db. Playwright runs against the default compose stack on `:3000`.

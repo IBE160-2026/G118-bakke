@@ -1,0 +1,21 @@
+# Dev setup (AD-27). Compose profiles cannot add ports or mounts to an existing
+# service, so dev uses this override file instead:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up db backend
+# Then run `next dev` on the host (API_INTERNAL_URL defaults to http://localhost:8000)
+# and pytest on the host against TEST_DATABASE_URL.
+services:
+  db:
+    ports:
+      - "5432:5432"
+
+  backend:
+    ports:
+      - "8000:8000"
+    environment:
+      # Bind mounts from a Windows host do not always deliver file events; poll instead.
+      WATCHFILES_FORCE_POLLING: "true"
+    # Only app/ and alembic/ are mounted: mounting all of backend/ would hide the image's .venv.
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+    command: ["python", "-m", "app.cli", "dev"]
