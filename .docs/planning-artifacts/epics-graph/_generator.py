@@ -29,6 +29,7 @@ STORIES = {
     "1.3": ("Innlogging og demo", ["1.1", "1.2"]),
     "1.4": ("Legg til første barn", ["1.3"]),
     "1.5": ("Se og endre profil", ["1.4"]),
+    "1.6": ("Opprett konto i appen", ["1.3"]),
     "2.1": ("Søvn som aldri overlapper (API)", ["1.4"]),
     "2.2": ("Felles lesing av dag og uke", ["2.1"]),
     "2.3": ("Start søvn og oppvåkning", ["2.2"]),

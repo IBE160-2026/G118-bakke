@@ -101,13 +101,13 @@ Dependency rules:
   - **Demo:** the Demo Account is an ordinary user with `is_demo = true`. There is no admin role and no cross-account endpoint.
   - **Active child:** the frontend's active child is the earliest-created child from `GET /api/children`, exposed only through `useActiveChild()`. An account with no child is sent to `(app)/barn/ny`.
 
-### AD-6: Cookie session, demo login and no public signup
+### AD-6: Cookie session, demo login and open signup
 
 - **Binds:** FR-1, `identity`
-- **Prevents:** a split between tokens in localStorage and tokens in cookies, and an open signup that widens the surface around real data.
+- **Prevents:** a split between tokens in localStorage and tokens in cookies, and a signup path that differs from `create-user` in how accounts are stored.
 - **Rule:**
   - **Session:** email and password (bcrypt) produce an HS256 JWT in an httpOnly cookie `bl_session` with SameSite=Lax. The cookie is Secure outside `APP_ENV=local`, and its lifetime is `ACCESS_TOKEN_EXPIRE_MINUTES` (default 43 200).
-  - **Endpoints:** `POST /api/auth/demo` issues a session for the demo user only. `GET /api/auth/me` returns `is_demo`. There is no registration endpoint; a Real Account is created with the CLI `create-user`.
+  - **Endpoints:** `POST /api/auth/demo` issues a session for the demo user only. `GET /api/auth/me` returns `is_demo`. `POST /api/auth/register` creates a Real Account (same normalisation and bcrypt as the CLI `create-user`, which stays), signs it in, is same-origin only and rate limited per IP plus a global cap (AD-20). Amended 2026-12-13 at the user's request: the original rule had no public signup; the user accepted open signup on the public URL.
   - **Startup guard:** the backend refuses to start when `APP_ENV != local` and `JWT_SECRET` is empty or the default.
 
 ### AD-7: UTC instants on the server, local days on the client only
@@ -282,7 +282,7 @@ Dependency rules:
     - Login per normalized email, plus a global cap.
     - `/api/auth/demo` under a global cap.
   - There is no IP-based limiting.
-  - The OpenRouter key has a credit cap (5 USD) [ASSUMPTION].
+  - The OpenRouter key has a credit cap of 15 USD (set by the user, confirmed 2026-12-13).
 
 ### AD-21: No child photo in Tier 1 (retired 2026-12-13)
 

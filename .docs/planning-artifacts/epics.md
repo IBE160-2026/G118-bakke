@@ -438,6 +438,38 @@ So that the name, birth date and notes stay right.
 **When** I tap the "Logg ut" text link
 **Then** the session cookie is cleared and I land on `/logg-inn`
 
+### Story 1.6: Create an account in the app
+
+As a new parent,
+I want to create my own account from the sign-in screen,
+So that I can start logging without anyone running a command for me.
+
+**Covers:** FR-1 (account creation); AD-6 (amended 2026-12-13: open signup), AD-20 (rate limits); NFR5. Added 2026-12-13 at the user's request; the user accepted open signup on the public URL.
+
+**Acceptance Criteria:**
+
+**Given** `POST /api/auth/register` with `email` and `password`
+**When** the email is valid and new and the password has at least 8 characters
+**Then** a non-demo user is created with the same normalisation and bcrypt hashing as `create-user`, the response sets the `bl_session` cookie like `/api/auth/login`, and the body matches `/api/auth/me`
+**And** an email that already exists (after normalisation, demo included) returns 409 `conflict` with a field error on `email`, and invalid input returns 422 `validation_error` with field paths
+**And** the endpoint uses `require_same_origin` and an in-memory rate limit per client IP plus a global cap (AD-20), returning 429 `rate_limited`
+
+**Given** the sign-in screen
+**When** it renders
+**Then** it has a secondary text link "Opprett konto" to `/registrer`, and `/registrer` links back with "Har du konto? Logg inn"
+
+**Given** `/registrer`
+**When** I enter E-post, Passord and "Gjenta passord" and tap "Opprett konto"
+**Then** mismatched or short passwords show field errors without a request, a taken email shows the error under E-post, a failed request shows an error banner with "Prøv igjen", and success lands me on the add-child screen (Story 1.4) signed in
+
+**Given** a signed-in session
+**When** I open `/registrer`
+**Then** I am sent to the app like `/logg-inn` does
+
+**Given** the README and the spine
+**When** they are read
+**Then** they say accounts can be created in the app (and still with `create-user`)
+
 ## Epic 2: Sleep logging
 
 The parent starts a sleep, sees it running, completes it later (also across midnight), logs a sleep after the fact, rates it and deletes a mistake. Overlaps are rejected in 100% of cases with a clear message.
@@ -1090,7 +1122,7 @@ So that real drafts meet the 8-of-10 bar and the key cannot run up costs.
 
 **Acceptance Criteria:**
 
-**Given** an OpenRouter key with a 5 USD credit cap
+**Given** an OpenRouter key with a credit cap (15 USD, set by the user; planned 5 USD)
 **When** the author runs `python -m app.cli ai-eval` with `OPENROUTER_MODEL=mistralai/mistral-small-2603`
 **Then** each meal type scores at least 8 of 10, and no ambiguous or guardrail sentence produces invented data or advice
 
