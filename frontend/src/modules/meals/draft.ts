@@ -21,11 +21,15 @@ export const DRAFT_MESSAGES = {
   discard: "Forkast",
   saveFailed: "Fikk ikke lagret",
   draftKept: "Utkastet er tatt vare på. Sjekk nettet.",
-  // The basic answer to a draft that is not `ok`; Story 4.5 designs the full screens.
+  // No draft (screen 16, Story 4.5): the parent fills the fields with the sentence in view.
   noDraftTitle: "Fikk ikke laget utkast nå",
-  noDraftLine: "Skriv setningen på en annen måte, eller fyll ut selv.",
+  noDraftLine: "Fyll ut feltene selv. Setningen din står under, så ingenting er tapt.",
+  fillSubline: (type: string | null) => (type ? `${type} · fyll ut selv` : "Fyll ut selv"),
+  // A question or a request for advice: one fixed text, nothing from the model (FR-13, NFR7).
   declinedTitle: "Barneloggen beskriver bare det du logger, og gir ikke råd.",
   declinedLine: "Skriv hva barnet spiste eller drakk, så lager vi et utkast.",
+  // A draft made from a sentence that also asked something (`question_ignored`).
+  questionLine: "Utkastet viser bare måltidet du skrev om.",
 } as const;
 
 /** The note of each marked field: the value was not in the sentence. */

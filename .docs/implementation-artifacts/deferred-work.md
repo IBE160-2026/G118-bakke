@@ -52,7 +52,13 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-4-from-sentence-to-confirmed-meal.md`
   summary: Move focus to the new heading (or the sentence box) when `/mat/ny` changes step (sentence, draft, manual), so keyboard and screen-reader users hear "Sjekk utkastet" and keep their place.
   evidence: Blind Hunter review of Story 4.4; the tapped button unmounts on each step change and focus falls to the body; `ScreenHeader` has no way to focus its heading.
+  resolved: Story 4.5 (`spec-4-5-when-the-draft-or-the-save-fails.md`) -- `NewMealFlow` focuses the new step's `h1` (tabIndex -1) on every step change (sentence, draft, manual, fill yourself), not on first load; same pattern as Story 2.4's delete; `ScreenHeader` unchanged.
 
 - source_spec: `.docs/implementation-artifacts/spec-4-4-from-sentence-to-confirmed-meal.md`
   summary: Decide in Story 4.5 whether a draft with `question_ignored: true` shows a fixed bokmål line (for example that questions are not answered), since 4.4 shows nothing.
   evidence: Blind Hunter review of Story 4.4; the endpoint reports the flag but no screen or AC gives it copy.
+  resolved: Story 4.5 -- yes: the draft step shows a fixed info banner above "Du skrev", "Barneloggen beskriver bare det du logger, og gir ikke råd." / "Utkastet viser bare måltidet du skrev om." (undesigned copy); it gives way to the save-failure banner.
+
+- source_spec: `.docs/implementation-artifacts/spec-4-5-when-the-draft-or-the-save-fails.md`
+  summary: When a draft answer keeps the parent on the `/mat/ny` sentence step (declined, or an error such as 404), move focus to the new banner or the sentence box so keyboard and screen-reader users hear why.
+  evidence: Blind Hunter and Edge Case Hunter review of Story 4.5; "Lag utkast" is disabled while the request runs, so focus falls to the body, and a `role="status"` banner mounted with its text may not be announced. Story 4.5 moves focus only on step changes.
