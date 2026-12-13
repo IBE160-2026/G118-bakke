@@ -22,4 +22,5 @@
 - [ ] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Opprett Railway-kontoen (Hobby) og prosjektet når backend og frontend har Dockerfiler (AD-28)
 - [x] 2026-12-13 [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md) — Bekreft standardvalget for amming-utkast uten starttid (AD-10 mot skjerm 14), se Story 4.4 (løst 2026-12-13: brukeren godtok standardvalget)
 - [x] 2026-12-13 [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md) — Bestem rekkefølgen for den kritiske stien og hva som kan kuttes av de 27 storiene før fristen 2026-12-15 (løst 2026-12-13: ingen kutt, alle 27 bygges i rekkefølge)
-- [ ] 2026-12-13 [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md) — Kjør `bmad-sprint-planning` (eller `bmad-build` på Story 1.1) med `epics.md` som inndata
+- [x] 2026-12-13 [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md) — Kjør `bmad-sprint-planning` (eller `bmad-build` på Story 1.1) med `epics.md` som inndata (løst 2026-12-13: sprint-status.yaml generert, se [sprint-planning](992-2026-12-13-09-39-16-sprint-planning.md))
+- [ ] 2026-12-13 [sprint-planning](992-2026-12-13-09-39-16-sprint-planning.md) — Start `bmad-build` på Story 1.1 (`1-1-run-the-app-with-one-command`)
