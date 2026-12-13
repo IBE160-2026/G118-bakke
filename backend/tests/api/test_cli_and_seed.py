@@ -17,6 +17,7 @@ from app.modules.meals import service as meals_service
 from app.modules.meals.models import Food, MealItem
 from app.modules.meals.schemas import SolidsCreate
 from app.seed.demo import DEMO_CHILD_NAME, demo_today, reset_demo_in
+from app.seed.generator import FOODS
 
 
 async def test_reset_demo_is_idempotent_and_leaves_real_users(session):
@@ -85,7 +86,9 @@ async def test_reset_demo_deletes_demo_foods_and_keeps_real_foods(session):
 
     foods = (await session.execute(select(Food.user_id, Food.name).order_by(Food.name))).all()
     assert (demo.id, "Kiwi") not in foods
-    assert [(u, n) for u, n in foods if u in (real.id, demo.id)] == [(real.id, "Banan")]
+    assert [(u, n) for u, n in foods if u == real.id] == [(real.id, "Banan")]
+    # The demo user's foods are exactly the generated ones (Story 3.4), under their own rows.
+    assert {n for u, n in foods if u == demo.id} == {f.name for f in FOODS if f.intro_offset > 0}
     real_items = (await session.execute(select(MealItem.id).where(MealItem.meal_entry_id == real_meal.id))).scalars().all()
     assert real_items == [real_meal.items[0].id]
 

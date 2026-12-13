@@ -3,9 +3,10 @@
 ``reset_demo`` makes sure the single demo user exists, deletes the demo user's children
 (child-owned rows such as sleeps, meals and meal items follow by FK cascade) and then the
 demo user's foods, creates the fictional demo child again and writes about four weeks of
-generated sleep for it (``seed.generator``), all in one transaction. Real Accounts are never
-touched. The seed is the one documented writer across slices, and it writes through each
-slice's service, so every sleep passes the sleep service's rules and its ``overlaps()`` check.
+generated sleeps and meals for it (``seed.generator``), all in one transaction. Real Accounts
+are never touched. The seed is the one documented writer across slices, and it writes through
+each slice's service, so every sleep passes the sleep service's rules and its ``overlaps()``
+check, and every meal passes the meal create contract and ``normalize_name()`` (AD-11).
 """
 
 import logging
@@ -21,9 +22,10 @@ from app.modules.children.schemas import ChildCreate
 from app.modules.identity import service as identity_service
 from app.modules.identity.models import User
 from app.modules.meals import service as meals_service
+from app.modules.meals.schemas import BottleCreate, BreastfeedingCreate, MealCreate, MealItemCreate, SolidsCreate
 from app.modules.sleep import service as sleep_service
 from app.modules.sleep.schemas import SleepCreate
-from app.seed.generator import generate_demo_sleeps
+from app.seed.generator import DemoMeal, generate_demo_meals, generate_demo_sleeps
 
 logger = logging.getLogger("barneloggen.seed")
 
@@ -43,11 +45,29 @@ def demo_today(now: datetime | None = None) -> date:
     return (now.astimezone(tz) if now else datetime.now(tz)).date()
 
 
+def _meal_create(meal: DemoMeal) -> MealCreate:
+    """The planned meal as the one meal create contract (AD-10)."""
+    match meal.meal_type:
+        case "breastfeeding":
+            return BreastfeedingCreate(
+                meal_type="breastfeeding", started_at=meal.started_at, ended_at=meal.ended_at, side=meal.side
+            )
+        case "bottle":
+            assert meal.amount_ml is not None and meal.bottle_subtype is not None
+            return BottleCreate(
+                meal_type="bottle", started_at=meal.started_at, amount_ml=meal.amount_ml, bottle_subtype=meal.bottle_subtype
+            )
+        case "solids":
+            items = [MealItemCreate(name=i.name, amount=i.amount, unit=i.unit) for i in meal.items]
+            return SolidsCreate(meal_type="solids", started_at=meal.started_at, items=items)
+    raise AssertionError(f"unknown meal type {meal.meal_type}")
+
+
 async def reset_demo_in(session: AsyncSession, now: datetime | None = None) -> User:
     """Reset the demo account inside ``session`` (one transaction, committed by the caller).
 
-    ``now`` (aware; default the current time) fixes both the birth date and the generated
-    sleeps, so one reset uses one clock reading. Returns the demo user.
+    ``now`` (aware; default the current time) fixes the birth date and the generated sleeps
+    and meals, so one reset uses one clock reading. Returns the demo user.
     """
     now = now if now is not None else datetime.now(UTC)
     demo = await identity_service.ensure_demo_user(session)
@@ -63,7 +83,10 @@ async def reset_demo_in(session: AsyncSession, now: datetime | None = None) -> U
         await sleep_service.create_sleep(
             session, child.id, SleepCreate(started_at=sleep.started_at, ended_at=sleep.ended_at, quality=sleep.quality)
         )
-    logger.info("reset-demo: %d demo sleeps", len(sleeps))
+    meals = generate_demo_meals(now, _demo_tz())
+    for meal in meals:
+        await meals_service.create_meal(session, demo.id, child.id, _meal_create(meal))
+    logger.info("reset-demo: %d demo sleeps, %d demo meals", len(sleeps), len(meals))
     return demo
 
 
