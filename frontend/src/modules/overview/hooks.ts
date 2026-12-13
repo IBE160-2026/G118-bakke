@@ -72,10 +72,10 @@ export function useOverview() {
 }
 
 /**
- * Call from every entry mutation's `onSuccess` (Stories 2.3+, 3.x): the overview and the
- * mutated slice ("sleep" or "meals") of that child are refetched.
+ * Call from every entry mutation's `onSuccess` (Stories 2.3+, 3.x, 7.4): the overview and the
+ * mutated slice ("sleep", "meals" or "diapers") of that child are refetched.
  */
-export function invalidateAfterWrite(client: QueryClient, slice: "sleep" | "meals", childId: string) {
+export function invalidateAfterWrite(client: QueryClient, slice: "sleep" | "meals" | "diapers", childId: string) {
   return Promise.all([
     client.invalidateQueries({ queryKey: [OVERVIEW, childId] }),
     client.invalidateQueries({ queryKey: [slice, childId] }),

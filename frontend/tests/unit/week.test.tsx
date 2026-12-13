@@ -149,9 +149,9 @@ describe("weekRows", () => {
   });
 
   it("sums the server's durations and counts meals; an empty day has zero totals", () => {
-    expect(row("2026-12-11").totals).toBe("5 t 30 søvn · 3 mål");
-    expect(row("2026-12-10").totals).toBe("1 t 30 søvn · 1 mål");
-    expect(row("2026-12-06").totals).toBe("0 t 00 søvn · 0 mål");
+    expect(row("2026-12-11").totals).toBe("5 t 30 søvn · 3 mål · 0 bleier");
+    expect(row("2026-12-10").totals).toBe("1 t 30 søvn · 1 mål · 0 bleier");
+    expect(row("2026-12-06").totals).toBe("0 t 00 søvn · 0 mål · 0 bleier");
     expect(row("2026-12-06").bands).toEqual([]);
     expect(row("2026-12-06").marks).toEqual([]);
   });
@@ -193,7 +193,7 @@ describe("weekRows", () => {
     const open = { ...week, open_sleep: sleep("open", at(11, 19, 30), null) };
     const fri = weekRows(open, DAYS, NOW).find((r) => r.day === "2026-12-11")!;
     expect(fri.bands.at(-1)).toMatchObject({ id: "open", live: true, right: 1 });
-    expect(fri.totals).toBe("5 t 30 søvn · 3 mål");
+    expect(fri.totals).toBe("5 t 30 søvn · 3 mål · 0 bleier");
     const evening = weekRows(open, DAYS, local(11, 21, 30)).find((r) => r.day === "2026-12-11")!;
     expect(evening.bands.at(-1)!.right).toBeCloseTo(15.5 / 24, 10);
   });
@@ -203,7 +203,7 @@ describe("weekRows", () => {
     const both = { ...empty, open_sleep: open, sleeps: [open, { ...open, ended_at: at(11, 20, 0), duration_minutes: 30 }] };
     const fri = weekRows(both, DAYS, NOW).find((r) => r.day === "2026-12-11")!;
     expect(fri.bands.map((b) => b.id)).toEqual(["open"]);
-    expect(fri.totals).toBe("0 t 00 søvn · 0 mål");
+    expect(fri.totals).toBe("0 t 00 søvn · 0 mål · 0 bleier");
   });
 
   it("is empty only when none of the 6 days has an entry", () => {
@@ -338,10 +338,12 @@ describe("Siste 7 dager (screen 02)", () => {
     const legend = section()!.querySelector('[data-slot="week-legend"]')!;
     expect(legend.getAttribute("aria-hidden")).toBe("true");
     expect(heading.nextElementSibling).toBe(legend);
-    expect(Array.from(legend.querySelectorAll("li")).map((li) => li.textContent)).toEqual(["søvn", "amming", "flaske", "fast føde"]);
-    // Each legend mark is centred in an 18 px slot (generator: mark at x + 9, label at x + 22).
+    expect(Array.from(legend.querySelectorAll("li")).map((li) => li.textContent)).toEqual(["søvn", "amming", "flaske", "fast føde", "bleie"]);
+    // Each legend mark is centred in a slot as wide as the mark: 18 px for the sleep band, 12 px
+    // for the others, so the five items fit on one line at 360 px.
     for (const mark of legend.querySelectorAll('[data-slot="week-mark"]')) {
-      expect(mark.parentElement!.classList.contains("w-[18px]")).toBe(true);
+      const slot = mark.getAttribute("data-role") === "sleep" ? "w-[18px]" : "w-3";
+      expect(mark.parentElement!.classList.contains(slot)).toBe(true);
       expect(mark.parentElement!.classList.contains("justify-center")).toBe(true);
     }
     expect(Array.from(legend.querySelectorAll('[data-slot="week-mark"]')).map((m) => m.getAttribute("data-role"))).toEqual([
@@ -349,15 +351,16 @@ describe("Siste 7 dager (screen 02)", () => {
       "breastfeeding",
       "bottle",
       "solids",
+      "diaper",
     ]);
 
     expect(weekRowLinks().map((a) => a.textContent)).toEqual([
-      "Fre 11. 5 t 30 søvn · 3 mål",
-      "Tor 10. 1 t 30 søvn · 1 mål",
-      "Ons 9. 10 t 40 søvn · 0 mål",
-      "Tir 8. 0 t 10 søvn · 0 mål",
-      "Man 7. 0 t 00 søvn · 1 mål",
-      "Søn 6. 0 t 00 søvn · 0 mål",
+      "Fre 11. 5 t 30 søvn · 3 mål · 0 bleier",
+      "Tor 10. 1 t 30 søvn · 1 mål · 0 bleier",
+      "Ons 9. 10 t 40 søvn · 0 mål · 0 bleier",
+      "Tir 8. 0 t 10 søvn · 0 mål · 0 bleier",
+      "Man 7. 0 t 00 søvn · 1 mål · 0 bleier",
+      "Søn 6. 0 t 00 søvn · 0 mål · 0 bleier",
     ]);
     expect(weekRowLinks().map((a) => a.getAttribute("href"))).toEqual([
       "/oversikt/2026-12-11",
@@ -367,7 +370,7 @@ describe("Siste 7 dager (screen 02)", () => {
       "/oversikt/2026-12-07",
       "/oversikt/2026-12-06",
     ]);
-    expect(screen.getByRole("link", { name: "Fre 11. 5 t 30 søvn · 3 mål" })).toBe(rowOf("2026-12-11"));
+    expect(screen.getByRole("link", { name: "Fre 11. 5 t 30 søvn · 3 mål · 0 bleier" })).toBe(rowOf("2026-12-11"));
   });
 
   it("draws rows with the generator's geometry: 56 px white row, chevron, track, bands and marks", async () => {
@@ -432,7 +435,7 @@ describe("Siste 7 dager (screen 02)", () => {
   it("shows an empty day inside a filled week as an empty row with zero totals", async () => {
     await loadedWeek();
     const sun = rowOf("2026-12-06");
-    expect(sun.textContent).toBe("Søn 6. 0 t 00 søvn · 0 mål");
+    expect(sun.textContent).toBe("Søn 6. 0 t 00 søvn · 0 mål · 0 bleier");
     expect(sun.querySelector('[data-slot="week-track"]')).not.toBeNull();
     expect(sun.querySelectorAll('[data-slot="week-sleep"], [data-slot="week-mark"]')).toHaveLength(0);
   });
@@ -442,7 +445,7 @@ describe("Siste 7 dager (screen 02)", () => {
     await loadedWeek();
     const live = rowOf("2026-12-11").querySelector<HTMLElement>('[data-slot="week-sleep"][data-live="true"]')!;
     expect(cls(live)).toEqual(expect.stringContaining("border-dashed"));
-    expect(rowOf("2026-12-11").textContent).toBe("Fre 11. 5 t 30 søvn · 3 mål");
+    expect(rowOf("2026-12-11").textContent).toBe("Fre 11. 5 t 30 søvn · 3 mål · 0 bleier");
   });
 
   it("spans the full column, outside the 480 px form block", async () => {

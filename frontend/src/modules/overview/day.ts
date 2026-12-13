@@ -2,6 +2,7 @@
 // without rendering.
 import { ROLE_NAME, type Role } from "@/components/ui/roles";
 import { dayKey, elapsedMinutes, formatClock, formatDuration, formatShortDate, sevenDayWindow } from "@/lib/time";
+import { colourLabel, consistencyLabel, diaperCount, kindLabel } from "@/modules/diapers/messages";
 import { BOTTLE_OPTIONS } from "@/modules/meals/messages";
 import { QUALITY_OPTIONS } from "@/modules/sleep/messages";
 import type { Overview } from "./api";
@@ -21,9 +22,10 @@ export const DAY_MESSAGES = {
   /** The load retry's accessible name: holds the visible "Prøv igjen". */
   retryLoad: "Prøv igjen å hente hendelsene",
   emptyTitle: "Ingen hendelser denne dagen.",
-  emptyDetail: "Du kan legge inn søvn og måltider i ettertid.",
+  emptyDetail: "Du kan legge inn søvn, måltider og bleier i ettertid.",
   emptySleep: "Søvn",
   emptyMeal: "Måltid",
+  emptyDiaper: "Bleie",
   entries: "Dagens hendelser",
   deleteLabel: (role: Role, clock: string) => `Slett ${roleWord(role)} kl. ${clock}`,
   deleteConfirm: (role: Role, clock: string) => `Slette ${roleWord(role)} kl. ${clock}?`,
@@ -31,7 +33,7 @@ export const DAY_MESSAGES = {
 } as const;
 
 /**
- * The header subline: "Søvn {varighet} · {n} måltider" (the sum of the server's
+ * The header subline: "Søvn {varighet} · {n} måltider · {m} bleier" (the sum of the server's
  * `duration_minutes`; the open sleep counts 0), "Ingen hendelser" for an empty day, and blank
  * while there is no overview yet.
  */
@@ -39,8 +41,9 @@ export function daySubline(overview: Overview | undefined, entries: readonly Boa
   if (!overview) return "";
   if (entries.length === 0) return DAY_MESSAGES.noEvents;
   const sleeps = entries.flatMap((e) => (e.kind === "sleep" ? [e.sleep] : []));
-  const meals = entries.length - sleeps.length;
-  return `Søvn ${formatDuration(totalMinutes(sleeps))} · ${DAY_MESSAGES.meals(meals)}`;
+  const meals = entries.filter((e) => e.kind === "meal").length;
+  const diapers = entries.filter((e) => e.kind === "diaper").length;
+  return `Søvn ${formatDuration(totalMinutes(sleeps))} · ${DAY_MESSAGES.meals(meals)} · ${diaperCount(diapers)}`;
 }
 
 export type EntryRowText = {
@@ -83,6 +86,18 @@ export function entryRowText(entry: BoardEntry, now: Date): EntryRowText {
       time,
       title: join(role, sleep.duration_minutes === null ? null : formatDuration(sleep.duration_minutes)),
       detail: join(until, quality ? lower(quality.label) : null),
+    };
+  }
+  if (entry.kind === "diaper") {
+    const diaper = entry.diaper;
+    return {
+      time,
+      title: join(role, lower(kindLabel(diaper.kind))),
+      detail: join(
+        diaper.colour ? lower(colourLabel(diaper.colour)) : null,
+        diaper.consistency ? lower(consistencyLabel(diaper.consistency)) : null,
+        diaper.comment,
+      ),
     };
   }
   const meal = entry.meal;

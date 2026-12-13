@@ -16,12 +16,15 @@ export const SLEEP_NEW_PATH = "/sovn/ny";
 /** The Mat tab (Story 3.3) and the manual meal form (Story 3.2). */
 export const MEALS_PATH = "/mat";
 export const MEAL_NEW_PATH = "/mat/ny";
+/** The Bleie tab and the diaper form (Story 7.4); `?dato=` and `?fra=` as on `/mat/ny`. */
+export const DIAPERS_PATH = "/bleier";
+export const DIAPER_NEW_PATH = "/bleier/ny";
 
-const RETURN_PATHS = new Set([HOME_PATH, MEALS_PATH, "/sovn"]);
+const RETURN_PATHS = new Set([HOME_PATH, MEALS_PATH, SLEEP_PATH, DIAPERS_PATH]);
 
 /**
  * Where a form returns to: `fra` when it is one of the app's own screens (`/oversikt`,
- * `/mat`, `/sovn` or a day view `/oversikt/YYYY-MM-DD`), else `fallback`. Never an outside URL.
+ * `/mat`, `/sovn`, `/bleier` or a day view `/oversikt/YYYY-MM-DD`), else `fallback`. Never an outside URL.
  */
 export function safeReturnPath(fra: string | null | undefined, fallback: string = MEALS_PATH): string {
   if (!fra) return fallback;

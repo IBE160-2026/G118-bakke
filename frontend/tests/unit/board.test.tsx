@@ -469,7 +469,7 @@ describe("load failure", () => {
     expect(title().textContent).toBe("Emma");
     expect(subline()).toBe("Lørdag 12. desember");
     expect(screen.getByRole("button", { name: "Start søvn" })).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: /^Legg til/ })).toHaveLength(3);
+    expect(screen.getAllByRole("link", { name: /^Legg til/ })).toHaveLength(4);
 
     const retry = screen.getByRole("button", { name: "Prøv igjen å hente dagens hendelser" });
     expect(retry.textContent).toBe("Prøv igjen");
@@ -581,7 +581,7 @@ describe("landing motion", () => {
 });
 
 describe("legg til", () => {
-  it("links the three add tiles to the manual form and Skriv en setning to the sentence step", async () => {
+  it("links the four add tiles to the manual form or the diaper form and Skriv en setning to the sentence step", async () => {
     await loadedBoard();
     expect(screen.getByRole("heading", { name: "Legg til" })).toBeTruthy();
     const adds = screen.getAllByRole("link", { name: /^Legg til/ });
@@ -589,7 +589,14 @@ describe("legg til", () => {
       ["Legg til amming", "Amming", "/mat/ny?type=breastfeeding&steg=skjema&fra=/oversikt"],
       ["Legg til flaske", "Flaske", "/mat/ny?type=bottle&steg=skjema&fra=/oversikt"],
       ["Legg til fast føde", "Fast føde", "/mat/ny?type=solids&steg=skjema&fra=/oversikt"],
+      ["Legg til bleie", "Bleie", "/bleier/ny?fra=/oversikt"],
     ]);
+    // 2×2 on a phone, four in a row from a 480 px viewport.
+    const grid = document.querySelector('[data-slot="add-row"]')!;
+    expect(grid.className).toEqual(expect.stringContaining("grid-cols-2"));
+    expect(grid.className).toEqual(expect.stringContaining("min-[480px]:grid-cols-4"));
+    expect(adds[3].className).toEqual(expect.stringContaining("bg-diaper-fill"));
+    expect(adds[3].querySelector('[data-pictogram="diaper"]')).not.toBeNull();
     for (const add of adds) {
       expect(add.className).toEqual(expect.stringContaining("h-(--add-tile-height)"));
       expect(add.className).toEqual(expect.stringContaining("rounded-(--add-tile-rounded)"));
