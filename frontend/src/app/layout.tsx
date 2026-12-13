@@ -6,7 +6,7 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: "Barneloggen",
-  description: "Søvn og måltider, logget på sekunder.",
+  description: "Søvn, måltider og bleier, logget på sekunder.",
 };
 
 // Light mode only (DESIGN.md).
