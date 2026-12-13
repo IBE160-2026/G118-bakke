@@ -39,3 +39,151 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up db backend
 ```
 
 Testdatabasen `barneloggen_test` lages bare når databasevolumet er nytt. Har du et eldre volum, kjør `docker compose down -v` én gang (det sletter de lokale demodataene, som uansett lages på nytt).
+
+## Ekte bruk på Railway
+
+Ekte barnedata ligger bare på Railway. Den lokale compose-stakken har bare demodata, og den brukes også til sensur, så ekte data skal aldri dit. Railway bygger begge tjenestene fra Dockerfilene i repoet og deployer automatisk ved push til `main`. Det finnes ingen CI, så kjør testene lokalt før hver push.
+
+### 1. Prosjektet
+
+1. Lag et nytt prosjekt i Railway og legg til en **PostgreSQL**-database. Tjenesten skal hete `Postgres`, for variablene under refererer til det navnet.
+2. Legg til to tjenester fra dette GitHub-repoet og kall dem `backend` og `frontend`. Navnet `backend` gir den private adressen `backend.railway.internal`.
+3. Begge tjenestene følger grenen `main`.
+
+### 2. Tjenesten `backend`
+
+| Innstilling | Verdi |
+| --- | --- |
+| Root Directory | `/backend` |
+| Config file path | `/backend/railway.toml` |
+| Builder | Dockerfile |
+| Watch Paths | `/backend/**` |
+| Custom Start Command | `python -m app.cli start --host ::` |
+| Healthcheck Path | `/api/health` |
+| Restart Policy | On Failure |
+| Offentlig domene | Nei. Backend nås bare fra frontend over det private nettet. |
+
+Config-filen følger ikke Root Directory, så stien må settes. Railway merker config-as-code som utgående (eldre tjenester støttes til 2027-01-01). Sett derfor også verdiene i tabellen i dashbordet. `--host ::` får uvicorn til å lytte på IPv6, som det private nettet bruker. Pythons asyncio-server binder `::` bare til IPv6. Blir helsesjekken aldri grønn ved første deploy, se i deploy-loggen. I et nytt Railway-miljø med både IPv4 og IPv6 kan startkommandoen bruke `--host 0.0.0.0` i stedet; skriv det i så fall inn både i dashbordet og i `backend/railway.toml`.
+
+Variabler:
+
+| Variabel | Verdi |
+| --- | --- |
+| `APP_ENV` | `production` |
+| `JWT_SECRET` | En ny, hemmelig verdi på minst 32 byte. Lag den med `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Backend nekter å starte med standardverdien eller en for kort verdi. |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}`. Skjemaet skrives om til `postgresql+asyncpg` automatisk. |
+| `PORT` | `8000` |
+| `OPENROUTER_API_KEY` | Valgfri. Uten nøkkel kjører KI-utkastene i Mock Mode. |
+| `OPENROUTER_MODEL` | Valgfri. Standard står i `.env.example`. |
+
+Med `APP_ENV=production` blir sesjonskapselen `Secure`. Hver deploy kjører migreringene og `reset-demo`, som bare rører demokontoen.
+
+### 3. Tjenesten `frontend`
+
+| Innstilling | Verdi |
+| --- | --- |
+| Root Directory | `/frontend` |
+| Config file path | `/frontend/railway.toml` |
+| Builder | Dockerfile |
+| Watch Paths | `/frontend/**` |
+| Healthcheck Path | `/api/health` |
+| Restart Policy | On Failure |
+| Offentlig domene | Ja. Generate Domain, målport `3000`. |
+
+Variabler:
+
+| Variabel | Verdi |
+| --- | --- |
+| `API_INTERNAL_URL` | `http://backend.railway.internal:8000` |
+| `PORT` | `3000` |
+
+`API_INTERNAL_URL` brukes når Next bygger, fordi `/api`-omskrivingen bestemmes ved `next build`. Railway sender variabelen inn som build-argument fordi Dockerfilen deklarerer `ARG API_INTERNAL_URL`. Endrer du den, må frontend bygges på nytt. Helsesjekken går gjennom omskrivingen til backend, så en feil verdi stopper deployen i stedet for å gi en side som ikke virker.
+
+### 4. Første deploy
+
+1. Deploy `backend` først og vent til helsesjekken er grønn. Loggen skal vise `app_env=production`.
+2. Deploy `frontend`.
+3. Åpne `https://<domenet>/api/health`. Svaret skal være `{"status":"ok",...}`.
+
+Senere deployer hver tjeneste seg selv når en push til `main` endrer filer under dens mappe.
+
+### 5. Den ekte kontoen
+
+Det finnes ingen registrering. Kontoen lages én gang, inne i backend-containeren:
+
+```sh
+railway link                      # én gang: velg prosjektet
+railway ssh --service backend
+python -m app.cli create-user     # spør etter e-post og passord (minst 8 tegn)
+exit
+```
+
+### 6. Sjekk på telefonen
+
+- Logg inn med den ekte kontoen på `https://<domenet>`.
+- Legg til barnet under `barn/ny` og logg noe.
+- Logg ut, trykk «Prøv demo», og sjekk at ingenting av det ekte barnet vises.
+- Logg inn igjen og sjekk at det ekte barnet og dataene fortsatt er der.
+
+### 7. Backup
+
+`cli backup` tar en `pg_dump` av Railway-databasen fra din egen maskin. Det er den sikre backupen, for det er ikke bekreftet at Hobby-planen tar backup av volumet. Ta en backup før større endringer og ellers jevnlig.
+
+1. Kopier `DATABASE_PUBLIC_URL` fra variablene til `Postgres`-tjenesten i Railway. Bruk den offentlige adressen, ikke `DATABASE_URL` (`*.railway.internal` nås ikke utenfra, og kommandoen avviser den).
+2. Sett den bare i skallet, aldri i `.env`, og kjør:
+
+```sh
+cd backend
+DATABASE_PUBLIC_URL='postgresql://…' uv run python -m app.cli backup
+```
+
+I PowerShell:
+
+```powershell
+cd backend
+$env:DATABASE_PUBLIC_URL = 'postgresql://…'
+uv run python -m app.cli backup
+Remove-Item Env:DATABASE_PUBLIC_URL
+```
+
+Filen havner i `~/barneloggen-backups` med tidspunktet i UTC i navnet, for eksempel `barneloggen-20261213T120000Z.dump` (pg_dump custom format). Velg en annen mappe med `--out-dir`. Mapper inne i repoet avvises. Kommandoen bruker en lokal `pg_dump` versjon 18 eller nyere, og ellers Docker-imaget `postgres:18` (lastes ned første gang). Passordet sendes som miljøvariabel og havner aldri på kommandolinjen. Filen inneholder ekte barnedata: hold den privat, og aldri commit eller last den opp.
+
+### 8. Gjenopprett en backup (test)
+
+Gjenopprett i en egen Postgres 18-container som kastes etterpå, aldri i compose-stakken (den har bare demodata). Containeren publiserer ingen port. Containerstiene er relative (`backup.dump`, som havner i `/`), slik at Git Bash på Windows ikke skriver dem om.
+
+```sh
+DUMP=~/barneloggen-backups/barneloggen-20261213T120000Z.dump   # filen du vil teste
+
+docker run -d --name barneloggen-restore -e POSTGRES_PASSWORD=restore postgres:18
+until docker exec barneloggen-restore pg_isready -U postgres -h 127.0.0.1; do sleep 1; done
+
+docker cp "$DUMP" barneloggen-restore:backup.dump
+docker exec barneloggen-restore createdb -U postgres restore
+docker exec barneloggen-restore pg_restore -U postgres -d restore --no-owner --no-privileges backup.dump
+docker exec barneloggen-restore psql -U postgres -d restore -c '\dt'
+docker exec barneloggen-restore psql -U postgres -d restore -c 'SELECT email FROM users'
+docker exec barneloggen-restore psql -U postgres -d restore -c 'SELECT count(*) FROM children'
+
+docker rm -f barneloggen-restore    # slett containeren og dataene i den
+```
+
+I PowerShell:
+
+```powershell
+$DUMP = Join-Path $HOME 'barneloggen-backups\barneloggen-20261213T120000Z.dump'   # filen du vil teste
+
+docker run -d --name barneloggen-restore -e POSTGRES_PASSWORD=restore postgres:18
+do { Start-Sleep 1; docker exec barneloggen-restore pg_isready -U postgres -h 127.0.0.1 } until ($LASTEXITCODE -eq 0)
+
+docker cp "$DUMP" barneloggen-restore:backup.dump
+docker exec barneloggen-restore createdb -U postgres restore
+docker exec barneloggen-restore pg_restore -U postgres -d restore --no-owner --no-privileges backup.dump
+docker exec barneloggen-restore psql -U postgres -d restore -c '\dt'
+docker exec barneloggen-restore psql -U postgres -d restore -c 'SELECT email FROM users'
+docker exec barneloggen-restore psql -U postgres -d restore -c 'SELECT count(*) FROM children'
+
+docker rm -f barneloggen-restore    # slett containeren og dataene i den
+```
+
+`\dt` skal liste tabellene. `SELECT email FROM users` skal vise den ekte kontoen og demokontoen, og `children` skal telle barna dine pluss demobarnet.

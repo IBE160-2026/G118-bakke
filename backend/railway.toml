@@ -1,0 +1,12 @@
+# Railway service "backend" (AD-28). Inert unless the service's config file path is set to
+# /backend/railway.toml (it does not follow the Root Directory). The README lists the same
+# values for the dashboard.
+[build]
+builder = "DOCKERFILE"
+watchPatterns = ["/backend/**"]
+
+[deploy]
+# :: binds the IPv6 private network, so the frontend reaches backend.railway.internal:8000.
+startCommand = "python -m app.cli start --host ::"
+healthcheckPath = "/api/health"
+restartPolicyType = "ON_FAILURE"

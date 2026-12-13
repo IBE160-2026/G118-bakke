@@ -59,3 +59,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Database dumps (cli backup) hold real child data: never commit them
+*.dump
+*.dump.partial
