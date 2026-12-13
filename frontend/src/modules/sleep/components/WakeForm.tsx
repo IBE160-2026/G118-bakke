@@ -10,6 +10,7 @@ import { formatClock, resolveDraftTime } from "@/lib/time";
 import type { Quality, Sleep, SleepUpdate } from "../api";
 import { useEndSleep } from "../hooks";
 import { failureMessage, isRetryable, QUALITY_OPTIONS, SLEEP_MESSAGES } from "../messages";
+import type { SleepNotice } from "./SleepCard";
 
 export type WakeFormProps = {
   childId: string;
@@ -20,20 +21,23 @@ export type WakeFormProps = {
   onAction: () => void;
   /** The sleep was completed or deleted on another device: show `message` and refetch. */
   onGone: (message: string) => void;
+  /** A chip tap: set the open sleep's quality at once (its own PATCH). */
+  onQuality: (quality: Quality) => void;
+  /** A failed quality change of the open sleep. */
+  notice?: SleepNotice;
 };
 
 /**
  * "Våknet kl." (follows the clock until edited), the quality chips and "Lagre oppvåkning".
- * An untouched field saves the exact instant of the tap; an edited one the latest such
- * clock time at or before now (also across midnight). A network failure freezes the field
- * at the sent time and turns the primary into "Prøv igjen", which resends the identical
- * body until the parent edits something.
+ * The chips show the cached quality of the open sleep and save a tap at once (Story 2.4);
+ * the wake-up sends only `ended_at`. An untouched field saves the exact instant of the tap;
+ * an edited one the latest such clock time at or before now (also across midnight). A
+ * network failure freezes the field at the sent time and turns the primary into "Prøv
+ * igjen", which resends the identical body until the parent edits the time.
  */
-export function WakeForm({ childId, childName, openSleep, now, onAction, onGone }: WakeFormProps) {
+export function WakeForm({ childId, childName, openSleep, now, onAction, onGone, onQuality, notice }: WakeFormProps) {
   const end = useEndSleep(childId, openSleep.id);
   const [edited, setEdited] = useState<string | null>(null);
-  // Only the parent's own pick: a quality changed on another device shows through until then.
-  const [picked, setPicked] = useState<Quality | null>(null);
   const [sentEndedAt, setSentEndedAt] = useState<string | null>(null);
   const [retryBody, setRetryBody] = useState<SleepUpdate | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -68,7 +72,6 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone 
         endedAt = sentEndedAt ?? new Date().toISOString();
       }
       body = { ended_at: endedAt };
-      if (picked !== null && picked !== openSleep.quality) body.quality = picked;
     }
     setFieldError(null);
     setMessage(null);
@@ -105,6 +108,7 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone 
         />
       ) : null}
       {message ? <Banner kind="error" title={message} /> : null}
+      {notice ? <Banner kind="error" title={notice.title} lines={notice.lines} /> : null}
       <Field
         label="Våknet kl."
         type="time"
@@ -126,11 +130,8 @@ export function WakeForm({ childId, childName, openSleep, now, onAction, onGone 
       <ChoiceChips
         label="Hvordan var søvnen?"
         options={QUALITY_OPTIONS}
-        value={picked ?? openSleep.quality}
-        onChange={(value) => {
-          setPicked(value);
-          clearOutcome();
-        }}
+        value={openSleep.quality}
+        onChange={onQuality}
         role="sleep"
         name="quality"
         className="pt-3"

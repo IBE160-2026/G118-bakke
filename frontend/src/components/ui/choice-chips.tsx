@@ -17,6 +17,8 @@ export type ChoiceChipsProps<T extends string> = {
   role: Role;
   name?: string;
   disabled?: boolean;
+  /** Keep the question for screen readers only (e.g. chips on a sleep card). Default false. */
+  hideLabel?: boolean;
   className?: string;
 };
 
@@ -33,6 +35,7 @@ export function ChoiceChips<T extends string>({
   role,
   name,
   disabled = false,
+  hideLabel = false,
   className,
 }: ChoiceChipsProps<T>) {
   const autoName = useId();
@@ -40,7 +43,7 @@ export function ChoiceChips<T extends string>({
   const roleClass = ROLE_CLASS[role];
   return (
     <div role="radiogroup" aria-labelledby={labelId} className={cn("flex flex-col gap-2", className)}>
-      <span id={labelId} className="text-label text-ink">
+      <span id={labelId} className={hideLabel ? "sr-only" : "text-label text-ink"}>
         {label}
       </span>
       <div className="flex w-full gap-tile-gap">

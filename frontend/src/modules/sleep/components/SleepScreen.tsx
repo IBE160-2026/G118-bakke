@@ -11,13 +11,15 @@ import { ApiError } from "@/lib/api/client";
 import { newClientId } from "@/lib/client-id";
 import { errorMessage } from "@/lib/errors";
 import { SLEEP_NEW_PATH } from "@/lib/routes";
-import { elapsedMinutes, formatClock, formatDayHeading, formatDuration } from "@/lib/time";
+import { dayKey, elapsedMinutes, formatClock, formatDayHeading, formatDuration } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import { useOverview } from "@/modules/overview/hooks";
-import type { SleepCreate } from "../api";
-import { useStartSleep } from "../hooks";
+import type { Sleep, SleepCreate } from "../api";
+import { useDeleteSleep, useSetSleepQuality, useStartSleep } from "../hooks";
 import { failureMessage, isRetryable, SLEEP_MESSAGES } from "../messages";
 import { LiveSleepCard } from "./LiveSleepCard";
+import type { SleepNotice } from "./SleepCard";
+import { TodaySleeps } from "./TodaySleeps";
 import { WakeForm } from "./WakeForm";
 
 const DAY_MINUTES = 24 * 60;
@@ -34,16 +36,64 @@ export function awakeSubline(name: string, lastEndedAt: string | null, now: Date
   return formatDayHeading(now);
 }
 
+/** Today's completed sleeps (grouped by start day, never split at midnight), in `started_at` order. */
+export function todaysSleeps(sleeps: readonly Sleep[], localDate: string): Sleep[] {
+  return sleeps
+    .filter((s) => s.ended_at !== null && dayKey(s.started_at) === localDate)
+    .sort((a, b) => new Date(a.started_at).getTime() - new Date(b.started_at).getTime());
+}
+
 /**
- * The Søvn tab, top part (screens 19 and 05): awake with "Start søvn", or sleeping with the
- * live card and the wake-up form. The sleep lists come with Story 2.4.
+ * The Søvn tab (screens 19 and 05): awake with "Start søvn", or sleeping with the live card
+ * and the wake-up form; below, today's completed sleeps with quality chips and delete.
  */
 export function SleepScreen() {
-  const { data, child, isError, error, refetch } = useOverview();
+  const { data, child, localDate, isError, error, refetch } = useOverview();
   const now = useNow(1000);
   // A failure that outlives the switch between awake and sleeping (e.g. the sleep was
   // completed on another device); cleared by the next start or save.
   const [notice, setNotice] = useState<string | null>(null);
+  // Failures on one sleep, keyed by its id here so they survive the live -> completed switch
+  // and the card's confirm state; cleared by the next action on that sleep.
+  const [sleepNotices, setSleepNotices] = useState<Readonly<Record<string, SleepNotice>>>({});
+  const childId = child?.id ?? "";
+
+  function setSleepNotice(sleepId: string, next: SleepNotice | null) {
+    setSleepNotices((prev) => {
+      if (next) return { ...prev, [sleepId]: next };
+      if (!(sleepId in prev)) return prev;
+      const rest = { ...prev };
+      delete rest[sleepId];
+      return rest;
+    });
+  }
+
+  // Screen-level mutations: their callbacks outlive the cards and the wake-up form.
+  // No refetch here: the overview is refetched once the child's last quality PATCH settles.
+  const quality = useSetSleepQuality(childId, (sleepId, failure) => {
+    setSleepNotice(
+      sleepId,
+      isRetryable(failure)
+        ? { title: SLEEP_MESSAGES.qualityFailed, lines: [SLEEP_MESSAGES.qualityKept] }
+        : { title: failureMessage(failure) },
+    );
+  });
+  const remove = useDeleteSleep(childId);
+
+  async function deleteSleep(sleepId: string): Promise<boolean> {
+    try {
+      await remove.mutateAsync(sleepId);
+      return true;
+    } catch (failure) {
+      if (isRetryable(failure)) {
+        setSleepNotice(sleepId, { title: SLEEP_MESSAGES.deleteFailed, lines: [SLEEP_MESSAGES.deleteKept] });
+      } else {
+        setSleepNotice(sleepId, { title: failureMessage(failure) });
+        void refetch();
+      }
+      return false;
+    }
+  }
 
   if (!data || !child) {
     if (isError && !(error instanceof ApiError && error.status === 401)) {
@@ -65,6 +115,11 @@ export function SleepScreen() {
   }
 
   const open = data.open_sleep;
+  const today = todaysSleeps(data.sleeps, localDate);
+  // Notices on a sleep that is not shown any more (deleted on another device, or a night
+  // sleep now completed under yesterday): shown at the top until the next start or save.
+  const orphanIds = Object.keys(sleepNotices).filter((id) => id !== open?.id && !today.some((s) => s.id === id));
+  const dropOrphans = () => orphanIds.forEach((id) => setSleepNotice(id, null));
   const subline = open ? formatDayHeading(now) : awakeSubline(child.name, data.last_sleep_ended_at, now);
 
   return (
@@ -72,6 +127,9 @@ export function SleepScreen() {
       <ScreenHeader title="Søvn" subline={subline} />
       <FormBlock>
         {notice ? <Banner kind="error" title={notice} /> : null}
+        {orphanIds.map((id) => (
+          <Banner key={id} kind="error" title={sleepNotices[id].title} lines={sleepNotices[id].lines} />
+        ))}
         {open ? (
           <>
             <LiveSleepCard startedAt={open.started_at} now={now} />
@@ -81,7 +139,16 @@ export function SleepScreen() {
               childName={child.name}
               openSleep={open}
               now={now}
-              onAction={() => setNotice(null)}
+              notice={sleepNotices[open.id]}
+              onQuality={(value) => {
+                setSleepNotice(open.id, null);
+                quality.mutate({ sleepId: open.id, quality: value });
+              }}
+              onAction={() => {
+                setNotice(null);
+                setSleepNotice(open.id, null);
+                dropOrphans();
+              }}
               onGone={(message) => {
                 setNotice(message);
                 void refetch();
@@ -91,13 +158,24 @@ export function SleepScreen() {
         ) : (
           <AwakeActions
             childId={child.id}
-            onAction={() => setNotice(null)}
+            onAction={() => {
+              setNotice(null);
+              dropOrphans();
+            }}
             onFailed={(message) => {
               setNotice(message);
               void refetch();
             }}
           />
         )}
+        <TodaySleeps
+          sleeps={today}
+          sleeping={open !== null}
+          notices={sleepNotices}
+          onAction={(sleepId) => setSleepNotice(sleepId, null)}
+          onQuality={(sleepId, value) => quality.mutate({ sleepId, quality: value })}
+          onDelete={deleteSleep}
+        />
       </FormBlock>
     </>
   );

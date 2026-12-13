@@ -13,9 +13,13 @@ const sleepsPath = (childId: string) => `/children/${encodeURIComponent(childId)
 export const createSleep = (childId: string, body: SleepCreate) =>
   apiFetch<Sleep>(sleepsPath(childId), { method: "POST", body: JSON.stringify(body) });
 
-/** Complete an open sleep (`ended_at`) and/or set its quality (AD-9). */
+/** Complete an open sleep (`ended_at`) or set the quality of any sleep (AD-9). */
 export const updateSleep = (childId: string, sleepId: string, body: SleepUpdate) =>
   apiFetch<Sleep>(`${sleepsPath(childId)}/${encodeURIComponent(sleepId)}`, {
     method: "PATCH",
     body: JSON.stringify(body),
   });
+
+/** Delete a sleep. 204, also when it is already gone under an owned child. */
+export const deleteSleep = (childId: string, sleepId: string) =>
+  apiFetch<void>(`${sleepsPath(childId)}/${encodeURIComponent(sleepId)}`, { method: "DELETE" });
