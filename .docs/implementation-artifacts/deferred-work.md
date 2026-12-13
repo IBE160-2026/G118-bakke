@@ -3,3 +3,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-1-run-the-app-with-one-command.md`
   summary: Automate the grading-path smoke check (compose up, then `:3000/api/health`, `/api/nope`, `/api/docs`).
   evidence: Verification Gap review: compose order, rewrite and startup sequence are only checked by hand; planned as Playwright against compose in Story 6.1.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-2-dagsrytme-look-and-shared-controls.md`
+  summary: Add DESIGN.md frontmatter tokens for the sizes the components hard-code (header subline 14/400, chip text 13.5/500, avatar initials 18/600 and 28/600, confirm title 14/600, secondary heights 48 and 44, pressed-state mix ratios), then switch the components to them.
+  evidence: Blind Hunter review; the values come from DESIGN.md prose and the generator, but without frontmatter tokens the drift test cannot guard them.

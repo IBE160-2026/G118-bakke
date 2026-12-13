@@ -1,9 +1,13 @@
-// Placeholder until the sign-in flow (Story 1.3) and the design tokens (Story 1.2) exist.
+import { AuthShell } from "@/components/ui/layout";
+
+// Placeholder until Story 1.3 turns `/` into a redirect to /oversikt or /logg-inn.
 export default function Home() {
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 24 }}>
-      <h1>Barneloggen</h1>
-      <p>Søvn og måltider, logget på sekunder.</p>
-    </main>
+    <AuthShell>
+      <div className="flex flex-col gap-2 px-inset pt-16">
+        <h1 className="text-wordmark text-ink">Barneloggen</h1>
+        <p className="text-[14px] text-ink-sub">Søvn og måltider, logget på sekunder.</p>
+      </div>
+    </AuthShell>
   );
 }
