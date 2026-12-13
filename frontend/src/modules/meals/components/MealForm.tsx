@@ -347,9 +347,10 @@ function FoodRowInput({ row, index, nameError, amountError, placeholder, disable
           disabled={disabled}
           onChange={(e) => onChange({ ...row, name: e.target.value })}
         />
+        {/* The amount chip is a 44 px target like every other control (DESIGN.md Do; the generator draws 36). */}
         <input
           className={cn(
-            "h-9 w-16 shrink-0 rounded-amount border-[1.5px] bg-(color:--field-background-color) px-1 text-center text-[14px] text-(color:--field-text-color) tabular-nums caret-navy placeholder:text-ink-sub",
+            "h-11 w-16 shrink-0 rounded-amount border-[1.5px] bg-(color:--field-background-color) px-1 text-center text-[14px] text-(color:--field-text-color) tabular-nums caret-navy placeholder:text-ink-sub",
             "focus:outline-2 focus:outline-offset-[-2px] focus:outline-navy",
             amountError
               ? "border-transparent outline-2 outline-offset-[-2px] outline-danger focus:outline-danger"

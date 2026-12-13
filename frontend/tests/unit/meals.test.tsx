@@ -323,6 +323,9 @@ describe("Fast føde", () => {
     expect(screen.queryByRole("button", { name: "Legg til matvare" })).toBeNull();
     // Every remove control is a 44 px target.
     expect(screen.getByRole("button", { name: "Fjern matvare 20" }).className).toContain("size-11");
+    // So is every amount chip (Story 6.1: the 360 px run measured 64×36).
+    expect(input("Mengde, matvare 20").className).toContain("h-11");
+    expect(input("Mengde, matvare 20").className).not.toContain("h-9");
   });
 });
 

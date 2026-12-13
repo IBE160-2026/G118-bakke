@@ -130,7 +130,7 @@ export function DayBand({ childId, entries }: DayBandProps) {
             role="group"
             aria-label="Dagens hendelser"
             data-slot="day-band-scroller"
-            className="mt-[11px] ml-inset min-w-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative mt-[11px] ml-inset min-w-0 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <ul className="flex w-max gap-2.5 pr-inset">
               {entries.map((entry) => (

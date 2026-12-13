@@ -42,6 +42,27 @@ Med `OPENROUTER_API_KEY` i `.env` måler `(cd backend && uv run python -m app.cl
 
 Testdatabasen `barneloggen_test` lages bare når databasevolumet er nytt. Har du et eldre volum, kjør `docker compose down -v` én gang (det sletter de lokale demodataene, som uansett lages på nytt).
 
+### Testene i én kjøring
+
+Alle testene kjøres i denne rekkefølgen, fra rotmappen. Pytest trenger databasen på 5432 (dev-oppsettet), mens Playwright tester standardstakken på <http://localhost:3000> i Mock Mode.
+
+```sh
+# 1. Backend: hele pytest-pakken mot testdatabasen (TEST_DATABASE_URL, standard barneloggen_test)
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d db backend
+(cd backend && uv run pytest)
+
+# 2. Frontend: Vitest (blant annet lib/time.ts og token-drift mot DESIGN.md) og typesjekk
+(cd frontend && npm ci && npm test && npm run typecheck)
+
+# 3. Ende-til-ende: standardstakken på :3000 (vent til den svarer), så de tre brukerreisene i Playwright
+docker compose up --build -d --wait
+(cd frontend && npx playwright install chromium && npm run test:e2e)
+```
+
+Playwright kjører UJ-1 (måltid fra en setning), UJ-2 (søvn, søvn i ettertid over midnatt og en overlapp som avvises) og UJ-3 (slett fra dagsvisningen) ved 360, 390, 640 og 1280 px bredde. På hver skjerm sjekker testene at siden ikke scroller sidelengs og at alle knapper, lenker, valg og felt er minst 44×44 px, og fra 640 px at kolonnen er sentrert og høyst 640 px bred, med skjemaene på høyst 480 px. Reisene krever Mock Mode, så `OPENROUTER_API_KEY` må være tom (ikke satt i `.env`); røyktesten av `/api/health` stopper kjøringen ellers. Før hver reise kjøres `reset-demo` i `backend`-containeren, så demodataene lages på nytt. Rapporten havner i `frontend/playwright-report`.
+
+Kjører stakken et annet sted, sett `E2E_BASE_URL` (standard `http://localhost:3000`) og `E2E_COMPOSE_PROJECT` (compose-prosjektet med `backend`, standard `barneloggen`), for eksempel `E2E_BASE_URL=http://localhost:3100 E2E_COMPOSE_PROJECT=bl-e2e npm run test:e2e`. Utenfor 10:05–21:50 stiller UJ-1 nettleserklokken til 14:30 i går, fordi «klokken 10» i testsetningen ellers betyr kl. 22 (`E2E_UJ1_CLOCK=fixed` gjør det samme hele døgnet).
+
 ## Ekte bruk på Railway
 
 Ekte barnedata ligger bare på Railway. Den lokale compose-stakken har bare demodata, og den brukes også til sensur, så ekte data skal aldri dit. Railway bygger begge tjenestene fra Dockerfilene i repoet og deployer automatisk ved push til `main`. Det finnes ingen CI, så kjør testene lokalt før hver push.
