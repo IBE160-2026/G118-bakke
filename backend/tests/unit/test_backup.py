@@ -236,7 +236,7 @@ def test_parse_pg_dump_major(text, major):
     assert parse_pg_dump_major(text) == major
 
 
-@pytest.mark.parametrize(("args", "host", "port"), [(["--host", "::"], "::", 8000), (["--port", "9000"], "0.0.0.0", 9000), ([], "0.0.0.0", 8000)])
+@pytest.mark.parametrize(("args", "host", "port"), [(["--host", "127.0.0.1"], "127.0.0.1", 8000), (["--port", "9000"], "0.0.0.0", 9000), ([], "0.0.0.0", 8000)])
 def test_start_host_and_port_reach_uvicorn(monkeypatch, args, host, port):
     from app.core.config import get_settings
 
@@ -252,6 +252,47 @@ def test_start_host_and_port_reach_uvicorn(monkeypatch, args, host, port):
         get_settings.cache_clear()
     assert result.exit_code == 0, result.output
     assert (seen["app"], seen["host"], seen["port"]) == ("app.main:app", host, port)
+
+
+def test_start_on_ipv6_any_serves_one_dual_stack_socket(monkeypatch):
+    from app.core.config import get_settings
+
+    seen = {}
+
+    class FakeServer:
+        def __init__(self, config):
+            seen["app"] = config.app
+
+        def run(self, sockets):
+            seen["sockets"] = sockets
+
+    monkeypatch.setattr(cli_module, "_prepare", lambda: None)
+    monkeypatch.setattr(cli_module.uvicorn, "Server", FakeServer)
+    monkeypatch.setattr(cli_module, "dual_stack_socket", lambda port: f"socket:{port}")
+    get_settings.cache_clear()
+    try:
+        result = CliRunner().invoke(cli, ["start", "--host", "::", "--port", "8123"])
+    finally:
+        get_settings.cache_clear()
+    assert result.exit_code == 0, result.output
+    assert seen == {"app": "app.main:app", "sockets": ["socket:8123"]}
+
+
+def test_dual_stack_socket_accepts_ipv4_and_ipv6():
+    import socket
+
+    sock = cli_module.dual_stack_socket(0)
+    try:
+        port = sock.getsockname()[1]
+        assert sock.getsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY) == 0
+        for family, address in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+            with socket.socket(family, socket.SOCK_STREAM) as client:
+                client.settimeout(5)
+                client.connect((address, port))
+                conn, _ = sock.accept()
+                conn.close()
+    finally:
+        sock.close()
 
 
 def _railway(service: str) -> dict:

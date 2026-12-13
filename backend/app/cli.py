@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import shutil
+import socket
 import subprocess
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -69,12 +70,26 @@ def start(host: str | None, port: int | None) -> None:
     """Migrate, reset the demo account, then serve."""
     _prepare()
     settings = get_settings()
-    uvicorn.run(
-        "app.main:app",
-        host=host if host is not None else settings.host,
-        port=port if port is not None else settings.port,
-        access_log=False,
-    )
+    bind_host = host if host is not None else settings.host
+    bind_port = port if port is not None else settings.port
+    if bind_host == "::":
+        # asyncio binds "::" to IPv6 only; one dual-stack socket also takes IPv4 (Railway's
+        # private network is IPv6, its healthcheck and newer environments may use IPv4).
+        config = uvicorn.Config("app.main:app", access_log=False)
+        uvicorn.Server(config).run(sockets=[dual_stack_socket(bind_port)])
+        return
+    uvicorn.run("app.main:app", host=bind_host, port=bind_port, access_log=False)
+
+
+def dual_stack_socket(port: int) -> socket.socket:
+    """A listening socket on [::]:port that accepts IPv4 too (IPV6_V6ONLY off)."""
+    sock = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+    sock.bind(("::", port))
+    sock.listen(2048)
+    sock.set_inheritable(True)
+    return sock
 
 
 @cli.command()
