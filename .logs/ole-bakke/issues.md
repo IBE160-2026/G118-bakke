@@ -9,7 +9,7 @@
 - [x] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Oppdater `## Stack` i PRODUCT.md når `bmad-architecture` har valgt stack; arkitekturen skal bruke ny DESIGN.md i roten (løst 2026-12-12)
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Spesifiser bevegelsen for signaturøyeblikket (ny flis lander i dagraden)
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Design hover-, fokus- og trykk-tilstander (sidecar-CSS er syntetisert, ikke designet)
-- [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Design layout for bredde over 390 px (nettbrett/PC)
+- [x] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Design layout for bredde over 390 px (nettbrett/PC) (løst 2026-12-13 for Tier 1: bred kolonne på inntil 640 px, se [epics-og-stories](993-2026-12-13-09-21-24-epics-og-stories.md); eget design er Tier 2)
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Bytt tekstpila i «← sveip for tidligere» med et tegnet ikon
 - [ ] 2026-12-12 [impeccable-nytt-design](996-2026-12-12-18-30-17-impeccable-nytt-design.md) — Bestem om den forkastede BMad-UX-mappen `ux-G118-bakke-2026-12-03/` skal beholdes eller arkiveres
 - [x] 2026-12-12 [arkitektur-barneloggen](995-2026-12-12-21-40-58-arkitektur-barneloggen.md) — Bekreft AD-28: skal den ekte kontoen bo på en Railway-instans (anbefalt) eller lokalt med `cli backup`? (løst 2026-12-12: Railway)
