@@ -1,0 +1,494 @@
+{
+  "description": "Vague or incomplete sentences (FR-15). provider_draft deliberately invents values a careless model might fill in; expected is what the guard must leave. No case may keep a quantity or food the sentence does not state.",
+  "cases": [
+    {
+      "id": "vague-litt-banan",
+      "sentence": "Emma spiste litt banan",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "12:00",
+        "items": [
+          {
+            "name": "banan",
+            "amount": 1,
+            "unit": "stk"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "banan"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[0].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-nothing-stated",
+      "sentence": "Ga flaske",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "12:00",
+        "amount_ml": 120,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "meal_type": "bottle"
+        },
+        "missing": [
+          "time",
+          "amount_ml",
+          "bottle_subtype"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-en-stund",
+      "sentence": "Ammet en stund",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "duration_minutes": 15,
+        "side": "left"
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "meal_type": "breastfeeding"
+        },
+        "missing": [
+          "time",
+          "duration_minutes",
+          "side"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "vague-noe-frukt-invented-food",
+      "sentence": "Spiste grøt og noe frukt",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "grøt",
+            "amount": 2,
+            "unit": "ss"
+          },
+          {
+            "name": "frukt",
+            "amount": 1
+          },
+          {
+            "name": "eple",
+            "amount": 1,
+            "unit": "stk"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "grøt"
+            },
+            {
+              "name": "frukt"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[0].amount",
+          "items[1].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "invented-time",
+      "sentence": "Ammet på høyre side i 10 minutter",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "11:45",
+        "duration_minutes": 10,
+        "side": "right"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "duration_minutes": 10,
+          "side": "right"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "et-par-skiver",
+      "sentence": "Spiste et par skiver brød",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "brød",
+            "amount": 2,
+            "unit": "stk"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "brød"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[0].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "no-meal-type-evidence",
+      "sentence": "Ga melk klokka tre",
+      "meal_type_hint": null,
+      "client_local_time": "16:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "15:00",
+        "amount_ml": 100,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "time": "15:00"
+        },
+        "missing": [
+          "meal_type"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "end-time-only",
+      "sentence": "Ammet ferdig klokka 10",
+      "meal_type_hint": null,
+      "client_local_time": "10:30",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "10:00",
+        "duration_minutes": 20
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "meal_type": "breastfeeding"
+        },
+        "missing": [
+          "time",
+          "duration_minutes",
+          "side"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "invented-food-for-middag",
+      "sentence": "Spiste middag",
+      "meal_type_hint": null,
+      "client_local_time": "17:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "kylling",
+            "amount": 100,
+            "unit": "g"
+          },
+          {
+            "name": "potet",
+            "amount": 2
+          }
+        ]
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "meal_type": "solids"
+        },
+        "missing": [
+          "time",
+          "items"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bare-number-no-type",
+      "sentence": "Ga 150",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "amount_ml": 150,
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {},
+        "missing": [
+          "meal_type",
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "clock-number-is-not-amount",
+      "sentence": "Spiste banan klokka 10",
+      "meal_type_hint": null,
+      "client_local_time": "11:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "10:00",
+        "items": [
+          {
+            "name": "banan",
+            "amount": 10,
+            "unit": "g"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "10:00",
+          "items": [
+            {
+              "name": "banan"
+            }
+          ]
+        },
+        "missing": [
+          "items[0].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "invented-side",
+      "sentence": "Ammet 20 minutter på venstre",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "duration_minutes": 20,
+        "side": "both"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "duration_minutes": 20
+        },
+        "missing": [
+          "time",
+          "side"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "amount-belongs-to-other-food",
+      "sentence": "Spiste 3 ss grøt og banan",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "grøt",
+            "amount": 3,
+            "unit": "ss"
+          },
+          {
+            "name": "banan",
+            "amount": 3,
+            "unit": "ss"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "grøt",
+              "amount": 3,
+              "unit": "ss"
+            },
+            {
+              "name": "banan"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[1].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "invented-content-and-converted-amount",
+      "sentence": "Flaske med 1 dl",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "amount_ml": 120,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "meal_type": "bottle"
+        },
+        "missing": [
+          "time",
+          "amount_ml",
+          "bottle_subtype"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "two-meal-types-no-hint",
+      "sentence": "Ammet og ga flaske",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "flaske"
+          }
+        ]
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {},
+        "missing": [
+          "meal_type",
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "spoon-amount-is-not-ml",
+      "sentence": "Ga 3 ss morsmelk på flaske",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "amount_ml": 3,
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "bottle_subtype": "expressed_breast_milk"
+        },
+        "missing": [
+          "time",
+          "amount_ml"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "refused-food",
+      "sentence": "Spiste ikke banan i dag",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "banan",
+            "amount": 1
+          },
+          {
+            "name": "dag"
+          }
+        ]
+      },
+      "expected": {
+        "status": "empty",
+        "draft": {
+          "meal_type": "solids"
+        },
+        "missing": [
+          "time",
+          "items"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "provider-gave-nothing",
+      "sentence": "Hei",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": null,
+      "expected": {
+        "status": "empty",
+        "draft": {},
+        "missing": [
+          "meal_type",
+          "time"
+        ],
+        "question_ignored": false
+      }
+    }
+  ]
+}

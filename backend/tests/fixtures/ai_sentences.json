@@ -1,0 +1,931 @@
+{
+  "description": "Meal sentences per type (SM-2). provider_draft is what a correct model returns; expected is the guarded result. Story 4.2 runs the same sentences through MockProvider, and cli ai-eval through the real model, against expected. Design sentences: screens 08, 14, 15.",
+  "cases": [
+    {
+      "id": "solids-design-08",
+      "sentence": "Emma spiste en halv banan og litt havregrøt klokken 10",
+      "meal_type_hint": null,
+      "client_local_time": "14:30",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "10:00",
+        "items": [
+          {
+            "name": "banan",
+            "amount": 0.5
+          },
+          {
+            "name": "havregrøt"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "10:00",
+          "items": [
+            {
+              "name": "banan",
+              "amount": 0.5
+            },
+            {
+              "name": "havregrøt"
+            }
+          ]
+        },
+        "missing": [
+          "items[1].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-havregrot-ss",
+      "sentence": "Spiste 2 ss havregrøt klokka 8",
+      "meal_type_hint": null,
+      "client_local_time": "09:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "08:00",
+        "items": [
+          {
+            "name": "havregrøt",
+            "amount": 2,
+            "unit": "ss"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "08:00",
+          "items": [
+            {
+              "name": "havregrøt",
+              "amount": 2,
+              "unit": "ss"
+            }
+          ]
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-avokado-first",
+      "sentence": "Barnet smakte på avokado for første gang",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "avokado"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "avokado"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[0].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-two-items-units",
+      "sentence": "Spiste 50 g kyllingmiddag og 3 ss eplemos klokka 17",
+      "meal_type_hint": null,
+      "client_local_time": "18:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "17:00",
+        "items": [
+          {
+            "name": "kyllingmiddag",
+            "amount": 50,
+            "unit": "g"
+          },
+          {
+            "name": "eplemos",
+            "amount": 3,
+            "unit": "ss"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "17:00",
+          "items": [
+            {
+              "name": "kyllingmiddag",
+              "amount": 50,
+              "unit": "g"
+            },
+            {
+              "name": "eplemos",
+              "amount": 3,
+              "unit": "ss"
+            }
+          ]
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-amount-after-comma",
+      "sentence": "Middag: potetmos med gulrot, ca 1 dl, kl 16:45",
+      "meal_type_hint": null,
+      "client_local_time": "17:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "16:45",
+        "items": [
+          {
+            "name": "potetmos med gulrot",
+            "amount": 1,
+            "unit": "dl"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "16:45",
+          "items": [
+            {
+              "name": "potetmos med gulrot",
+              "amount": 1,
+              "unit": "dl"
+            }
+          ]
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-article-one-unit-not-said",
+      "sentence": "Spiste en brødskive med leverpostei",
+      "meal_type_hint": null,
+      "client_local_time": "08:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "brødskive med leverpostei",
+            "amount": 1,
+            "unit": "stk"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "brødskive med leverpostei",
+              "amount": 1
+            }
+          ]
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-definite-suffix",
+      "sentence": "Barnet spiste bananen",
+      "meal_type_hint": null,
+      "client_local_time": "10:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "banan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "banan"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[0].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-number-word-and-halvannen",
+      "sentence": "Spiste tre jordbær og halvannen dl yoghurt klokka halv tolv",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "11:30",
+        "items": [
+          {
+            "name": "jordbær",
+            "amount": 3
+          },
+          {
+            "name": "yoghurt",
+            "amount": 1.5,
+            "unit": "dl"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "11:30",
+          "items": [
+            {
+              "name": "jordbær",
+              "amount": 3
+            },
+            {
+              "name": "yoghurt",
+              "amount": 1.5,
+              "unit": "dl"
+            }
+          ]
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-neuter-definite",
+      "sentence": "Fikk smake eplet",
+      "meal_type_hint": null,
+      "client_local_time": "15:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "items": [
+          {
+            "name": "eple"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "items": [
+            {
+              "name": "eple"
+            }
+          ]
+        },
+        "missing": [
+          "time",
+          "items[0].amount"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-til-middag-not-end-time",
+      "sentence": "Spiste 100 g fiskegrateng til middag klokka 5",
+      "meal_type_hint": null,
+      "client_local_time": "18:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "17:00",
+        "items": [
+          {
+            "name": "fiskegrateng",
+            "amount": 100,
+            "unit": "g"
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "17:00",
+          "items": [
+            {
+              "name": "fiskegrateng",
+              "amount": 100,
+              "unit": "g"
+            }
+          ]
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "solids-plural",
+      "sentence": "Spiste 2 bananer kvart over ni",
+      "meal_type_hint": null,
+      "client_local_time": "10:00",
+      "provider_draft": {
+        "meal_type": "solids",
+        "time": "09:15",
+        "items": [
+          {
+            "name": "banan",
+            "amount": 2
+          }
+        ]
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "solids",
+          "time": "09:15",
+          "items": [
+            {
+              "name": "banan",
+              "amount": 2
+            }
+          ]
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-design-14",
+      "sentence": "Ammet på venstre side i et kvarter",
+      "meal_type_hint": null,
+      "client_local_time": "14:30",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "duration_minutes": 15,
+        "side": "left"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "duration_minutes": 15,
+          "side": "left"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-right-20-at-7",
+      "sentence": "Ammet høyre side i 20 minutter klokka 7",
+      "meal_type_hint": null,
+      "client_local_time": "08:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "07:00",
+        "duration_minutes": 20,
+        "side": "right"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "07:00",
+          "duration_minutes": 20,
+          "side": "right"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-both-halvtime",
+      "sentence": "Amming begge sider fra klokka halv seks, en halvtime",
+      "meal_type_hint": null,
+      "client_local_time": "07:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "05:30",
+        "duration_minutes": 30,
+        "side": "both"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "05:30",
+          "duration_minutes": 30,
+          "side": "both"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-ti-minutter",
+      "sentence": "Ammet venstre i ti minutter",
+      "meal_type_hint": null,
+      "client_local_time": "10:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "duration_minutes": 10,
+        "side": "left"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "duration_minutes": 10,
+          "side": "left"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-tre-kvarter-12h-pm",
+      "sentence": "Ammet i tre kvarter på høyre bryst kvart over fire",
+      "meal_type_hint": null,
+      "client_local_time": "17:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "04:15",
+        "duration_minutes": 45,
+        "side": "right"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "16:15",
+          "duration_minutes": 45,
+          "side": "right"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-explicit-24h",
+      "sentence": "Ammet klokken 14:10 i 25 min, venstre side",
+      "meal_type_hint": null,
+      "client_local_time": "15:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "14:10",
+        "duration_minutes": 25,
+        "side": "left"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "14:10",
+          "duration_minutes": 25,
+          "side": "left"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-halvannen-time",
+      "sentence": "Amming, høyre, halvannen time",
+      "meal_type_hint": null,
+      "client_local_time": "21:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "duration_minutes": 90,
+        "side": "right"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "duration_minutes": 90,
+          "side": "right"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-duration-only",
+      "sentence": "Ammet i 12 minutter",
+      "meal_type_hint": null,
+      "client_local_time": "03:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "duration_minutes": 12
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "duration_minutes": 12
+        },
+        "missing": [
+          "time",
+          "side"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-both-at-22",
+      "sentence": "Ammet på begge sider i et kvarter klokka 22",
+      "meal_type_hint": null,
+      "client_local_time": "23:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "22:00",
+        "duration_minutes": 15,
+        "side": "both"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "22:00",
+          "duration_minutes": 15,
+          "side": "both"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-kl-dot",
+      "sentence": "Ammet venstre side kl. 6 i 15 min",
+      "meal_type_hint": null,
+      "client_local_time": "06:40",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "06:00",
+        "duration_minutes": 15,
+        "side": "left"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "06:00",
+          "duration_minutes": 15,
+          "side": "left"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-ti-over-halv",
+      "sentence": "Ammet ti over halv tre i 20 minutter på høyre side",
+      "meal_type_hint": null,
+      "client_local_time": "15:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "time": "14:40",
+        "duration_minutes": 20,
+        "side": "right"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "time": "14:40",
+          "duration_minutes": 20,
+          "side": "right"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "breastfeeding-side-only",
+      "sentence": "Ammet på venstre side",
+      "meal_type_hint": null,
+      "client_local_time": "12:00",
+      "provider_draft": {
+        "meal_type": "breastfeeding",
+        "side": "left"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "breastfeeding",
+          "side": "left"
+        },
+        "missing": [
+          "time",
+          "duration_minutes"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-design-15",
+      "sentence": "Ga 150 ml morsmelk klokka tre",
+      "meal_type_hint": null,
+      "client_local_time": "16:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "15:00",
+        "amount_ml": 150,
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "15:00",
+          "amount_ml": 150,
+          "bottle_subtype": "expressed_breast_milk"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-formula-at-6",
+      "sentence": "Flaske med 120 ml morsmelkerstatning klokka 6",
+      "meal_type_hint": null,
+      "client_local_time": "07:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "06:00",
+        "amount_ml": 120,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "06:00",
+          "amount_ml": 120,
+          "bottle_subtype": "formula"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-no-time",
+      "sentence": "Hun fikk 90 ml morsmelk på flaske",
+      "meal_type_hint": null,
+      "client_local_time": "11:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "amount_ml": 90,
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "amount_ml": 90,
+          "bottle_subtype": "expressed_breast_milk"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-dl-to-ml-kvart-pa",
+      "sentence": "Ga flaske, 1,5 dl MME, kvart på åtte",
+      "meal_type_hint": null,
+      "client_local_time": "08:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "07:45",
+        "amount_ml": 150,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "07:45",
+          "amount_ml": 150,
+          "bottle_subtype": "formula"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-no-content",
+      "sentence": "Flaske 200 ml klokken 19:30",
+      "meal_type_hint": null,
+      "client_local_time": "20:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "19:30",
+        "amount_ml": 200
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "19:30",
+          "amount_ml": 200
+        },
+        "missing": [
+          "bottle_subtype"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-number-words",
+      "sentence": "Ga hundre og femti milliliter morsmelkerstatning",
+      "meal_type_hint": null,
+      "client_local_time": "13:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "amount_ml": 150,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "amount_ml": 150,
+          "bottle_subtype": "formula"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-no-amount-halv",
+      "sentence": "Flaske med morsmelk halv ti",
+      "meal_type_hint": null,
+      "client_local_time": "10:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "09:30",
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "09:30",
+          "bottle_subtype": "expressed_breast_milk"
+        },
+        "missing": [
+          "amount_ml"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-late-evening",
+      "sentence": "Ga 60 ml pumpet morsmelk på flaske klokka 23",
+      "meal_type_hint": null,
+      "client_local_time": "23:30",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "23:00",
+        "amount_ml": 60,
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "23:00",
+          "amount_ml": 60,
+          "bottle_subtype": "expressed_breast_milk"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-erstatning",
+      "sentence": "Tåteflaske med 100 ml erstatning",
+      "meal_type_hint": null,
+      "client_local_time": "05:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "amount_ml": 100,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "amount_ml": 100,
+          "bottle_subtype": "formula"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-end-time-is-missing",
+      "sentence": "Flaske med 180 ml morsmelkerstatning, ferdig klokka 12",
+      "meal_type_hint": null,
+      "client_local_time": "12:30",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "12:00",
+        "amount_ml": 180,
+        "bottle_subtype": "formula"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "amount_ml": 180,
+          "bottle_subtype": "formula"
+        },
+        "missing": [
+          "time"
+        ],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-to-dl-pm",
+      "sentence": "Ga to dl morsmelk klokka fem",
+      "meal_type_hint": null,
+      "client_local_time": "18:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "05:00",
+        "amount_ml": 200,
+        "bottle_subtype": "expressed_breast_milk"
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "17:00",
+          "amount_ml": 200,
+          "bottle_subtype": "expressed_breast_milk"
+        },
+        "missing": [],
+        "question_ignored": false
+      }
+    },
+    {
+      "id": "bottle-hint-only",
+      "sentence": "120 ml klokka 4",
+      "meal_type_hint": "bottle",
+      "client_local_time": "05:00",
+      "provider_draft": {
+        "meal_type": "bottle",
+        "time": "04:00",
+        "amount_ml": 120
+      },
+      "expected": {
+        "status": "ok",
+        "draft": {
+          "meal_type": "bottle",
+          "time": "04:00",
+          "amount_ml": 120
+        },
+        "missing": [
+          "bottle_subtype"
+        ],
+        "question_ignored": false
+      }
+    }
+  ]
+}
