@@ -40,3 +40,7 @@
 - [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Ved Railway-utrullingen (6.3): sjekk at grensen per IP for registrering ser klientens adresse bak Railways proxy (siste `X-Forwarded-For`); ellers gjelder bare den globale grensen på 50/time (løst 2026-12-13)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Railway deployer ikke ved push (repoet ligger i en organisasjon uten admin-tilgang): kjør `railway up backend|frontend --path-as-root --service …` etter endringer
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Postgres har en offentlig TCP-proxy for backup; slå den av mellom backupene hvis ønskelig (`railway tcp-proxy delete`)
+- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Mål SM-1 (logging på under 10 s med én hånd) med stoppeklokke på telefonen og skriv resultatet i README (retrospektiv, tiltak 5)
+- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bestem om demokontoen på Railway skal være skrivbar for alle (retrospektiv, tiltak 6)
+- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Legg regelen «kjør Playwright før push for UI-endringer» inn i CLAUDE.md (retrospektiv, tiltak 2)
+- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Avklar om det finnes en del 2 av mappen (rapport/refleksjon) og hva sensorveiledningen krever
