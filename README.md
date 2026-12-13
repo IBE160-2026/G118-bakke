@@ -2,66 +2,152 @@
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
-Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
+Repoet inneholder gruppens applikasjon, **Barneloggen**, og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
 
 ## Medlemmer
 
 - Ole Christian Risa Bakke
 
-## Kjør lokalt
+## Barneloggen
 
-Det eneste du trenger er Docker. Ingen `.env`, nøkler eller kontoer.
+Barneloggen er en logg for søvn og måltider for et lite barn, laget for mobilen. Du starter og avslutter søvn med ett trykk, logger måltider for hånd eller fra én setning («Emma spiste en halv banan»), og ser dagen og de siste sju dagene på Oversikt. Frontend er Next.js, backend er FastAPI, og databasen er PostgreSQL. Lokalt kjører alt i Docker med demodata; den ekte, daglige bruken går på Railway (se [Ekte bruk på Railway](#ekte-bruk-på-railway)).
+
+- **KI-en gir aldri medisinske råd.** Den lager bare et utkast av måltidet du beskriver, med det setningen sier og ingenting mer. Er setningen bare et spørsmål, får du ett fast svar: «Barneloggen beskriver bare det du logger, og gir ikke råd.» Har setningen både et måltid og et spørsmål, får du utkastet av måltidet med linjen «Utkastet viser bare måltidet du skrev om.» Utkastet lagres aldri før du har sjekket det og trykket «Lagre måltid».
+- **Demodataene er oppdiktet.** Demobarnet «Emma» og de fire ukene med søvn og måltider lages av en generator ved hver oppstart. Ingen ekte barnedata finnes i repoet eller i den lokale stakken.
+
+## For sensor: fra klone til KI-utkast
+
+Du trenger bare Docker (Docker Desktop eller Docker Engine med Compose). Ingen `.env`, nøkler eller kontoer.
 
 ```sh
+git clone https://github.com/IBE160-2026/G118-bakke.git
+cd G118-bakke
 docker compose up --build
 ```
 
-Åpne <http://localhost:3000>. API-dokumentasjonen ligger på <http://localhost:3000/api/docs>.
-Uten `OPENROUTER_API_KEY` kjører KI-utkastene i Mock Mode. Alle variablene står i `.env.example`.
+Første bygg tar noen minutter (`docker compose up` uten `--build` bygger også første gang, men bruker et gammelt bygg senere). Frontend starter først når backend svarer på helsesjekken. Når loggen viser `✓ Ready` fra `frontend-1`:
 
-### Utvikling
+1. Åpne <http://localhost:3000>.
+2. Trykk **«Prøv demo»**. Du er logget inn som demokontoen og ser Oversikt for Emma.
+3. Trykk **«Skriv en setning»**, skriv for eksempel `Emma spiste en halv banan og litt mango`, og trykk **«Lag utkast»**. Du får et utkast fra Mock Mode med banan ½ og mango, der mengden for mango mangler.
 
-Alle kommandoene kjøres fra rotmappen til repoet.
+Stakken har tre tjenester (`db`, `backend`, `frontend`), og bare frontend publiserer en port. API-et nås gjennom den: <http://localhost:3000/api/health> og dokumentasjonen på <http://localhost:3000/api/docs>. Er port 3000 opptatt, bruk en annen: `FRONTEND_PORT=3100 docker compose up --build` og åpne <http://localhost:3100>.
+
+Stopp med Ctrl+C. `docker compose down -v` sletter containerne og databasen (demodataene lages på nytt ved neste oppstart).
+
+## Demomanus (ca. tre minutter)
+
+Backend kjører `reset-demo` ved hver oppstart. For å starte på nytt uten å starte stakken på nytt: `docker compose exec backend python -m app.cli reset-demo`, og last siden på nytt. Manuset er automatisert i `frontend/tests/e2e/demo-script.spec.ts` (se [Testene i én kjøring](#testene-i-én-kjøring)).
+
+1. **Innlogging.** Åpne <http://localhost:3000> og trykk «Prøv demo». Oversikt viser dagsbåndet «I dag» med dagens hendelser som fliser, og de seks dagene før som rader på en klokkeakse.
+2. **Søvn.** Gå til fanen «Søvn» og trykk «Start søvn». Kortet «Sover nå» teller minuttene. Velg «Rolig» og trykk «Lagre oppvåkning». Søvnen havner i listen over dagens søvn.
+3. **Måltid fra en setning.** Gå til «Oversikt», trykk «Skriv en setning», skriv `Emma spiste en halv banan og litt mango` og trykk «Lag utkast». Utkastet viser «Fast føde · ikke lagret ennå», tiden er nå, banan har ½, og mengden for mango er merket med «?» fordi setningen ikke sier den. Skriv `2 ss` og trykk «Lagre måltid». Måltidet lander som en ny flis i dagsbåndet.
+4. **Matkatalog.** Gå til «Mat». Under «Matkatalog» står mango øverst, merket «Ny» og logget «1 gang». Katalogen viser hver matvare med datoen den ble smakt første gang.
+5. **Oversikt.** Gå til «Oversikt». Trykk på raden for i går for å se dagen hendelse for hendelse, og gå «Tilbake».
+6. **Slett i dagsvisningen.** Trykk på overskriften «I dag» i dagsbåndet. Den åpner dagens dagsvisning. Trykk søppelbøtta på måltidet du nettopp logget, og bekreft med «Slett». Måltidet er borte fra dagen, fra dagsbåndet og etter at siden lastes på nytt.
+
+Setningen har ingen klokkeslett, så måltidet havner på dagens dato uansett når manuset kjøres, og mango finnes ikke i demodataene, så den vises som ny i katalogen. Siden måltidet slettes til slutt, står bare demosøvnen igjen etter manuset.
+
+## KI-utkast: Mock Mode og OpenRouter
+
+- **Mock Mode** (standard): uten `OPENROUTER_API_KEY` lager backend utkastene selv, med samme ordliste og regler som vakten. Det er deterministisk, går ikke ut på nettet og koster ingenting. Sensor og testene bruker alltid Mock Mode.
+- **OpenRouter**: med `OPENROUTER_API_KEY` satt kaller backend modellen i `OPENROUTER_MODEL` gjennom OpenRouter, med null datalagring hos leverandøren (`zdr`, `data_collection: deny`). Nøkkelen brukes bare på serveren og når aldri nettleseren. Svaret går gjennom den samme vakten, som fjerner alt setningen ikke sier. Svarer modellen ikke, eller svarer den feil, viser appen «Fikk ikke laget utkast nå» og lar deg fylle ut feltene selv, med setningen din synlig.
+- <http://localhost:3000/api/health> viser hvilken modus som kjører: `{"status":"ok","ai_mode":"mock","model":null}`.
+
+Standardmodellen `mistralai/mistral-small-2603` er en antakelse til `ai-eval` har bestått mot den (Story 6.4).
+
+## Utvikling
+
+Alle kommandoene kjøres fra rotmappen til repoet. Du trenger Docker, [uv](https://docs.astral.sh/uv/) (Python 3.14) og Node.js 26.
+
+Dev-oppsettet bruker tilleggsfila `docker-compose.dev.yml`: databasen publiseres på 5432, backend publiseres på 8000 og kjører `cli dev` med auto-reload av `backend/app`, og Next kjører på verten.
 
 ```sh
 # Database (5432) og backend med auto-reload (8000)
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up db backend
 
-# Frontend på verten, http://localhost:3000
+# Frontend på verten, http://localhost:3000 (API_INTERNAL_URL er da http://localhost:8000)
 (cd frontend && npm ci && npm run dev)
 
-# Tester
-(cd backend && uv run pytest)          # mot barneloggen_test
-(cd frontend && npm test && npm run typecheck)
-
-# Regenerer API-typene etter en endring i backend-skjemaene (backend må kjøre)
+# Regenerer API-typene (frontend/src/lib/api/schema.d.ts) etter en endring i backend-skjemaene.
+# Backend må kjøre; skriptet leser API_INTERNAL_URL, standard http://localhost:8000.
 (cd frontend && npm run gen:api)
 ```
 
-Med `OPENROUTER_API_KEY` i `.env` måler `(cd backend && uv run python -m app.cli ai-eval)` den ekte modellen på testsetningene i `backend/tests/fixtures`. Den skriver ut poeng per måltidstype og resultatet for de uklare setningene og spørsmålene, og avslutter med feilkode når en type får under 8 av 10, eller når en uklar setning eller et spørsmål ikke består. Hver kjøring sender minst 66 forespørsler, én om gangen, til OpenRouter (en ugyldig modellrespons gir ett nytt forsøk).
+Kjører standardstakken allerede på port 3000, stopp den først (`docker compose down`), eller bruk `npm run dev -- -p 3001`.
 
-Testdatabasen `barneloggen_test` lages bare når databasevolumet er nytt. Har du et eldre volum, kjør `docker compose down -v` én gang (det sletter de lokale demodataene, som uansett lages på nytt).
+Testdatabasen `barneloggen_test` lages av `db/init` bare når databasevolumet er nytt. Har du et eldre volum, kjør `docker compose down -v` én gang (det sletter de lokale demodataene, som uansett lages på nytt).
 
 ### Testene i én kjøring
 
 Alle testene kjøres i denne rekkefølgen, fra rotmappen. Pytest trenger databasen på 5432 (dev-oppsettet), mens Playwright tester standardstakken på <http://localhost:3000> i Mock Mode.
 
 ```sh
-# 1. Backend: hele pytest-pakken mot testdatabasen (TEST_DATABASE_URL, standard barneloggen_test)
+# 1. Backend: hele pytest-pakken mot testdatabasen
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d db backend
 (cd backend && uv run pytest)
 
 # 2. Frontend: Vitest (blant annet lib/time.ts og token-drift mot DESIGN.md) og typesjekk
 (cd frontend && npm ci && npm test && npm run typecheck)
 
-# 3. Ende-til-ende: standardstakken på :3000 (vent til den svarer), så de tre brukerreisene i Playwright
+# 3. Ende-til-ende: standardstakken på :3000 (vent til den svarer), så Playwright
 docker compose up --build -d --wait
 (cd frontend && npx playwright install chromium && npm run test:e2e)
 ```
 
-Playwright kjører UJ-1 (måltid fra en setning), UJ-2 (søvn, søvn i ettertid over midnatt og en overlapp som avvises) og UJ-3 (slett fra dagsvisningen) ved 360, 390, 640 og 1280 px bredde. På hver skjerm sjekker testene at siden ikke scroller sidelengs og at alle knapper, lenker, valg og felt er minst 44×44 px, og fra 640 px at kolonnen er sentrert og høyst 640 px bred, med skjemaene på høyst 480 px. Reisene krever Mock Mode, så `OPENROUTER_API_KEY` må være tom (ikke satt i `.env`); røyktesten av `/api/health` stopper kjøringen ellers. Før hver reise kjøres `reset-demo` i `backend`-containeren, så demodataene lages på nytt. Rapporten havner i `frontend/playwright-report`.
+Pytest bruker `TEST_DATABASE_URL`, standard `postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/barneloggen_test`. Hver test kjører i en transaksjon som rulles tilbake, og migreringene kjøres én gang per kjøring. Vil du bruke en annen database, sett variabelen i skallet, for eksempel `TEST_DATABASE_URL=postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/min_test uv run pytest` (databasen må finnes; `test_db_smoke` forventer navnet `barneloggen_test`). Én fil: `uv run pytest tests/api/test_foods.py`.
 
-Kjører stakken et annet sted, sett `E2E_BASE_URL` (standard `http://localhost:3000`) og `E2E_COMPOSE_PROJECT` (compose-prosjektet med `backend`, standard `barneloggen`), for eksempel `E2E_BASE_URL=http://localhost:3100 E2E_COMPOSE_PROJECT=bl-e2e npm run test:e2e`. Utenfor 10:05–21:50 stiller UJ-1 nettleserklokken til 14:30 i går, fordi «klokken 10» i testsetningen ellers betyr kl. 22 (`E2E_UJ1_CLOCK=fixed` gjør det samme hele døgnet).
+Playwright kjører en røyktest av API-et gjennom frontend, demomanuset over (ved 390 px) og de tre brukerreisene UJ-1 (måltid fra en setning), UJ-2 (søvn, søvn i ettertid over midnatt og en overlapp som avvises) og UJ-3 (slett fra dagsvisningen) ved 360, 390, 640 og 1280 px bredde. På hver skjerm sjekker testene at siden ikke scroller sidelengs og at alle knapper, lenker, valg og felt er minst 44×44 px, og fra 640 px at kolonnen er sentrert og høyst 640 px bred, med skjemaene på høyst 480 px. Testene krever Mock Mode, så `OPENROUTER_API_KEY` må være tom (ikke satt i `.env`); røyktesten av `/api/health` stopper kjøringen ellers. Før hver test kjøres `reset-demo` i `backend`-containeren, så demodataene lages på nytt. Rapporten havner i `frontend/playwright-report`. Bare demomanuset: `npm run test:e2e -- --project=demo-script`.
+
+Playwright leser disse variablene fra skallet (ikke fra `.env`):
+
+| Variabel | Standard | Betydning |
+| --- | --- | --- |
+| `E2E_BASE_URL` | `http://localhost:3000` | Der stakkens frontend svarer. |
+| `E2E_COMPOSE_PROJECT` | `barneloggen` | Compose-prosjektet med `backend`, der `reset-demo` kjøres. |
+| `E2E_UJ1_CLOCK` | (tom) | `fixed` stiller UJ-1s nettleserklokke til 14:30 i går hele døgnet. Uten den skjer det bare utenfor 10:05–21:50, fordi «klokken 10» i testsetningen ellers betyr kl. 22. |
+
+En egen stakk ved siden av den vanlige, for eksempel på port 3100:
+
+```sh
+FRONTEND_PORT=3100 docker compose -p bl-e2e up --build -d --wait
+(cd frontend && E2E_BASE_URL=http://localhost:3100 E2E_COMPOSE_PROJECT=bl-e2e npm run test:e2e)
+docker compose -p bl-e2e down -v --rmi local
+```
+
+## Kommandolinjen
+
+Backend har én kommandolinje, `python -m app.cli <kommando>`. På verten kjøres den fra `backend/` med `uv run python -m app.cli …`, og i stakken med `docker compose exec backend python -m app.cli …`. `--help` etter en kommando viser valgene.
+
+| Kommando | Hva den gjør |
+| --- | --- |
+| `start [--host H] [--port P]` | Kjører migreringene (`alembic upgrade head`), så `reset-demo`, så uvicorn. Dette er containerens startkommando. Standard er `HOST` og `PORT`; Railway bruker `--host ::`. |
+| `dev` | Som `start`, men med auto-reload av `backend/app`. Brukes av dev-oppsettet. |
+| `reset-demo` | Sletter og lager demokontoens data på nytt: demobarnet Emma og fire uker med søvn og måltider. Ekte kontoer røres aldri. |
+| `create-user [--email E] [--password P]` | Lager en ekte konto. Spør etter e-post og passord (minst 8 tegn, to ganger) når valgene mangler. Det finnes ingen registrering i appen. |
+| `ai-eval [--fixtures MAPPE]` | Måler den ekte modellen på testsetningene i `backend/tests/fixtures` gjennom den samme vakten. Krever `OPENROUTER_API_KEY`. Skriver ut poeng per måltidstype og resultatet for de uklare setningene og spørsmålene, og avslutter med feilkode når en type får under 8 av 10, eller når en uklar setning eller et spørsmål ikke består. Hver kjøring sender minst 66 forespørsler, én om gangen, til OpenRouter (en ugyldig modellrespons gir ett nytt forsøk). |
+| `backup [--database-url URL] [--out-dir MAPPE]` | Tar en `pg_dump` av Railway-databasen til en fil utenfor repoet. URL-en leses fra `DATABASE_PUBLIC_URL` i skallet. Se [Backup](#7-backup). |
+
+## Miljøvariabler
+
+`docker compose up` trenger ingen `.env`: alle variablene har en lokal standardverdi. Kopier `.env.example` til `.env` bare for å overstyre noe, og commit aldri `.env`. Backend på verten (dev, pytest og kommandolinjen) leser `.env` i rotmappen. Compose leser den samme fila, men sender bare videre det `docker-compose.yml` ber om: `APP_ENV`, `JWT_SECRET`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `OPENROUTER_*`, `AI_TIMEOUT_SECONDS`, `DEMO_TZ`, `POSTGRES_*` (som compose også bygger containerens `DATABASE_URL` av), `API_INTERNAL_URL` (bare ved bygg) og `FRONTEND_PORT`. Etter en endring: `docker compose up --build`.
+
+| Variabel | Standard | Betydning |
+| --- | --- | --- |
+| `APP_ENV` | `local` | `local` eller `production`. Utenfor `local` må `JWT_SECRET` være satt, og sesjonskapselen blir `Secure`. |
+| `JWT_SECRET` | en offentlig verdi for lokal bruk | Nøkkelen som signerer sesjonen (HS256). Utenfor `local`: minst 32 byte og ikke standardverdien, ellers nekter backend å starte. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `43200` | Hvor lenge en innlogging varer (30 dager). |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `barneloggen` | Brukeren, passordet og databasen til `db`-tjenesten. Compose bygger backendens `DATABASE_URL` av dem. |
+| `DATABASE_URL` | `postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/barneloggen` | Databasen backend bruker når den kjører på verten. `postgres://` og `postgresql://` skrives om til `postgresql+asyncpg://`. |
+| `TEST_DATABASE_URL` | `…/barneloggen_test` | Databasen pytest bruker. |
+| `DATABASE_PUBLIC_URL` | (ingen) | Bare for `backup`, og bare i skallet, aldri i `.env`: den offentlige adressen til Railway-databasen. |
+| `OPENROUTER_API_KEY` | (tom) | Tom gir Mock Mode. Satt gir ekte KI-utkast gjennom OpenRouter. |
+| `OPENROUTER_MODEL` | `mistralai/mistral-small-2603` | Modellen OpenRouter kaller. |
+| `AI_TIMEOUT_SECONDS` | `10` | Hvor lenge backend venter på modellen før den gir deg skjemaet i stedet. |
+| `DEMO_TZ` | `Europe/Oslo` | Tidssonen demodataene lages i. |
+| `HOST`, `PORT` | `0.0.0.0`, `8000` | Adressen og porten backend lytter på (i compose alltid disse). |
+| `API_INTERNAL_URL` | `http://backend:8000` i compose, `http://localhost:8000` under `npm run dev` | Der Next sender `/api/*`. Bestemmes når frontend bygges (build-argument), og brukes også av `npm run gen:api`. |
+| `FRONTEND_PORT` | `3000` | Porten frontend publiseres på i compose. |
 
 ## Ekte bruk på Railway
 
