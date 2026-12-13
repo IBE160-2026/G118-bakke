@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   ageLabel,
   dayKey,
+  atLocalTime,
   elapsedMinutes,
   formatClock,
   formatDate,
   formatDayHeading,
   formatDuration,
   formatNbDate,
+  isIsoDate,
   localToday,
   msUntilNextLocalMidnight,
   parseNbDate,
@@ -329,5 +331,42 @@ describe("resolveLoggedSleep", () => {
   it("is null when a time is not a clock time", () => {
     expect(resolveLoggedSleep("", "03:15", now)).toBeNull();
     expect(resolveLoggedSleep("22:40", "25:00", now, "2026-12-10")).toBeNull();
+  });
+});
+
+describe("isIsoDate", () => {
+  it.each(["2026-12-10", "2024-02-29", "1999-01-01"])("%s is a date", (text) => {
+    expect(isIsoDate(text)).toBe(true);
+  });
+
+  it.each(["", null, undefined, "2026-02-29", "2026-13-01", "2026-12-00", "2026-12-1", "10.12.2026", "2026-12-10T08:00", " 2026-12-10", "0099-01-01", "1899-12-31"])(
+    "%j is not a date",
+    (text) => {
+      expect(isIsoDate(text)).toBe(false);
+    },
+  );
+});
+
+describe("atLocalTime", () => {
+  it("is the local instant at that clock time on that day", () => {
+    expect(atLocalTime("2026-12-10", "08:00")).toEqual(new Date(2026, 11, 10, 8, 0));
+    expect(atLocalTime("2026-12-10", "8:05")).toEqual(new Date(2026, 11, 10, 8, 5));
+    expect(atLocalTime("2026-12-10", "23:59:00")?.toISOString()).toBe("2026-12-10T22:59:00.000Z");
+  });
+
+  it("follows DST: summer time is UTC+2, a skipped wall time moves forward", () => {
+    expect(atLocalTime("2026-07-01", "12:00")?.toISOString()).toBe("2026-07-01T10:00:00.000Z");
+    // Europe/Oslo springs forward at 02:00 on 29 March 2026.
+    expect(atLocalTime("2026-03-29", "02:30")?.toISOString()).toBe("2026-03-29T01:30:00.000Z");
+  });
+
+  it.each([
+    ["2026-02-30", "08:00"],
+    ["2026-12-10", "24:00"],
+    ["2026-12-10", "08:60"],
+    ["2026-12-10", ""],
+    ["2026-12-10", "8"],
+  ])("is null for %s %s", (date, hhmm) => {
+    expect(atLocalTime(date, hhmm)).toBeNull();
   });
 });
