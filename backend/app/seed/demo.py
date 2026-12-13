@@ -1,11 +1,11 @@
 """Demo seed (AD-17).
 
 ``reset_demo`` makes sure the single demo user exists, deletes the demo user's children
-(child-owned rows such as sleeps follow by FK cascade), creates the fictional demo child
-again and writes about four weeks of generated sleep for it (``seed.generator``), all in
-one transaction. Real Accounts are never touched. The seed is the one documented writer
-across slices, and it writes through each slice's service, so every sleep passes the sleep
-service's rules and its ``overlaps()`` check.
+(child-owned rows such as sleeps, meals and meal items follow by FK cascade) and then the
+demo user's foods, creates the fictional demo child again and writes about four weeks of
+generated sleep for it (``seed.generator``), all in one transaction. Real Accounts are never
+touched. The seed is the one documented writer across slices, and it writes through each
+slice's service, so every sleep passes the sleep service's rules and its ``overlaps()`` check.
 """
 
 import logging
@@ -20,6 +20,7 @@ from app.modules.children import service as children_service
 from app.modules.children.schemas import ChildCreate
 from app.modules.identity import service as identity_service
 from app.modules.identity.models import User
+from app.modules.meals import service as meals_service
 from app.modules.sleep import service as sleep_service
 from app.modules.sleep.schemas import SleepCreate
 from app.seed.generator import generate_demo_sleeps
@@ -51,6 +52,8 @@ async def reset_demo_in(session: AsyncSession, now: datetime | None = None) -> U
     now = now if now is not None else datetime.now(UTC)
     demo = await identity_service.ensure_demo_user(session)
     await children_service.delete_all_for_user(session, demo.id)
+    # After the children: their meal items reference the foods.
+    await meals_service.delete_all_foods_for_user(session, demo.id)
     birth_date = demo_today(now) - timedelta(days=DEMO_CHILD_AGE_DAYS)
     child = await children_service.create_child(
         session, demo.id, ChildCreate(name=DEMO_CHILD_NAME, birth_date=birth_date)

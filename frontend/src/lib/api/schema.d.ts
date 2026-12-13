@@ -183,6 +183,40 @@ export interface paths {
         patch: operations["update_sleep_api_children__child_id__sleeps__id__patch"];
         trace?: never;
     };
+    "/api/children/{child_id}/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Meal */
+        post: operations["create_meal_api_children__child_id__meals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/children/{child_id}/meals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Meal */
+        delete: operations["delete_meal_api_children__child_id__meals__id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/children/{child_id}/overview": {
         parameters: {
             query?: never;
@@ -204,6 +238,63 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BottleCreate */
+        BottleCreate: {
+            /**
+             * Id
+             * @description Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry.
+             */
+            id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When the meal started: ISO-8601 date-time with an offset.
+             */
+            started_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            meal_type: "bottle";
+            /** Amount Ml */
+            amount_ml: number;
+            /**
+             * Bottle Subtype
+             * @enum {string}
+             */
+            bottle_subtype: "expressed_breast_milk" | "formula";
+        };
+        /** BreastfeedingCreate */
+        BreastfeedingCreate: {
+            /**
+             * Id
+             * @description Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry.
+             */
+            id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When the meal started: ISO-8601 date-time with an offset.
+             */
+            started_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            meal_type: "breastfeeding";
+            /**
+             * Ended At
+             * @description Send exactly one of ended_at and duration_minutes.
+             */
+            ended_at?: string | null;
+            /**
+             * Duration Minutes
+             * @description Send exactly one of ended_at and duration_minutes.
+             */
+            duration_minutes?: number | null;
+            /** Side */
+            side?: ("left" | "right" | "both") | null;
+        };
         /** ChildCreate */
         ChildCreate: {
             /**
@@ -395,6 +486,90 @@ export interface components {
             items: components["schemas"]["DraftItem"][];
         };
         /**
+         * MealItemCreate
+         * @description One food by name, never by id; an unknown name becomes a new food (AD-11).
+         */
+        MealItemCreate: {
+            /**
+             * Name
+             * @description 1–80 characters after trimming.
+             */
+            name: string;
+            /**
+             * Amount
+             * @description Required when unit is set.
+             */
+            amount?: number | null;
+            /** Unit */
+            unit?: ("ml" | "g" | "dl" | "ss" | "ts" | "stk") | null;
+        };
+        /** MealItemResponse */
+        MealItemResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /**
+             * Name
+             * @description The food's display name (its first spelling).
+             */
+            name: string;
+            /** Amount */
+            amount: number | null;
+            /** Unit */
+            unit: ("ml" | "g" | "dl" | "ss" | "ts" | "stk") | null;
+            /**
+             * First For Child
+             * @description True for the child's first item of this food, by (started_at, meal id, item id).
+             */
+            first_for_child: boolean;
+        };
+        /**
+         * MealResponse
+         * @description One meal; type fields of the other types are null, ``items`` is empty unless solids.
+         */
+        MealResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Meal Type
+             * @enum {string}
+             */
+            meal_type: "breastfeeding" | "bottle" | "solids";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Duration Minutes
+             * @description Whole minutes, floored; breastfeeding only.
+             */
+            duration_minutes: number | null;
+            /** Side */
+            side: ("left" | "right" | "both") | null;
+            /** Amount Ml */
+            amount_ml: number | null;
+            /** Bottle Subtype */
+            bottle_subtype: ("expressed_breast_milk" | "formula") | null;
+            /**
+             * Items
+             * @description In the order they were sent.
+             */
+            items: components["schemas"]["MealItemResponse"][];
+        };
+        /**
          * OverviewResponse
          * @description One shared read of the day and week (AD-25). Instants are UTC with ``Z``.
          */
@@ -408,7 +583,7 @@ export interface components {
             last_sleep_ended_at: string | null;
             /**
              * Last Meal Started At
-             * @description Always null until meals exist (Epic 3).
+             * @description Latest start of any meal, regardless of the window.
              */
             last_meal_started_at: string | null;
             /**
@@ -418,9 +593,9 @@ export interface components {
             sleeps: components["schemas"]["SleepResponse"][];
             /**
              * Meals
-             * @description Always empty until meals exist (Epic 3).
+             * @description Meals with from <= started_at < to, ordered by (started_at, id); items in the order sent.
              */
-            meals: unknown[];
+            meals: components["schemas"]["MealResponse"][];
         };
         /**
          * Quality
@@ -480,6 +655,27 @@ export interface components {
              */
             ended_at?: string;
             quality?: components["schemas"]["Quality"];
+        };
+        /** SolidsCreate */
+        SolidsCreate: {
+            /**
+             * Id
+             * @description Client-generated id for an idempotent retry (AD-26). Reuse only for an unchanged retry.
+             */
+            id?: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             * @description When the meal started: ISO-8601 date-time with an offset.
+             */
+            started_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            meal_type: "solids";
+            /** Items */
+            items: components["schemas"]["MealItemCreate"][];
         };
     };
     responses: never;
@@ -898,6 +1094,80 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SleepResponse"];
                 };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create_meal_api_children__child_id__meals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreastfeedingCreate"] | components["schemas"]["BottleCreate"] | components["schemas"]["SolidsCreate"];
+            };
+        };
+        responses: {
+            /** @description Retry of a stored meal (AD-26) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealResponse"];
+                };
+            };
+            /** @description Error envelope */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete_meal_api_children__child_id__meals__id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                child_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error envelope */
             default: {
