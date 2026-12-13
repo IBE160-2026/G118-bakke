@@ -1,6 +1,6 @@
-import { ScreenHeader } from "@/components/ui/screen-header";
+import { SleepScreen } from "@/modules/sleep/components/SleepScreen";
 
-// Placeholder until the story that builds this tab.
+// Screens 19 (awake) and 05 (sleeping): start a sleep and record the wake-up (Story 2.3).
 export default function Page() {
-  return <ScreenHeader title="Søvn" subline="Søvnloggen kommer her." />;
+  return <SleepScreen />;
 }

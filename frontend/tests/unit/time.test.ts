@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ageLabel,
   dayKey,
+  elapsedMinutes,
   formatClock,
   formatDate,
   formatDayHeading,
@@ -10,6 +11,7 @@ import {
   localToday,
   msUntilNextLocalMidnight,
   parseNbDate,
+  resolveDraftTime,
   sevenDayWindow,
 } from "@/lib/time";
 
@@ -198,5 +200,62 @@ describe("msUntilNextLocalMidnight", () => {
   it("is 23 h and 25 h across the DST days", () => {
     expect(msUntilNextLocalMidnight(new Date(2026, 2, 29, 0, 0))).toBe(23 * 3_600_000);
     expect(msUntilNextLocalMidnight(new Date(2026, 9, 25, 0, 0))).toBe(25 * 3_600_000);
+  });
+});
+
+describe("elapsedMinutes", () => {
+  it("floors to whole minutes and never goes negative", () => {
+    const start = new Date(2026, 11, 12, 13, 5).toISOString();
+    expect(elapsedMinutes(start, new Date(2026, 11, 12, 14, 30, 59))).toBe(85);
+    expect(elapsedMinutes(start, new Date(2026, 11, 12, 14, 31))).toBe(86);
+    expect(elapsedMinutes(start, new Date(2026, 11, 12, 13, 0))).toBe(0);
+    expect(elapsedMinutes("ikke en tid", new Date())).toBe(0);
+  });
+});
+
+describe("resolveDraftTime", () => {
+  const iso = (d: Date | null) => d?.toISOString() ?? null;
+
+  it("is today's time when it has passed (cross-midnight wake-up)", () => {
+    const now = new Date(2026, 11, 13, 7, 10, 30);
+    expect(resolveDraftTime("03:15", now)).toEqual(new Date(2026, 11, 13, 3, 15));
+    // The sleep started 22:40 the evening before: 4 t 35 min.
+    expect(elapsedMinutes(new Date(2026, 11, 12, 22, 40).toISOString(), resolveDraftTime("03:15", now)!)).toBe(275);
+  });
+
+  it("is yesterday's time when today's is later than now", () => {
+    expect(resolveDraftTime("07:30", new Date(2026, 11, 13, 7, 10))).toEqual(new Date(2026, 11, 12, 7, 30));
+  });
+
+  it("includes the current minute (hh:mm:00 at or before now)", () => {
+    expect(resolveDraftTime("07:10", new Date(2026, 11, 13, 7, 10, 0))).toEqual(new Date(2026, 11, 13, 7, 10));
+    expect(resolveDraftTime("07:10", new Date(2026, 11, 13, 7, 10, 59))).toEqual(new Date(2026, 11, 13, 7, 10));
+    expect(resolveDraftTime("07:11", new Date(2026, 11, 13, 7, 10, 59))).toEqual(new Date(2026, 11, 12, 7, 11));
+  });
+
+  it("crosses month and year boundaries", () => {
+    expect(resolveDraftTime("23:50", new Date(2027, 0, 1, 0, 10))).toEqual(new Date(2026, 11, 31, 23, 50));
+    expect(resolveDraftTime("7:05", new Date(2026, 11, 13, 9, 0))).toEqual(new Date(2026, 11, 13, 7, 5));
+  });
+
+  it("takes the later of two equal wall times on the DST fall-back day once both have passed", () => {
+    // 25 October 2026: 02:00-02:59 happens at UTC+2 (00:xxZ) and again at UTC+1 (01:xxZ).
+    expect(iso(resolveDraftTime("02:30", new Date("2026-10-25T02:00:00Z")))).toBe("2026-10-25T01:30:00.000Z");
+    // Only the first 02:30 has passed.
+    expect(iso(resolveDraftTime("02:30", new Date("2026-10-25T00:45:00Z")))).toBe("2026-10-25T00:30:00.000Z");
+    expect(iso(resolveDraftTime("02:30", new Date("2026-10-25T01:15:00Z")))).toBe("2026-10-25T00:30:00.000Z");
+    // The next night, yesterday's later 02:30.
+    expect(iso(resolveDraftTime("02:30", new Date("2026-10-26T00:00:00Z")))).toBe("2026-10-25T01:30:00.000Z");
+  });
+
+  it("moves a wall time skipped by spring-forward on by the gap", () => {
+    // 29 March 2026: 02:00-02:59 does not exist; 02:30 becomes 03:30 (01:30Z).
+    expect(iso(resolveDraftTime("02:30", new Date(2026, 2, 29, 5, 0)))).toBe("2026-03-29T01:30:00.000Z");
+    expect(iso(resolveDraftTime("01:30", new Date(2026, 2, 29, 5, 0)))).toBe("2026-03-29T00:30:00.000Z");
+    expect(iso(resolveDraftTime("03:30", new Date(2026, 2, 29, 5, 0)))).toBe("2026-03-29T01:30:00.000Z");
+  });
+
+  it.each(["", " ", "24:00", "12:60", "7:5", "0730", "12.30", "12:30:15", "abc", "-1:00"])("%j is not a time", (text) => {
+    expect(resolveDraftTime(text, new Date(2026, 11, 13, 7, 10))).toBeNull();
   });
 });

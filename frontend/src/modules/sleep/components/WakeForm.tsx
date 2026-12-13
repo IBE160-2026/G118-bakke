@@ -1,0 +1,145 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { Banner } from "@/components/ui/banner";
+import { PrimaryButton } from "@/components/ui/button";
+import { ChoiceChips } from "@/components/ui/choice-chips";
+import { Field } from "@/components/ui/field";
+import { ApiError } from "@/lib/api/client";
+import { formatClock, resolveDraftTime } from "@/lib/time";
+import type { Quality, Sleep, SleepUpdate } from "../api";
+import { useEndSleep } from "../hooks";
+import { failureMessage, isRetryable, QUALITY_OPTIONS, SLEEP_MESSAGES } from "../messages";
+
+export type WakeFormProps = {
+  childId: string;
+  childName: string;
+  openSleep: Sleep;
+  now: Date;
+  /** A save was tapped: clear an earlier screen message. */
+  onAction: () => void;
+  /** The sleep was completed or deleted on another device: show `message` and refetch. */
+  onGone: (message: string) => void;
+};
+
+/**
+ * "Våknet kl." (follows the clock until edited), the quality chips and "Lagre oppvåkning".
+ * An untouched field saves the exact instant of the tap; an edited one the latest such
+ * clock time at or before now (also across midnight). A network failure freezes the field
+ * at the sent time and turns the primary into "Prøv igjen", which resends the identical
+ * body until the parent edits something.
+ */
+export function WakeForm({ childId, childName, openSleep, now, onAction, onGone }: WakeFormProps) {
+  const end = useEndSleep(childId, openSleep.id);
+  const [edited, setEdited] = useState<string | null>(null);
+  // Only the parent's own pick: a quality changed on another device shows through until then.
+  const [picked, setPicked] = useState<Quality | null>(null);
+  const [sentEndedAt, setSentEndedAt] = useState<string | null>(null);
+  const [retryBody, setRetryBody] = useState<SleepUpdate | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  // isPending reaches the render a tick later; a fast double tap must not send twice.
+  const inFlight = useRef(false);
+
+  function clearOutcome() {
+    setRetryBody(null);
+    setFieldError(null);
+    setMessage(null);
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (inFlight.current || end.isPending) return;
+    onAction();
+    let body: SleepUpdate;
+    if (retryBody) {
+      body = retryBody;
+    } else {
+      let endedAt: string;
+      if (edited !== null) {
+        const at = resolveDraftTime(edited, new Date());
+        if (!at) {
+          setFieldError(SLEEP_MESSAGES.wakeMissing(childName));
+          setMessage(null);
+          return;
+        }
+        endedAt = at.toISOString();
+      } else {
+        endedAt = sentEndedAt ?? new Date().toISOString();
+      }
+      body = { ended_at: endedAt };
+      if (picked !== null && picked !== openSleep.quality) body.quality = picked;
+    }
+    setFieldError(null);
+    setMessage(null);
+    inFlight.current = true;
+    end.mutate(body, {
+      onSettled: () => {
+        inFlight.current = false;
+      },
+      onError: (error) => {
+        if (isRetryable(error)) {
+          setRetryBody(body);
+          setSentEndedAt(body.ended_at ?? null);
+          return;
+        }
+        setRetryBody(null);
+        const code = error instanceof ApiError ? error.code : null;
+        if (code === "sleep_already_completed" || code === "not_found") onGone(failureMessage(error));
+        else if (error instanceof ApiError && error.status === 422) setFieldError(failureMessage(error));
+        else setMessage(failureMessage(error));
+      },
+    });
+  }
+
+  const shown = edited ?? formatClock(sentEndedAt ?? now.toISOString());
+  const followsClock = edited === null && sentEndedAt === null;
+
+  return (
+    <form className="flex flex-col gap-stack pt-4" onSubmit={onSubmit} noValidate aria-busy={end.isPending || undefined}>
+      {retryBody?.ended_at ? (
+        <Banner
+          kind="error"
+          title={SLEEP_MESSAGES.wakeFailed}
+          lines={[SLEEP_MESSAGES.wakeKept(formatClock(retryBody.ended_at)), SLEEP_MESSAGES.retryHint]}
+        />
+      ) : null}
+      {message ? <Banner kind="error" title={message} /> : null}
+      <Field
+        label="Våknet kl."
+        type="time"
+        name="ended_at"
+        value={shown}
+        onFocus={() => {
+          // Tapped into: stop following the clock so the value does not move under the parent.
+          if (followsClock) setEdited(shown);
+        }}
+        onChange={(e) => {
+          setEdited(e.target.value);
+          setSentEndedAt(null);
+          clearOutcome();
+        }}
+        note={followsClock ? SLEEP_MESSAGES.setToNow : undefined}
+        error={fieldError ?? undefined}
+        className="tabular-nums"
+      />
+      <ChoiceChips
+        label="Hvordan var søvnen?"
+        options={QUALITY_OPTIONS}
+        value={picked ?? openSleep.quality}
+        onChange={(value) => {
+          setPicked(value);
+          clearOutcome();
+        }}
+        role="sleep"
+        name="quality"
+        className="pt-3"
+      />
+      <div className="flex flex-col gap-2 pt-4">
+        <PrimaryButton type="submit" icon={retryBody ? "retry" : "sun"} disabled={end.isPending}>
+          {retryBody ? "Prøv igjen" : "Lagre oppvåkning"}
+        </PrimaryButton>
+      </div>
+    </form>
+  );
+}
