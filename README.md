@@ -16,6 +16,12 @@ Barneloggen er en logg for søvn og måltider for et lite barn, laget for mobile
 - **Demodataene er oppdiktet.** Demobarnet «Emma» og de fire ukene med søvn og måltider lages av en generator ved hver oppstart. Ingen ekte barnedata finnes i repoet eller i den lokale stakken.
 - **Kontoer.** «Prøv demo» trenger ingen konto. En egen, ekte konto oppretter du i appen: «Opprett konto» under innloggingen fører til `/registrer` (e-post, passord på minst 8 tegn, gjentatt), og etterpå er du logget inn og legger til barnet. Registreringen er åpen for alle som når adressen. Den begrenses til 10 forsøk i timen per IP-adresse (IPv6 per /64) og 50 i timen totalt, i minnet til backend; en omstart av backend nullstiller grensene. IP-adressen er den siste i `X-Forwarded-For`. Lokalt finnes ingen proxy foran Next, så der deler alle nettlesere én grense, og en klient kan sette overskriften selv; den totale grensen holder uansett. På Railway er grensen per IP bare så god som adressen Railways proxy legger til, og det er ikke sjekket. Kontoer kan fortsatt lages med `create-user` på kommandolinjen (se [Kommandolinjen](#kommandolinjen)), med de samme reglene.
 
+## For sensor: appen på nett
+
+Barneloggen kjører på Railway: **<https://frontend-production-b16ff4c0.up.railway.app>**
+
+Trykk **«Prøv demo»** for å se appen med demodata, uten konto. Der bruker «Skriv en setning» den ekte modellen (`mistralai/mistral-small-2603` via OpenRouter); lokalt brukes Mock Mode. Demokontoen deles av alle som trykker «Prøv demo», og den lages på nytt ved hver deploy. Du kan også opprette en egen konto med «Opprett konto». Bruk aldri ekte data om et barn i demoen.
+
 ## For sensor: fra klone til KI-utkast
 
 Du trenger bare Docker (Docker Desktop eller Docker Engine med Compose). Ingen `.env`, nøkler eller kontoer.
