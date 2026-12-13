@@ -958,6 +958,7 @@ So that I see the day at a glance and log the next thing in seconds.
 **And** earlier tiles are clipped at the left edge, the band scrolls horizontally inside itself with the hint "sveip for tidligere" (drawn back-chevron, UX-GAP4), and the page itself never scrolls horizontally at 360 px
 **And** from a 640 px viewport the band spans the full 640 px column and shows more tiles, while the primary action and the add row stay in the centred block of up to 480 px (UX-GAP3)
 **And** the heading "I dag" is a link (with a chevron) to today's day view `/oversikt/{today}`, so a mistake logged today can be deleted (added 2026-12-13, user-approved)
+**And** with a mouse or trackpad (`pointer: fine`, the grader's laptop) the hint is replaced by "tidligere" and "nyere" buttons (44 px tall) that page the band by its width less one tile and are disabled at either end; a touch screen keeps "sveip for tidligere" (added 2026-12-13, user request)
 
 **Given** the "Legg til" row
 **When** I tap Amming, Flaske or Fast føde

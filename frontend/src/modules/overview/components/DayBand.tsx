@@ -58,6 +58,18 @@ function useLandingIds(childId: string, ids: string[]): ReadonlySet<string> {
 
 // --- The band ------------------------------------------------------------------------------
 
+/** One tile (94 px) plus the 10 px gap. */
+const TILE_STEP = 104;
+
+/** The paging buttons: quiet caption text on a 44 px tall hit area inside the 24 px row. */
+const PAGE_BUTTON =
+  "-my-2.5 inline-flex h-11 items-center gap-0.5 rounded-mini px-1.5 text-caption text-ink-sub hover:text-ink active:bg-quiet-lilac disabled:cursor-default disabled:opacity-45 disabled:hover:text-ink-sub";
+
+/** Whether the band is scrolled to its oldest (start) or newest (end) tile; 1 px of slack. */
+function scrollEdges(el: HTMLElement): { start: boolean; end: boolean } {
+  return { start: el.scrollLeft <= 1, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 };
+}
+
 export type DayBandProps = {
   childId: string;
   /** Today's entries in time order (todayEntries). */
@@ -69,16 +81,20 @@ export type DayBandProps = {
 /**
  * The white day band "I dag" (generator `s_oversikt`, `s_tom`): full-bleed and 176 px tall,
  * the heading at the 24 px inset, and the tiles in a list that scrolls inside the band (never
- * the page), clipped at the 24 px inset and scrolled to the newest on the right. "sveip for
- * tidligere" shows only when the tiles overflow. With no entries: two dashed slots. The
+ * the page), clipped at the 24 px inset and scrolled to the newest on the right. When the tiles
+ * overflow, a touch screen shows "sveip for tidligere"; a mouse or trackpad (`pointer: fine`,
+ * e.g. the grader's laptop) gets "tidligere" and "nyere" buttons instead, which page the band
+ * and are disabled at either end. With no entries: two dashed slots. The
  * heading links to today's day view (`/oversikt/{dato}`), the in-app way to delete a mistake
  * logged today; its hit area is 44 px tall (`h-11`, not padding around the text's line box,
  * which came to 43 px) without growing the 24 px heading row.
  */
 export function DayBand({ childId, entries, day }: DayBandProps) {
   const headingId = useId();
+  const scrollerId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
+  const [edges, setEdges] = useState({ start: true, end: true });
   const ids = entries.map((e) => e.id);
   const landing = useLandingIds(childId, ids);
   const newest = ids[ids.length - 1] ?? "";
@@ -96,7 +112,10 @@ export function DayBand({ childId, entries, day }: DayBandProps) {
       setOverflows(false);
       return;
     }
-    const measure = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
+    const measure = () => {
+      setOverflows(el.scrollWidth > el.clientWidth + 1);
+      setEdges(scrollEdges(el));
+    };
     measure();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(el);
@@ -106,6 +125,19 @@ export function DayBand({ childId, entries, day }: DayBandProps) {
       window.removeEventListener("resize", measure);
     };
   }, [ids.length]);
+
+  // Paging for a mouse: one band width less one tile, so the last tile seen stays in view.
+  const page = (direction: -1 | 1) => {
+    const el = scroller.current;
+    if (!el) return;
+    const left = Math.max(0, Math.min(el.scrollLeft + direction * Math.max(el.clientWidth - TILE_STEP, TILE_STEP), el.scrollWidth - el.clientWidth));
+    const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof el.scrollTo === "function") el.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+    else {
+      el.scrollLeft = left;
+      setEdges(scrollEdges(el));
+    }
+  };
 
   return (
     <FullWidth className="bg-surface">
@@ -122,10 +154,27 @@ export function DayBand({ childId, entries, day }: DayBandProps) {
             </Link>
           </h2>
           {overflows ? (
-            <p className="flex items-center gap-0.5 text-caption text-ink-sub">
-              <Pictogram name="back" size={14} />
-              sveip for tidligere
-            </p>
+            <>
+              <p className="flex items-center gap-0.5 text-caption text-ink-sub pointer-fine:hidden">
+                <Pictogram name="back" size={14} />
+                sveip for tidligere
+              </p>
+              <div
+                role="group"
+                aria-label="Bla i dagens hendelser"
+                data-slot="day-band-paging"
+                className="hidden items-center gap-1 pointer-fine:flex"
+              >
+                <button type="button" aria-controls={scrollerId} disabled={edges.start} onClick={() => page(-1)} className={PAGE_BUTTON}>
+                  <Pictogram name="back" size={14} />
+                  tidligere
+                </button>
+                <button type="button" aria-controls={scrollerId} disabled={edges.end} onClick={() => page(1)} className={PAGE_BUTTON}>
+                  nyere
+                  <Pictogram name="chevron" size={14} />
+                </button>
+              </div>
+            </>
           ) : null}
         </div>
         {entries.length === 0 ? (
@@ -140,6 +189,8 @@ export function DayBand({ childId, entries, day }: DayBandProps) {
         ) : (
           <div
             ref={scroller}
+            id={scrollerId}
+            onScroll={(e) => setEdges(scrollEdges(e.currentTarget))}
             tabIndex={0}
             role="group"
             aria-label="Dagens hendelser"

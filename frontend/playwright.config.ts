@@ -79,6 +79,13 @@ export default defineConfig({
       testMatch: /new-child-retry\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
+    // The "I dag" band with a mouse (laptop) and with touch: buttons versus the swipe hint.
+    {
+      name: "day-band-mouse",
+      dependencies: ["grading-path"],
+      testMatch: /day-band-mouse\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
     {
       name: "wide-1280",
       dependencies: ["grading-path"],

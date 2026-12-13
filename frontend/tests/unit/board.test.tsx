@@ -370,6 +370,53 @@ describe("many tiles", () => {
     expect(hint.textContent).not.toContain("←");
   });
 
+  it("gives a mouse 'tidligere' and 'nyere' buttons that page the band, disabled at either end", async () => {
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset.slot === "day-band-scroller" ? 100 * tiles().length : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset.slot === "day-band-scroller" ? 342 : 0;
+      },
+    });
+    server.state = screen02;
+    await loadedBoard();
+    const list = document.querySelector<HTMLElement>('[data-slot="day-band-scroller"]')!;
+    // jsdom does not clamp: put the band where a browser leaves it, at the newest tile.
+    list.scrollLeft = 258;
+    fireEvent.scroll(list);
+
+    // Touch keeps the swipe hint; a fine pointer (mouse, trackpad) gets the buttons instead.
+    expect(screen.getByText("sveip for tidligere").className).toEqual(expect.stringContaining("pointer-fine:hidden"));
+    const paging = screen.getByRole("group", { name: "Bla i dagens hendelser" });
+    expect(paging.className).toEqual(expect.stringContaining("hidden"));
+    expect(paging.className).toEqual(expect.stringContaining("pointer-fine:flex"));
+    const earlier = within(paging).getByRole("button", { name: "tidligere" }) as HTMLButtonElement;
+    const later = within(paging).getByRole("button", { name: "nyere" }) as HTMLButtonElement;
+    expect(earlier.getAttribute("aria-controls")).toBe(list.id);
+    expect(later.getAttribute("aria-controls")).toBe(list.id);
+    for (const button of [earlier, later]) expect(button.className).toEqual(expect.stringContaining("h-11"));
+    await waitFor(() => expect(later.disabled).toBe(true));
+    expect(earlier.disabled).toBe(false);
+
+    // A page is the band width less one tile (342 - 104), clamped at both ends.
+    fireEvent.click(earlier);
+    expect(list.scrollLeft).toBe(20);
+    expect(later.disabled).toBe(false);
+    fireEvent.click(earlier);
+    expect(list.scrollLeft).toBe(0);
+    expect(earlier.disabled).toBe(true);
+    fireEvent.click(later);
+    expect(list.scrollLeft).toBe(238);
+    fireEvent.click(later);
+    expect(list.scrollLeft).toBe(258);
+    expect(later.disabled).toBe(true);
+  });
+
   it("scrolls to a tile added at the end, but not to one inserted mid-list", async () => {
     Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
       configurable: true,
@@ -407,6 +454,7 @@ describe("many tiles", () => {
     await loadedBoard();
     expect(tiles()).toHaveLength(1);
     expect(screen.queryByText("sveip for tidligere")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Bla i dagens hendelser" })).toBeNull();
   });
 });
 
