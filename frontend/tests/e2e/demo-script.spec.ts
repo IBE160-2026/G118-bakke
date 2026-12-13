@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { checkBoard, checkScreen, daysBefore, expectMockMode, resetDemo, signInDemo } from "./support";
 
 // The README's demo script (Story 6.2, SM-5), step for step on a fresh `reset-demo`: log in,
-// a sleep, a meal from a sentence, the food catalog, the overview, and that meal deleted again
+// a sleep, a meal from a sentence, the food catalog, the overview, a diaper change on the Bleie
+// tab, and that meal deleted again
 // from today's day view through the "I dag" link. No error may show on the way: no uncaught
 // page error, no 5xx from the API, and no 4xx once signed in (before that, the session check
 // answers 401 by design). The sentence has no clock time, so the meal lands "now"
@@ -11,14 +12,15 @@ import { checkBoard, checkScreen, daysBefore, expectMockMode, resetDemo, signInD
 const SENTENCE = "Emma spiste en halv banan og litt mango";
 const MEALS_POST = /\/api\/children\/[^/]+\/meals$/;
 const SLEEPS_POST = /\/api\/children\/[^/]+\/sleeps$/;
+const DIAPERS_POST = /\/api\/children\/[^/]+\/diapers$/;
 
 test.beforeEach(() => resetDemo());
 
-async function openTab(page: Page, name: "Oversikt" | "Søvn" | "Mat") {
+async function openTab(page: Page, name: "Oversikt" | "Søvn" | "Mat" | "Bleie") {
   await page.getByRole("navigation", { name: "Hovedmeny" }).getByRole("link", { name }).click();
 }
 
-test("demo script: login, sleep, meal by sentence, catalog, overview, delete from today", async ({ page }) => {
+test("demo script: login, sleep, meal by sentence, catalog, overview, diaper, delete from today", async ({ page }) => {
   const problems: string[] = [];
   let signedIn = false;
   page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
@@ -111,7 +113,26 @@ test("demo script: login, sleep, meal by sentence, catalog, overview, delete fro
   await page.getByRole("link", { name: "Tilbake" }).click();
   await expect(page).toHaveURL(/\/oversikt$/);
 
-  // 6. "I dag" opens today's day view; delete the demo meal there with the inline confirmation.
+  // 6. Bleie: "Nytt bleieskift" → Skitten, Gul, Myk → "Lagre bleieskift"; back on the tab, the
+  // card "Siste bleie" shows the new change.
+  await openTab(page, "Bleie");
+  await expect(page).toHaveURL(/\/bleier$/);
+  await page.getByRole("link", { name: "Nytt bleieskift" }).click();
+  const chip = (group: string, label: string) =>
+    page.getByRole("radiogroup", { name: group, exact: true }).locator("label", { hasText: new RegExp(`^${label}$`) });
+  await chip("Type", "Skitten").click();
+  await chip("Farge", "Gul").click();
+  await chip("Konsistens", "Myk").click();
+  await checkScreen(page, "bleier/ny with Skitten");
+  const diaperSaved = page.waitForResponse((r) => r.request().method() === "POST" && DIAPERS_POST.test(new URL(r.url()).pathname));
+  await page.getByRole("button", { name: "Lagre bleieskift" }).click();
+  expect((await diaperSaved).status()).toBe(201);
+  await expect(page).toHaveURL(/\/bleier$/);
+  await expect(page.locator('[data-slot="last-diaper"]')).toContainText("Skitten ·");
+  await checkScreen(page, "bleier after the demo diaper");
+  await openTab(page, "Oversikt");
+
+  // 7. "I dag" opens today's day view; delete the demo meal there with the inline confirmation.
   const tilesBefore = await solidsTiles.count();
   await band.getByRole("link", { name: "I dag" }).click();
   await expect(page).toHaveURL(new RegExp(`/oversikt/${today}$`));

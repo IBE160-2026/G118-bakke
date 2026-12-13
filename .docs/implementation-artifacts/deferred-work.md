@@ -119,3 +119,11 @@
 - source_spec: `.docs/implementation-artifacts/spec-retro-4-announce-field-errors.md`
   summary: Link the draft's "Mangler" notes under «Side» and «Innhold» on `/mat/ny` to their choice groups (`aria-describedby`), so the note is read when focus lands on the group.
   evidence: Retro action 4 build review; carried over from Story 4.4, the notes are plain text beside the choices.
+
+- source_spec: `.docs/implementation-artifacts/spec-7-3-the-bleie-role-in-dagsrytme.md`
+  summary: Bring `.impeccable/design.json` in line with root `DESIGN.md` (the Lemon Bleie pair, the droplet mark, the five-tab bar and the 2×2 add row), e.g. with `/impeccable document`.
+  evidence: Story 7.3 and 7.4/7.5 build reports; DESIGN.md was updated by hand, the Impeccable sidecar was not.
+
+- source_spec: `.docs/implementation-artifacts/spec-7-4-7-5-diapers-frontend.md`
+  summary: The week legend with five roles fits on one line at 360 px with about 4 px to spare; below 360 px whole items wrap to a second line.
+  evidence: Story 7.5 build report and screenshot `b-360-oversikt.png`; 360 px is the smallest width NFR2 requires.
