@@ -33,5 +33,5 @@
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Start Story 6.2 (README og veien for sensor)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Rull ut til Railway etter sjekklisten i README «Ekte bruk på Railway» (Story 6.3; risiko: `--host ::` er bare IPv6)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Kjør `ai-eval` med OpenRouter-nøkkelen i `.env` (Story 6.4)
-- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bekreft de strengere evalueringsreglene i `ai-eval` (Story 4.3) og regelen for markering av felt ved overlapp (Story 2.5)
-- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Gi appen en vei inn til dagens dagsvisning, for eksempel ved at «I dag» lenker til `/oversikt/{i dag}`
+- [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bekreft de strengere evalueringsreglene i `ai-eval` (Story 4.3) og regelen for markering av felt ved overlapp (Story 2.5) (løst 2026-12-13)
+- [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Gi appen en vei inn til dagens dagsvisning, for eksempel ved at «I dag» lenker til `/oversikt/{i dag}` (løst 2026-12-13)
