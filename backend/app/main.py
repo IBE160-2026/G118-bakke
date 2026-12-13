@@ -10,6 +10,7 @@ from app.modules.ai_draft.router import router as ai_draft_router
 from app.modules.children.router import router as children_router
 from app.modules.health.router import router as health_router
 from app.modules.identity.router import router as identity_router
+from app.modules.sleep.router import router as sleep_router
 
 
 @asynccontextmanager
@@ -37,6 +38,7 @@ def create_app() -> FastAPI:
     app.include_router(identity_router)
     app.include_router(children_router)
     app.include_router(ai_draft_router)
+    app.include_router(sleep_router)
     return app
 
 

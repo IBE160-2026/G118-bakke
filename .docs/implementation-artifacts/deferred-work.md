@@ -22,3 +22,11 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-4-add-the-first-child.md`
   summary: Make child creation retry-safe (client_id per AD-26) so 'Prøv igjen' after a lost reply cannot create a second child.
   evidence: Story 1.4 build note; AD-26 currently covers only sleeps and meals, and the app keeps using the earliest child.
+
+- source_spec: `.docs/implementation-artifacts/spec-2-1-sleep-entries-that-can-never-overlap.md`
+  summary: Add a migration round-trip test (downgrade to the previous revision and upgrade to head, on an isolated database) covering 0001-0003.
+  evidence: Verification Gap and Blind Hunter review; no test calls `alembic downgrade`, so a broken `downgrade()` (e.g. 0003 dropping `sleep_entries`) would only surface on a manual rollback. Checked by hand in Story 2.1.
+
+- source_spec: `.docs/implementation-artifacts/spec-2-1-sleep-entries-that-can-never-overlap.md`
+  summary: Type the error envelope's `details` (e.g. a `SleepConflictDetails {id, started_at, ended_at}` model) so `schema.d.ts` describes `details.conflict` and Story 2.5 needs no hand-written type (AD-4).
+  evidence: Blind Hunter review; `ErrorBody.details` is `dict[str, Any]` since Story 1.1, so the generated client has no type for the `sleep_overlap` conflict.
