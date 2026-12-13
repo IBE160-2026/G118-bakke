@@ -9,12 +9,12 @@ afterEach(cleanup);
 describe("pictograms", () => {
   const required = [
     "moon", "sun", "breast", "bottle", "spoon", "pen", "mic", "plus", "check", "x", "trash",
-    "clock", "retry", "alert", "info", "back", "chevron", "overview", "profile",
+    "clock", "retry", "alert", "info", "back", "chevron", "overview", "profile", "diaper",
   ];
 
   it("has every required glyph", () => {
     expect(Object.keys(PICTOGRAM_PATHS).sort()).toEqual([...required].sort());
-    expect(ROLE_PICTOGRAM).toEqual({ sleep: "moon", breastfeeding: "breast", bottle: "bottle", solids: "spoon" });
+    expect(ROLE_PICTOGRAM).toEqual({ sleep: "moon", breastfeeding: "breast", bottle: "bottle", solids: "spoon", diaper: "diaper" });
   });
 
   it("draws line icons on a 24 grid in currentColor with a constant visual stroke", () => {

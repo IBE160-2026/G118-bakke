@@ -8,7 +8,7 @@ const nav = vi.hoisted(() => ({ pathname: "/oversikt" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname, useRouter: () => ({ back: vi.fn() }) }));
 
 import { AppShell, AuthShell, FormBlock, FullWidth } from "@/components/ui/layout";
-import { activeTab, hidesTabBar } from "@/components/ui/tab-bar";
+import { activeTab, hidesTabBar, TABS } from "@/components/ui/tab-bar";
 
 afterEach(cleanup);
 
@@ -20,6 +20,9 @@ describe("tab bar", () => {
     ["/oversikt/2026-12-11", "/oversikt"],
     ["/sovn/ny", "/sovn"],
     ["/mat/ny", "/mat"],
+    ["/bleier", "/bleier"],
+    ["/bleier/ny", "/bleier"],
+    ["/bleierx", null],
     ["/profil", "/profil"],
     ["/matkatalog", null],
     ["/barn/ny", null],
@@ -27,7 +30,17 @@ describe("tab bar", () => {
     expect(activeTab(path)).toBe(tab);
   });
 
-  it("shows four items with the active one marked, inside a 640 px row", () => {
+  it("has five tabs in the order Oversikt, Søvn, Mat, Bleie, Profil (Story 7.3)", () => {
+    expect(TABS.map((t) => [t.label, t.href, t.icon])).toEqual([
+      ["Oversikt", "/oversikt", "overview"],
+      ["Søvn", "/sovn", "moon"],
+      ["Mat", "/mat", "spoon"],
+      ["Bleie", "/bleier", "diaper"],
+      ["Profil", "/profil", "profile"],
+    ]);
+  });
+
+  it("shows five items with the active one marked, inside a 640 px row", () => {
     nav.pathname = "/sovn/ny";
     render(<AppShell>innhold</AppShell>);
     const bar = screen.getByRole("navigation", { name: "Hovedmeny" });
@@ -35,7 +48,8 @@ describe("tab bar", () => {
       expect.arrayContaining(["fixed", "inset-x-0", "bottom-0", "bg-(color:--tab-bar-background-color)", "border-t", "border-line"]),
     );
     const links = screen.getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Oversikt", "Søvn", "Mat", "Profil"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Oversikt", "Søvn", "Mat", "Bleie", "Profil"]);
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/oversikt", "/sovn", "/mat", "/bleier", "/profil"]);
     const active = screen.getByRole("link", { current: "page" });
     expect(active.textContent).toBe("Søvn");
     expect(classes(active)).toEqual(expect.arrayContaining(["text-(color:--tab-item-active-text-color)", "font-semibold"]));
@@ -43,7 +57,7 @@ describe("tab bar", () => {
       expect.arrayContaining(["bg-(color:--tab-item-active-background-color)", "w-(--tab-item-active-width)", "h-(--tab-item-active-height)"]),
     );
     expect(classes(screen.getByRole("link", { name: "Mat" }))).toContain("text-(color:--tab-bar-text-color)");
-    expect(classes(bar.querySelector("ul")!)).toEqual(expect.arrayContaining(["max-w-160", "mx-auto", "h-(--tab-bar-height)"]));
+    expect(classes(bar.querySelector("ul")!)).toEqual(expect.arrayContaining(["max-w-160", "mx-auto", "h-(--tab-bar-height)", "grid-cols-5"]));
     // The column leaves room for the fixed bar.
     expect(screen.getByRole("main").className).toContain("--tab-bar-height");
   });
@@ -103,7 +117,7 @@ describe("design rules in source", () => {
   it("keeps role colours inside the role map (Roles Only Rule)", () => {
     // Any utility prefix or variable reference to a role token, outside the role map and
     // the token declarations.
-    const roleToken = /(?:sleep|breast|bottle|solids)-(?:fill|ink)\b/;
+    const roleToken = /(?:sleep|breast|bottle|solids|diaper)-(?:fill|ink)\b/;
     const allowed = ["components/ui/roles.ts", "app/globals.css"];
     const offenders = files.filter((f) => !allowed.some((a) => f.path.endsWith(a)) && roleToken.test(f.text));
     expect(offenders.map((f) => f.path)).toEqual([]);

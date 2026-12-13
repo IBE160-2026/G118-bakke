@@ -10,6 +10,9 @@ export const PICTOGRAM_PATHS = {
   breast: "M12 3c3 4 6 7.3 6 11a6 6 0 0 1-12 0c0-3.7 3-7 6-11z",
   bottle: "M10 2.5h4v3h-4z M8.5 7.5h7l-.8 2v9.5a2 2 0 0 1-2 2h-1.4a2 2 0 0 1-2-2V9.5z M9.7 13h4.6",
   spoon: "M12 13.5v8 M12 13.5c-2.6 0-4.2-2.3-4.2-5.2S9.4 3 12 3s4.2 2.4 4.2 5.3-1.6 5.2-4.2 5.2z",
+  // Bleie (Story 7.3, not in the generator): a diaper seen from the front, the waistband
+  // with its two fastening tabs on top and the leg openings curving into the crotch.
+  diaper: "M4 5h16a1 1 0 0 1 1 1v4c-2.6 0-4.3 1.7-4.8 4.2-.6 3.2-2.3 5.3-4.2 5.3s-3.6-2.1-4.2-5.3C7.3 11.7 5.6 10 3 10V6a1 1 0 0 1 1-1z M7 5v4.5 M17 5v4.5",
   pen: "M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4",
   mic: "M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z M6 11a6 6 0 0 0 12 0 M12 17v4",
   plus: "M12 5v14 M5 12h14",
@@ -22,7 +25,8 @@ export const PICTOGRAM_PATHS = {
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.5 M12 7.5v.01",
   back: "M15 5l-7 7 7 7",
   chevron: "M9 6l6 6-6 6",
-  // Tab icons: Oversikt and Profil have their own glyphs; Søvn and Mat reuse moon and spoon.
+  // Tab icons: Oversikt and Profil have their own glyphs; Søvn, Mat and Bleie reuse moon,
+  // spoon and diaper.
   overview: "M4 6h16 M4 12h16 M4 18h10",
   profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5",
 } as const;

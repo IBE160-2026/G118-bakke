@@ -42,6 +42,8 @@
   --color-bottle-ink: #14532d;
   --color-solids-fill: #ffe1b6;
   --color-solids-ink: #6b3c08;
+  --color-diaper-fill: #fff59d;
+  --color-diaper-ink: #5b4700;
   /* typography */
   --text-display: 44px;
   --text-display--font-weight: 600;
@@ -148,6 +150,12 @@
   --tile-solids-width: 94px;
   --tile-solids-height: 104px;
   --tile-solids-padding: 12px 14px;
+  --tile-diaper-background-color: var(--color-diaper-fill);
+  --tile-diaper-text-color: var(--color-diaper-ink);
+  --tile-diaper-rounded: var(--radius-tile);
+  --tile-diaper-width: 94px;
+  --tile-diaper-height: 104px;
+  --tile-diaper-padding: 12px 14px;
   --add-tile-rounded: var(--radius-card);
   --add-tile-height: 76px;
   --add-tile-padding: 12px 14px;
