@@ -6,14 +6,39 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
+from app.core import ratelimit
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.main import create_app
 
 
 @pytest.fixture(scope="session")
-async def engine() -> AsyncIterator[AsyncEngine]:
-    eng = create_async_engine(get_settings().test_database_url)
+def migrated_test_db() -> str:
+    """Bring TEST_DATABASE_URL to the latest migration once per run (sync: alembic runs its own loop)."""
+    from alembic import command
+    from alembic.config import Config
+
+    from app.cli import BACKEND_DIR
+
+    url = get_settings().test_database_url
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    cfg.attributes["configure_logger"] = False
+    cfg.attributes["database_url"] = url
+    command.upgrade(cfg, "head")
+    return url
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    ratelimit.reset_all()
+    yield
+    ratelimit.reset_all()
+
+
+@pytest.fixture(scope="session")
+async def engine(migrated_test_db: str) -> AsyncIterator[AsyncEngine]:
+    eng = create_async_engine(migrated_test_db)
     yield eng
     await eng.dispose()
 

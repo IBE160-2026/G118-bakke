@@ -4,12 +4,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_DATABASE_URL = "postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/barneloggen"
 DEFAULT_TEST_DATABASE_URL = "postgresql+asyncpg://barneloggen:barneloggen@localhost:5432/barneloggen_test"
-DEFAULT_JWT_SECRET = "local-dev-secret-change-me"
+DEFAULT_JWT_SECRET = "local-dev-secret-change-me-never-use-in-production"
 # The repo-root .env (if any) is read first, then one in the working directory.
 REPO_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
 
@@ -50,6 +50,14 @@ class Settings(BaseSettings):
     @classmethod
     def _blank_key_is_none(cls, value: str | None) -> str | None:
         return (value or "").strip() or None
+
+    @model_validator(mode="after")
+    def _require_secret_outside_local(self) -> "Settings":
+        # AD-6: never run outside local with a public signing secret.
+        secret = self.jwt_secret.strip()
+        if self.app_env != "local" and (secret == DEFAULT_JWT_SECRET or len(secret.encode()) < 32):
+            raise ValueError("JWT_SECRET must be a non-default value of at least 32 bytes when APP_ENV is not local")
+        return self
 
     @property
     def ai_mode(self) -> Literal["mock", "openrouter"]:

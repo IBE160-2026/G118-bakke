@@ -51,6 +51,7 @@ class ApiError(Exception):
         *,
         fields: dict[str, str] | None = None,
         details: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
@@ -58,6 +59,7 @@ class ApiError(Exception):
         self.message = message
         self.fields = fields
         self.details = details
+        self.headers = headers
 
 
 _LOCATION_ROOTS = {"body", "query", "path", "header", "cookie"}
@@ -126,7 +128,13 @@ def _sqlstate(exc: IntegrityError) -> str | None:
 
 async def _api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
     return error_response(
-        exc.status_code, exc.code, exc.message, fields=exc.fields, details=exc.details, request=request
+        exc.status_code,
+        exc.code,
+        exc.message,
+        fields=exc.fields,
+        details=exc.details,
+        request=request,
+        headers=exc.headers,
     )
 
 

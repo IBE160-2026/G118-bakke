@@ -23,7 +23,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-local}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-barneloggen}:${POSTGRES_PASSWORD:-barneloggen}@db:5432/${POSTGRES_DB:-barneloggen}
-      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me-never-use-in-production}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-43200}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-mistralai/mistral-small-2603}

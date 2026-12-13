@@ -10,7 +10,9 @@ from alembic import command
 from alembic.config import Config
 
 from app.core.config import get_settings
+from app.core.db import dispose_engine, get_sessionmaker
 from app.core.logging import configure_logging
+from app.modules.identity import service as identity_service
 from app.seed.demo import reset_demo
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -30,11 +32,18 @@ def _log_modes() -> None:
     logger.info("app_env=%s ai_mode=%s", settings.app_env, settings.ai_mode)
 
 
+async def _reset_demo_and_dispose() -> None:
+    try:
+        await reset_demo()
+    finally:
+        await dispose_engine()  # the engine is bound to this event loop
+
+
 def _prepare() -> None:
     configure_logging()
     _log_modes()
     _migrate()
-    asyncio.run(reset_demo())
+    asyncio.run(_reset_demo_and_dispose())
 
 
 @click.group()
@@ -69,7 +78,31 @@ def dev() -> None:
 def reset_demo_command() -> None:
     """Wipe and regenerate the demo account's data. Real Accounts are never touched."""
     configure_logging()
-    asyncio.run(reset_demo())
+    asyncio.run(_reset_demo_and_dispose())
+
+
+async def _create_user(email: str, password: str) -> str:
+    try:
+        async with get_sessionmaker()() as session:
+            user = await identity_service.create_user(session, email, password)
+            await session.commit()
+            return user.email
+    finally:
+        await dispose_engine()
+
+
+@cli.command("create-user")
+@click.option("--email", prompt="E-post")
+@click.password_option("--password", prompt="Passord", confirmation_prompt="Gjenta passord")
+def create_user_command(email: str, password: str) -> None:
+    """Create a Real Account. There is no sign-up endpoint (AD-6)."""
+    try:
+        created = asyncio.run(_create_user(email, password))
+    except identity_service.UserExistsError as exc:
+        raise click.ClickException(f"A user with email {exc} already exists") from exc
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Created user {created}")
 
 
 if __name__ == "__main__":
