@@ -232,3 +232,25 @@ def test_the_published_draft_schema_marks_every_response_field_required(app):
     schemas = app.openapi()["components"]["schemas"]
     for name in ("GuardedDraft", "MealDraft", "DraftItem"):
         assert set(schemas[name]["required"]) == set(schemas[name]["properties"]), name
+
+
+async def test_with_a_key_the_openrouter_provider_drafts_through_the_guard(app, client):
+    from tests.unit.test_ai_openrouter import FakeOpenRouter
+
+    fake = FakeOpenRouter({"meal_type": "bottle", "time": "15:00", "amount_ml": 150, "side": "left"})
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, openrouter_api_key="sk-test")
+    app.dependency_overrides[get_provider] = lambda: fake.provider()
+    child_id = await _demo_child(client)
+    assert (await client.get("/api/health")).json()["ai_mode"] == "openrouter"
+    res = await client.post(_url(child_id), json=_body("Ga Emma 150 ml morsmelk klokka tre", "16:00"))
+    assert res.status_code == 200
+    data = res.json()
+    # The invented side is dropped; the stated subtype stays missing because the model left it out.
+    assert data["status"] == "ok"
+    assert data["draft"] == {
+        "meal_type": "bottle", "time": "15:00", "duration_minutes": None, "side": None,
+        "amount_ml": 150, "bottle_subtype": None, "items": [],
+    }
+    assert "bottle_subtype" in data["missing"]
+    (body,) = fake.bodies
+    assert "Emma" not in str(body) and "barnet" in body["messages"][1]["content"]

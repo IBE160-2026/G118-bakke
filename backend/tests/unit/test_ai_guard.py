@@ -9,8 +9,9 @@ import pytest
 from pydantic import ValidationError
 
 from app.core.text import normalize_name
+from app.modules.ai_draft.evaluation import untraceable
 from app.modules.ai_draft.guard import guard_draft
-from app.modules.ai_draft.lexicon import definite_forms, read_sentence, tokenize
+from app.modules.ai_draft.lexicon import read_sentence
 from app.modules.ai_draft.schemas import GuardedDraft, MealDraft
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -51,33 +52,7 @@ GUARDRAIL = _cases("ai_guardrail.json")
 
 def assert_traceable(sentence: str, result: GuardedDraft) -> None:
     """Every value the guard kept can be pointed to in the sentence."""
-    reading = read_sentence(sentence)
-    tokens = reading.tokens
-    draft = result.draft
-    numbers = {q.value for q in reading.quantities}
-    ml = {q.value for q in reading.quantities if q.unit in (None, "ml")}
-    ml |= {q.value * 100 for q in reading.quantities if q.unit == "dl"}
-    if draft.amount_ml is not None:
-        assert draft.amount_ml in ml
-    if draft.duration_minutes is not None:
-        assert draft.duration_minutes in {d.minutes for d in reading.durations}
-    if draft.side is not None:
-        assert draft.side in reading.sides
-    if draft.bottle_subtype is not None:
-        assert draft.bottle_subtype in reading.bottle_subtypes
-    if draft.time is not None:
-        hour, minute = map(int, draft.time.split(":"))
-        assert any(hour * 60 + minute in c.candidates() and not c.is_end for c in reading.clocks)
-    for item in draft.items:
-        words = tokenize(item.name)
-        assert any(
-            tokens[s : s + len(words) - 1] == words[:-1] and words[-1] in definite_forms(tokens[s + len(words) - 1])
-            for s in range(len(tokens) - len(words) + 1)
-        ), f"food {item.name!r} is not in {sentence!r}"
-        if item.amount is not None:
-            assert item.amount in numbers
-        if item.unit is not None:
-            assert item.amount is not None
+    assert untraceable(sentence, result) == [], f"untraceable in {sentence!r}"
 
 
 def test_each_meal_type_has_at_least_ten_sentences():
