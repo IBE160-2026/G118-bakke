@@ -64,13 +64,13 @@ development_status:
   4-2-draft-endpoint-in-mock-mode: done
   4-3-real-model-with-a-safe-fallback: done
   4-4-from-sentence-to-confirmed-meal: done
-  4-5-when-the-draft-or-the-save-fails: in-progress
+  4-5-when-the-draft-or-the-save-fails: done
   epic-4-retrospective: optional
 
   epic-5: in-progress
   5-1-today-on-the-board: done
-  5-2-the-last-week-as-rows-on-a-clock-axis: backlog
-  5-3-open-a-day-and-delete-a-mistake: backlog
+  5-2-the-last-week-as-rows-on-a-clock-axis: in-progress
+  5-3-open-a-day-and-delete-a-mistake: in-progress
   epic-5-retrospective: optional
 
   epic-6: in-progress
