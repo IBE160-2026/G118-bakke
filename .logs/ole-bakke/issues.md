@@ -30,7 +30,7 @@
 - [x] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Velg kanonisk matnavn for bøyde former («bananen», «bananer») i Story 3.1/4.4 (deferred-work.md) (løst 2026-12-13, se [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md))
 - [ ] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Tilbaketrekking av sesjoner på serveren (tokenversjon på users), utsatt til Tier 2 (deferred-work.md)
 - [x] 2026-12-13 [story-1-2-1-3-4-1](990-2026-12-13-11-57-38-story-1-2-1-3-4-1.md) — Klikk gjennom innloggingsflyten på telefonbredde (Playwright i Story 6.1) (løst 2026-12-13, se [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md))
-- [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Start Story 6.2 (README og veien for sensor)
+- [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Start Story 6.2 (README og veien for sensor) (løst 2026-12-13)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Rull ut til Railway etter sjekklisten i README «Ekte bruk på Railway» (Story 6.3; risiko: `--host ::` er bare IPv6)
 - [ ] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Kjør `ai-eval` med OpenRouter-nøkkelen i `.env` (Story 6.4)
 - [x] 2026-12-13 [stories-1-4-til-6-1](989-2026-12-13-17-21-47-stories-1-4-til-6-1.md) — Bekreft de strengere evalueringsreglene i `ai-eval` (Story 4.3) og regelen for markering av felt ved overlapp (Story 2.5) (løst 2026-12-13)
