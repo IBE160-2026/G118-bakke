@@ -1,9 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * End-to-end runs of UJ-1…UJ-3 (Story 6.1, AR35) against the default compose stack in Mock
- * Mode, not against `next dev`. Start it first (`docker compose up --build -d`); the tests
- * reset the demo account through its `backend` service before each journey.
+ * End-to-end runs of UJ-1…UJ-3 (Story 6.1, AR35) and the README's demo script (Story 6.2)
+ * against the default compose stack in Mock Mode, not against `next dev`. Start it first
+ * (`docker compose up --build -d --wait`); the tests reset the demo account through its
+ * `backend` service before each test.
  *
  * - `E2E_BASE_URL` (default `http://localhost:3000`): where the stack's frontend answers.
  * - `E2E_COMPOSE_PROJECT` (default `barneloggen`): the compose project whose `backend` runs
@@ -55,6 +56,13 @@ export default defineConfig({
       dependencies: ["grading-path"],
       testMatch: /uj\d-.*\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 640, height: 800 } },
+    },
+    // The README's demo script (Story 6.2), once at the design width.
+    {
+      name: "demo-script",
+      dependencies: ["grading-path"],
+      testMatch: /demo-script\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
     {
       name: "wide-1280",

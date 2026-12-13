@@ -172,7 +172,10 @@ describe("sleeping (screen 02)", () => {
     expect(document.querySelector('[data-slot="avatar"]')?.textContent).toBe("E");
     expect(within(band()!).getByRole("heading", { name: "I dag" })).toBeTruthy();
     // The heading opens today's day view, the in-app way to delete a mistake logged today.
-    expect(within(band()!).getByRole("link", { name: "I dag" }).getAttribute("href")).toBe("/oversikt/2026-12-12");
+    const todayLink = within(band()!).getByRole("link", { name: "I dag" });
+    expect(todayLink.getAttribute("href")).toBe("/oversikt/2026-12-12");
+    // A 44 px target (DESIGN.md), set as a height: padding around the 15 px title gave 43 px.
+    expect(todayLink.className).toMatch(/(^|\s)h-11(\s|$)/);
     expect(tileTexts()).toEqual([
       "06:40 Flaske 180 ml",
       "08:00 Fast føde Havregrøt +1",

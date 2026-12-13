@@ -72,7 +72,8 @@ export type DayBandProps = {
  * the page), clipped at the 24 px inset and scrolled to the newest on the right. "sveip for
  * tidligere" shows only when the tiles overflow. With no entries: two dashed slots. The
  * heading links to today's day view (`/oversikt/{dato}`), the in-app way to delete a mistake
- * logged today; its hit area is 44 px tall without growing the 24 px heading row.
+ * logged today; its hit area is 44 px tall (`h-11`, not padding around the text's line box,
+ * which came to 43 px) without growing the 24 px heading row.
  */
 export function DayBand({ childId, entries, day }: DayBandProps) {
   const headingId = useId();
@@ -114,7 +115,7 @@ export function DayBand({ childId, entries, day }: DayBandProps) {
             <Link
               href={dayHref(day)}
               data-slot="day-band-link"
-              className="-my-2.5 -ml-1 inline-flex items-center gap-0.5 rounded-mini py-2.5 pr-1 pl-1"
+              className="-my-2.5 -ml-1 inline-flex h-11 items-center gap-0.5 rounded-mini pr-1 pl-1"
             >
               I dag
               <Pictogram name="chevron" size={16} className="text-ink-sub" />
