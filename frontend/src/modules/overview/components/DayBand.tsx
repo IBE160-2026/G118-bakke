@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Pictogram } from "@/components/pictograms";
 import { FullWidth } from "@/components/ui/layout";
 import type { BoardEntry } from "../today";
+import { dayHref } from "../week";
 import { DayTile } from "./DayTile";
 
 // --- Ids already on the board, per child, for the browser session -----------------------
@@ -60,15 +62,19 @@ export type DayBandProps = {
   childId: string;
   /** Today's entries in time order (todayEntries). */
   entries: BoardEntry[];
+  /** Today's local date (YYYY-MM-DD): the heading opens its day view. */
+  day: string;
 };
 
 /**
  * The white day band "I dag" (generator `s_oversikt`, `s_tom`): full-bleed and 176 px tall,
  * the heading at the 24 px inset, and the tiles in a list that scrolls inside the band (never
  * the page), clipped at the 24 px inset and scrolled to the newest on the right. "sveip for
- * tidligere" shows only when the tiles overflow. With no entries: two dashed slots.
+ * tidligere" shows only when the tiles overflow. With no entries: two dashed slots. The
+ * heading links to today's day view (`/oversikt/{dato}`), the in-app way to delete a mistake
+ * logged today; its hit area is 44 px tall without growing the 24 px heading row.
  */
-export function DayBand({ childId, entries }: DayBandProps) {
+export function DayBand({ childId, entries, day }: DayBandProps) {
   const headingId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
@@ -105,7 +111,14 @@ export function DayBand({ childId, entries }: DayBandProps) {
       <section aria-labelledby={headingId} data-slot="day-band" className="flex h-[176px] flex-col pt-[11px]">
         <div className="flex h-6 items-center justify-between gap-3 px-inset">
           <h2 id={headingId} className="text-title text-ink">
-            I dag
+            <Link
+              href={dayHref(day)}
+              data-slot="day-band-link"
+              className="-my-2.5 -ml-1 inline-flex items-center gap-0.5 rounded-mini py-2.5 pr-1 pl-1"
+            >
+              I dag
+              <Pictogram name="chevron" size={16} className="text-ink-sub" />
+            </Link>
           </h2>
           {overflows ? (
             <p className="flex items-center gap-0.5 text-caption text-ink-sub">

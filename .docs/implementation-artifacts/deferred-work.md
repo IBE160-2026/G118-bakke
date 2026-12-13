@@ -91,3 +91,4 @@
   summary: Give today's day view an in-app entry point (for example the "I dag" band heading or a tile tap), so a meal logged today by mistake can be deleted without waiting a day.
   evidence: Story 5.3 planning; 5.2's week rows cover only the 6 days before today and the 5.1 band is not tappable, so `/oversikt/{today}` is reachable only by URL while FR-12 names the day view as the meal delete surface.
   note: Story 6.1 left this open; UJ-3 deletes a meal from yesterday's day view (the first week row).
+  resolved: 2026-12-13 (user-approved) -- the "I dag" heading in the day band is a link (with a chevron, 44 px hit area) to `/oversikt/{today}`; `board.test.tsx` checks the href.

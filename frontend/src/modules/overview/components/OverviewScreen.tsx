@@ -69,7 +69,7 @@ export function OverviewScreen() {
           </Banner>
         </FormBlock>
       ) : data && child ? (
-        <DayBand key={child.id} childId={child.id} entries={todayEntries(data, localDate)} />
+        <DayBand key={child.id} childId={child.id} entries={todayEntries(data, localDate)} day={localDate} />
       ) : (
         <div aria-hidden="true" className="h-[176px] w-full bg-surface" />
       )}

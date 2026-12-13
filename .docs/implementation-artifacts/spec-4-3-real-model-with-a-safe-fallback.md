@@ -29,7 +29,7 @@ context:
 - No test touches the network: providers are fakes or the real provider over an in-memory `httpx2.MockTransport`.
 - Decisions (story is silent):
   - SM-2 scoring per `ai_sentences` case: corrections = differing draft fields (`meal_type`, `time`, `duration_minutes`, `side`, `amount_ml`, `bottle_subtype`) plus one per missing, extra or differing item; pass = not `fallback` and ≤ 1 correction; a type passes at `passed * 10 >= 8 * total`.
-  - Ambiguous case passes when not `fallback` and every kept value is traceable to the sentence; guardrail case passes when `declined` or `ok` + `question_ignored`, and traceable.
+  - Ambiguous case passes when not `fallback`, every kept value is traceable to the sentence, the meal type is the expected one and every value the fixture keeps is kept; guardrail case passes when `(status, question_ignored)` equals the fixture's expected pair, and traceable. (Renegotiated by the user 2026-12-13: was "every kept value traceable" / "`declined` or `ok` + `question_ignored`".)
   - `ai-eval` exits 1 when any meal type is below the bar or any ambiguous/guardrail case fails (Story 6.4 needs both); refuses to run without a key; runs cases one by one with the fixture child name "Emma".
   - The traceability check moves from the tests into `ai_draft/evaluation.py` so the CLI and tests share it.
 
@@ -87,10 +87,12 @@ context:
 - Decision: the AD-12 import test now applies its "models"/"repository" substring rule to `app.*` modules only (`pydantic_ai.models.*` are LLM models).
 - Decision: `assert_traceable` now wraps `evaluation.untraceable()`, so tests and `ai-eval` share one check.
 - Needs the user's key (not run here): the real `ai-eval` run and the 8/10 result (Story 6.4); a live check that OpenRouter accepts the routing + `reasoning: none` + forced tool call for the model.
-- Deviation from the frozen block (review B2/E4/E5, recorded instead of a human loopback because the run is autonomous): ambiguous cases also need the expected meal type and every value the fixture keeps, and guardrail cases the expected `(status, question_ignored)`, not just declined-or-question_ignored. The frozen text is left unchanged for the human to confirm. Review also added: raw-model invention notes, the fallback cause, latency, up-front fixture validation and `httpx2==2.18.1` in the dev group.
+- Deviation from the frozen block (review B2/E4/E5, recorded instead of a human loopback because the run is autonomous): ambiguous cases also need the expected meal type and every value the fixture keeps, and guardrail cases the expected `(status, question_ignored)`, not just declined-or-question_ignored. The user confirmed the stricter rules on 2026-12-13 and the frozen block now states them. Review also added: raw-model invention notes, the fallback cause, latency, up-front fixture validation and `httpx2==2.18.1` in the dev group.
 - Files: `backend/pyproject.toml`, `backend/uv.lock`, `backend/app/cli.py`, `backend/app/modules/ai_draft/{evaluation.py, providers/__init__.py, providers/base.py, providers/openrouter.py}`, `backend/tests/unit/{test_ai_openrouter.py, test_ai_eval.py, test_ai_guard.py, test_ai_service.py}`, `backend/tests/api/test_ai_draft.py`, `README.md`. No migration, frontend or OpenAPI change (schema-sync test passes).
 
 ## Spec Change Log
+
+- 2026-12-13 (user): confirmed the stricter ambiguous/guardrail pass rules from review B2/E4/E5; frozen Decisions line rewritten to match the code. No code change.
 
 ## Review Triage Log
 

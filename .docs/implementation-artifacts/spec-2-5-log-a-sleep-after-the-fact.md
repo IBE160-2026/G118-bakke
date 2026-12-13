@@ -90,6 +90,7 @@ context:
 ## Spec Change Log
 
 - Review pass 1 (Edge Case Hunter): with an open conflict and a sent start after its start, the frozen rule marked only "Våknet" "Må være {start} eller tidligere", which asks for a wake-up before "Sovnet"; following it resolves "Sovnet" to the day before and could save a ~23 h sleep. Amended the frozen clashing-field rule (autonomous run; the user pre-authorised defaults instead of questions): that case now marks both fields with the same text. Code re-derived in place (`clashingFields` returns a map). Known-bad state avoided: unfollowable advice and a bogus long sleep. KEEP: the other two rules, the banner wording, the disabled-until-a-time-changes behaviour and all retry/id handling.
+- 2026-12-13 (user): confirmed the amended rule (start inside an open conflict marks both fields "Må være {konflikt-start} eller tidligere"). No code change.
 
 ## Review Triage Log
 

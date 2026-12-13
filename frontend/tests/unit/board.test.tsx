@@ -171,6 +171,8 @@ describe("sleeping (screen 02)", () => {
     expect(subline()).toBe("Lørdag 12. desember · siden 13:05");
     expect(document.querySelector('[data-slot="avatar"]')?.textContent).toBe("E");
     expect(within(band()!).getByRole("heading", { name: "I dag" })).toBeTruthy();
+    // The heading opens today's day view, the in-app way to delete a mistake logged today.
+    expect(within(band()!).getByRole("link", { name: "I dag" }).getAttribute("href")).toBe("/oversikt/2026-12-12");
     expect(tileTexts()).toEqual([
       "06:40 Flaske 180 ml",
       "08:00 Fast føde Havregrøt +1",
