@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2356" height="1010" viewBox="0 0 2356 1010" font-family="Lexend, Segoe UI, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7d7699"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2a6b"/></marker></defs>
+<rect width="100%" height="100%" fill="#f4f1fb"/>
+<text x="24" y="44" font-size="26" font-weight="600" fill="#221d3a">Barneloggen: epics, stories og avhengigheter</text>
+<text x="24" y="70" font-size="14" fill="#5d5778">En pil går fra det som må være ferdig først. Kolonnene viser hvor dypt en story ligger i kjeden; stories i samme kolonne kan bygges samtidig. Den tykke navy-linja er den lengste kjeden (kritisk sti).</text>
+<text x="268.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 1</text>
+<text x="446.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 2</text>
+<text x="624.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 3</text>
+<text x="802.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 4</text>
+<text x="980.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 5</text>
+<text x="1158.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 6</text>
+<text x="1336.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 7</text>
+<text x="1514.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 8</text>
+<text x="1692.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 9</text>
+<text x="1870.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 10</text>
+<text x="2048.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 11</text>
+<text x="2226.0" y="106" font-size="11" fill="#5d5778" text-anchor="middle">trinn 12</text>
+<rect x="16" y="118" width="2324" height="82" rx="16" fill="#ffffff"/>
+<rect x="16" y="118" width="8" height="82" rx="4" fill="#1f2a6b"/>
+<text x="36" y="146" font-size="15" font-weight="600" fill="#221d3a">Epic 1</text>
+<text x="36" y="166" font-size="13" fill="#5d5778">Innlogging, demo</text>
+<text x="36" y="183" font-size="13" fill="#5d5778">og barneprofil</text>
+<rect x="16" y="222" width="2324" height="148" rx="16" fill="#ffffff"/>
+<rect x="16" y="222" width="8" height="148" rx="4" fill="#1f2a6b"/>
+<text x="36" y="250" font-size="15" font-weight="600" fill="#221d3a">Epic 2</text>
+<text x="36" y="270" font-size="13" fill="#5d5778">Søvn</text>
+<rect x="16" y="392" width="2324" height="148" rx="16" fill="#ffffff"/>
+<rect x="16" y="392" width="8" height="148" rx="4" fill="#6b3c08"/>
+<text x="36" y="420" font-size="15" font-weight="600" fill="#221d3a">Epic 3</text>
+<text x="36" y="440" font-size="13" fill="#5d5778">Måltider og</text>
+<text x="36" y="457" font-size="13" fill="#5d5778">matkatalog</text>
+<rect x="16" y="562" width="2324" height="82" rx="16" fill="#ffffff"/>
+<rect x="16" y="562" width="8" height="82" rx="4" fill="#14532d"/>
+<text x="36" y="590" font-size="15" font-weight="600" fill="#221d3a">Epic 4</text>
+<text x="36" y="610" font-size="13" fill="#5d5778">KI-utkast</text>
+<rect x="16" y="666" width="2324" height="148" rx="16" fill="#ffffff"/>
+<rect x="16" y="666" width="8" height="148" rx="4" fill="#6e1d3b"/>
+<text x="36" y="694" font-size="15" font-weight="600" fill="#221d3a">Epic 5</text>
+<text x="36" y="714" font-size="13" fill="#5d5778">Oversikt og</text>
+<text x="36" y="731" font-size="13" fill="#5d5778">dagvisning</text>
+<rect x="16" y="836" width="2324" height="82" rx="16" fill="#ffffff"/>
+<rect x="16" y="836" width="8" height="82" rx="4" fill="#221d3a"/>
+<text x="36" y="864" font-size="15" font-weight="600" fill="#221d3a">Epic 6</text>
+<text x="36" y="884" font-size="13" fill="#5d5778">Railway og</text>
+<text x="36" y="901" font-size="13" fill="#5d5778">overlevering</text>
+<path d="M346 159.0 C370 159.0 356 192.0 386 192.0 L504 192.0 C534 192.0 520 159.0 544 159.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M880 159.0 C910 159.0 870 159.0 900 159.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1236 263.0 C1266 263.0 1226 263.0 1256 263.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1414 263.0 C1444 263.0 1404 263.0 1434 263.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1414 263.0 C1444 263.0 1404 329.0 1434 329.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1058 263.0 C1088 263.0 1048 329.0 1078 329.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1592 433.0 C1622 433.0 1582 433.0 1612 433.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1414 433.0 C1444 433.0 1404 499.0 1434 499.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1236 329.0 C1335.0 329.0 1335.0 499.0 1434 499.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M346 159.0 C376 159.0 336 603.0 366 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M524 603.0 C548 603.0 534 636.0 564 636.0 L860 636.0 C890 636.0 876 603.0 900 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M880 159.0 C910 159.0 870 603.0 900 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1058 603.0 C1088 603.0 1048 603.0 1078 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1058 603.0 C1082 603.0 1068 636.0 1098 636.0 L1572 636.0 C1602 636.0 1588 603.0 1612 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1592 433.0 C1622 433.0 1582 603.0 1612 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1770 603.0 C1800 603.0 1760 603.0 1790 603.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1414 263.0 C1513.0 263.0 1513.0 707.0 1612 707.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1770 707.0 C1800 707.0 1760 707.0 1790 707.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1592 329.0 C1691.0 329.0 1691.0 773.0 1790 773.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1770 603.0 C1869.0 603.0 1869.0 877.0 1968 877.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M880 159.0 C910 159.0 870 877.0 900 877.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M1236 603.0 C1266 603.0 1226 877.0 1256 877.0" fill="none" stroke="#7d7699" stroke-width="1.4" stroke-opacity="0.75" marker-end="url(#a)"/>
+<path d="M346 159.0 C376 159.0 336 159.0 366 159.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M524 159.0 C554 159.0 514 159.0 544 159.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M702 159.0 C732 159.0 692 159.0 722 159.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M880 159.0 C910 159.0 870 263.0 900 263.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M1058 263.0 C1088 263.0 1048 263.0 1078 263.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M1236 263.0 C1266 263.0 1226 433.0 1256 433.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M1414 433.0 C1444 433.0 1404 433.0 1434 433.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M1592 433.0 C1622 433.0 1582 707.0 1612 707.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M1770 707.0 C1800 707.0 1760 773.0 1790 773.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M1948 773.0 C1978 773.0 1938 877.0 1968 877.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<path d="M2126 877.0 C2156 877.0 2116 877.0 2146 877.0" fill="none" stroke="#1f2a6b" stroke-width="3" stroke-opacity="1" marker-end="url(#ac)"/>
+<rect x="190" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#1f2a6b" stroke-width="2"/>
+<text x="200" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.1</text>
+<circle cx="332" cy="146" r="8" fill="#1f2a6b"/><path d="M328 146l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+<text x="200" y="166" font-size="11.5" fill="#1f2a6b">Skjelett: kjør med én</text>
+<text x="200" y="180" font-size="11.5" fill="#1f2a6b">kommando</text>
+<rect x="368" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="378" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.2</text>
+<text x="516" y="150" font-size="10" fill="#1f2a6b" text-anchor="end">pågår</text>
+<text x="378" y="166" font-size="11.5" fill="#1f2a6b">Dagsrytme-utseende og</text>
+<text x="378" y="180" font-size="11.5" fill="#1f2a6b">kontroller</text>
+<rect x="546" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="556" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.3</text>
+<text x="694" y="150" font-size="10" fill="#1f2a6b" text-anchor="end">pågår</text>
+<text x="556" y="166" font-size="11.5" fill="#1f2a6b">Innlogging og demo</text>
+<rect x="724" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#7d7699" stroke-width="1"/>
+<text x="734" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.4</text>
+<text x="872" y="150" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="734" y="166" font-size="11.5" fill="#1f2a6b">Legg til første barn</text>
+<rect x="902" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#7d7699" stroke-width="1"/>
+<text x="912" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.5</text>
+<text x="1050" y="150" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="912" y="166" font-size="11.5" fill="#1f2a6b">Se og endre profil</text>
+<rect x="902" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<text x="912" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.1</text>
+<text x="1050" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="912" y="270" font-size="11.5" fill="#1f2a6b">Søvn som aldri</text>
+<text x="912" y="284" font-size="11.5" fill="#1f2a6b">overlapper (API)</text>
+<rect x="1080" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<text x="1090" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.2</text>
+<text x="1228" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1090" y="270" font-size="11.5" fill="#1f2a6b">Felles lesing av dag</text>
+<text x="1090" y="284" font-size="11.5" fill="#1f2a6b">og uke</text>
+<rect x="1258" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<text x="1268" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.3</text>
+<text x="1406" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1268" y="270" font-size="11.5" fill="#1f2a6b">Start søvn og</text>
+<text x="1268" y="284" font-size="11.5" fill="#1f2a6b">oppvåkning</text>
+<rect x="1436" y="236" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<text x="1446" y="254" font-size="13" font-weight="700" fill="#1f2a6b">2.4</text>
+<text x="1584" y="254" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1446" y="270" font-size="11.5" fill="#1f2a6b">Kvalitet og sletting</text>
+<rect x="1436" y="302" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<text x="1446" y="320" font-size="13" font-weight="700" fill="#1f2a6b">2.5</text>
+<text x="1584" y="320" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1446" y="336" font-size="11.5" fill="#1f2a6b">Søvn i ettertid og</text>
+<text x="1446" y="350" font-size="11.5" fill="#1f2a6b">overlapp</text>
+<rect x="1080" y="302" width="156" height="54" rx="12" fill="#cfd8ff" stroke="#7d7699" stroke-width="1"/>
+<text x="1090" y="320" font-size="13" font-weight="700" fill="#1f2a6b">2.6</text>
+<text x="1228" y="320" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<text x="1090" y="336" font-size="11.5" fill="#1f2a6b">Demosøvn for fire uker</text>
+<rect x="1258" y="406" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#7d7699" stroke-width="1"/>
+<text x="1268" y="424" font-size="13" font-weight="700" fill="#6b3c08">3.1</text>
+<text x="1406" y="424" font-size="10" fill="#6b3c08" text-anchor="end">ikke startet</text>
+<text x="1268" y="440" font-size="11.5" fill="#6b3c08">Måltider med én</text>
+<text x="1268" y="454" font-size="11.5" fill="#6b3c08">kontrakt (API)</text>
+<rect x="1436" y="406" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#7d7699" stroke-width="1"/>
+<text x="1446" y="424" font-size="13" font-weight="700" fill="#6b3c08">3.2</text>
+<text x="1584" y="424" font-size="10" fill="#6b3c08" text-anchor="end">ikke startet</text>
+<text x="1446" y="440" font-size="11.5" fill="#6b3c08">Logg et måltid manuelt</text>
+<rect x="1614" y="406" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#7d7699" stroke-width="1"/>
+<text x="1624" y="424" font-size="13" font-weight="700" fill="#6b3c08">3.3</text>
+<text x="1762" y="424" font-size="10" fill="#6b3c08" text-anchor="end">ikke startet</text>
+<text x="1624" y="440" font-size="11.5" fill="#6b3c08">Mat-fanen og</text>
+<text x="1624" y="454" font-size="11.5" fill="#6b3c08">matkatalogen</text>
+<rect x="1436" y="472" width="156" height="54" rx="12" fill="#ffe1b6" stroke="#7d7699" stroke-width="1"/>
+<text x="1446" y="490" font-size="13" font-weight="700" fill="#6b3c08">3.4</text>
+<text x="1584" y="490" font-size="10" fill="#6b3c08" text-anchor="end">ikke startet</text>
+<text x="1446" y="506" font-size="11.5" fill="#6b3c08">Demomåltider for fire</text>
+<text x="1446" y="520" font-size="11.5" fill="#6b3c08">uker</text>
+<rect x="368" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
+<text x="378" y="594" font-size="13" font-weight="700" fill="#14532d">4.1</text>
+<text x="516" y="594" font-size="10" fill="#14532d" text-anchor="end">ikke startet</text>
+<text x="378" y="610" font-size="11.5" fill="#14532d">Guard: bare det</text>
+<text x="378" y="624" font-size="11.5" fill="#14532d">setningen sier</text>
+<rect x="902" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
+<text x="912" y="594" font-size="13" font-weight="700" fill="#14532d">4.2</text>
+<text x="1050" y="594" font-size="10" fill="#14532d" text-anchor="end">ikke startet</text>
+<text x="912" y="610" font-size="11.5" fill="#14532d">Utkast-endepunkt i</text>
+<text x="912" y="624" font-size="11.5" fill="#14532d">Mock Mode</text>
+<rect x="1080" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
+<text x="1090" y="594" font-size="13" font-weight="700" fill="#14532d">4.3</text>
+<text x="1228" y="594" font-size="10" fill="#14532d" text-anchor="end">ikke startet</text>
+<text x="1090" y="610" font-size="11.5" fill="#14532d">Ekte modell med</text>
+<text x="1090" y="624" font-size="11.5" fill="#14532d">fallback</text>
+<rect x="1614" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
+<text x="1624" y="594" font-size="13" font-weight="700" fill="#14532d">4.4</text>
+<text x="1762" y="594" font-size="10" fill="#14532d" text-anchor="end">ikke startet</text>
+<text x="1624" y="610" font-size="11.5" fill="#14532d">Fra setning til lagret</text>
+<text x="1624" y="624" font-size="11.5" fill="#14532d">måltid</text>
+<rect x="1792" y="576" width="156" height="54" rx="12" fill="#cdeedc" stroke="#7d7699" stroke-width="1"/>
+<text x="1802" y="594" font-size="13" font-weight="700" fill="#14532d">4.5</text>
+<text x="1940" y="594" font-size="10" fill="#14532d" text-anchor="end">ikke startet</text>
+<text x="1802" y="610" font-size="11.5" fill="#14532d">Når utkast eller</text>
+<text x="1802" y="624" font-size="11.5" fill="#14532d">lagring feiler</text>
+<rect x="1614" y="680" width="156" height="54" rx="12" fill="#ffd6e1" stroke="#7d7699" stroke-width="1"/>
+<text x="1624" y="698" font-size="13" font-weight="700" fill="#6e1d3b">5.1</text>
+<text x="1762" y="698" font-size="10" fill="#6e1d3b" text-anchor="end">ikke startet</text>
+<text x="1624" y="714" font-size="11.5" fill="#6e1d3b">Dagens tavle</text>
+<rect x="1792" y="680" width="156" height="54" rx="12" fill="#ffd6e1" stroke="#7d7699" stroke-width="1"/>
+<text x="1802" y="698" font-size="13" font-weight="700" fill="#6e1d3b">5.2</text>
+<text x="1940" y="698" font-size="10" fill="#6e1d3b" text-anchor="end">ikke startet</text>
+<text x="1802" y="714" font-size="11.5" fill="#6e1d3b">Uka på klokkeaksen</text>
+<rect x="1792" y="746" width="156" height="54" rx="12" fill="#ffd6e1" stroke="#7d7699" stroke-width="1"/>
+<text x="1802" y="764" font-size="13" font-weight="700" fill="#6e1d3b">5.3</text>
+<text x="1940" y="764" font-size="10" fill="#6e1d3b" text-anchor="end">ikke startet</text>
+<text x="1802" y="780" font-size="11.5" fill="#6e1d3b">Åpne en dag og slett</text>
+<rect x="1970" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
+<text x="1980" y="868" font-size="13" font-weight="700" fill="#221d3a">6.1</text>
+<text x="2118" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
+<text x="1980" y="884" font-size="11.5" fill="#221d3a">Tre brukerreiser ende</text>
+<text x="1980" y="898" font-size="11.5" fill="#221d3a">til ende</text>
+<rect x="2148" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
+<text x="2158" y="868" font-size="13" font-weight="700" fill="#221d3a">6.2</text>
+<text x="2296" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
+<text x="2158" y="884" font-size="11.5" fill="#221d3a">README og retteveien</text>
+<rect x="902" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
+<text x="912" y="868" font-size="13" font-weight="700" fill="#221d3a">6.3</text>
+<text x="1050" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
+<text x="912" y="884" font-size="11.5" fill="#221d3a">Railway med backup</text>
+<rect x="1258" y="850" width="156" height="54" rx="12" fill="#e6e1f3" stroke="#7d7699" stroke-width="1"/>
+<text x="1268" y="868" font-size="13" font-weight="700" fill="#221d3a">6.4</text>
+<text x="1406" y="868" font-size="10" fill="#221d3a" text-anchor="end">ikke startet</text>
+<text x="1268" y="884" font-size="11.5" fill="#221d3a">Bekreft KI-modellen</text>
+<rect x="24" y="956" width="34" height="20" rx="6" fill="#ffffff" stroke="#1f2a6b" stroke-width="2"/>
+<text x="68" y="970" font-size="13" fill="#221d3a">ferdig: <tspan fill="#5d5778">solid kant og hake</tspan></text>
+<rect x="324" y="956" width="34" height="20" rx="6" fill="#ffffff" stroke="#1f2a6b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="368" y="970" font-size="13" fill="#221d3a">pågår / til review: <tspan fill="#5d5778">stiplet kant</tspan></text>
+<rect x="624" y="956" width="34" height="20" rx="6" fill="#ffffff" stroke="#7d7699" stroke-width="1"/>
+<text x="668" y="970" font-size="13" fill="#221d3a">ikke startet: <tspan fill="#5d5778">tynn grå kant</tspan></text>
+<path d="M924 966 h40" stroke="#1f2a6b" stroke-width="3" marker-end="url(#ac)"/><text x="976" y="970" font-size="13" fill="#221d3a">kritisk sti</text>
+</svg>
