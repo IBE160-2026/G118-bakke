@@ -90,9 +90,9 @@
 <text x="556" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.3</text>
 <circle cx="688" cy="146" r="8" fill="#1f2a6b"/><path d="M684 146l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="556" y="166" font-size="11.5" fill="#1f2a6b">Innlogging og demo</text>
-<rect x="724" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#7d7699" stroke-width="1"/>
+<rect x="724" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#1f2a6b" stroke-width="2"/>
 <text x="734" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.4</text>
-<text x="872" y="150" font-size="10" fill="#1f2a6b" text-anchor="end">ikke startet</text>
+<circle cx="866" cy="146" r="8" fill="#1f2a6b"/><path d="M862 146l3 3l5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
 <text x="734" y="166" font-size="11.5" fill="#1f2a6b">Legg til første barn</text>
 <rect x="902" y="132" width="156" height="54" rx="12" fill="#ebe6f7" stroke="#7d7699" stroke-width="1"/>
 <text x="912" y="150" font-size="13" font-weight="700" fill="#1f2a6b">1.5</text>

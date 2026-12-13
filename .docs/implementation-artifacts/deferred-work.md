@@ -18,3 +18,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-4-add-the-first-child.md`
   summary: Decide whether the shared demo account should stay writable by every visitor (children now, profile edits and entries later) or become read-only / per-visitor, since one visitor's input (possibly a real name) is visible to all demo visitors until the next reset-demo.
   evidence: Blind Hunter review; `POST /api/children` (and Story 1.5's PATCH) accept writes on the single demo user, which AD-6/AD-17 define as one ordinary shared account wiped only at startup.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-4-add-the-first-child.md`
+  summary: Make child creation retry-safe (client_id per AD-26) so 'Prøv igjen' after a lost reply cannot create a second child.
+  evidence: Story 1.4 build note; AD-26 currently covers only sleeps and meals, and the app keeps using the earliest child.
