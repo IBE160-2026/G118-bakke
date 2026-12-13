@@ -281,7 +281,8 @@ Dependency rules:
     - AI drafts per user. All demo visitors share the demo user's bucket.
     - Login per normalized email, plus a global cap.
     - `/api/auth/demo` under a global cap.
-  - There is no IP-based limiting.
+    - `/api/auth/register` (AD-6, added 2026-12-13): 10 attempts per hour per client IP plus 50 per hour globally; every attempt counts. The IP is the last `X-Forwarded-For` entry (else the peer), IPv6 per /64. Next forwards the header unchanged, so locally it is spoofable and only the global cap binds; behind Railway's proxy the last entry should be the real client (check in Story 6.3).
+  - No other endpoint is limited by IP.
   - The OpenRouter key has a credit cap of 15 USD (set by the user, confirmed 2026-12-13).
 
 ### AD-21: No child photo in Tier 1 (retired 2026-12-13)
@@ -364,7 +365,7 @@ Dependency rules:
     - `backend`: root `/backend`, no public domain, `PORT=8000`, uvicorn bound to `--host ::`, healthcheck at `/api/health`.
     - `frontend`: root `/frontend`, public domain, build arg `API_INTERNAL_URL=http://backend.railway.internal:8000`.
   - **Variables:** `APP_ENV=production`, a required `JWT_SECRET`, and `DATABASE_URL=${{Postgres.DATABASE_URL}}`. Config rewrites the URL scheme to `postgresql+asyncpg`.
-  - **Real Account:** created once with `railway ssh` into `backend`, running `python -m app.cli create-user`. Local compose holds demo data only.
+  - **Real Account:** created in the app at `/registrer` (AD-6, since 2026-12-13), or with `railway ssh` into `backend` running `python -m app.cli create-user`. Local compose holds demo data only.
   - **Backup:** `cli backup` (pg_dump against `DATABASE_PUBLIC_URL`, run from the laptop) is the guaranteed backup, because Hobby-plan volume backups are unconfirmed.
 
 ## Consistency Conventions
@@ -495,7 +496,7 @@ erDiagram
 
 - **Multi-child switching UI** (Tier 2): the data model supports several children, and AD-5 fixes the active child until then.
 - **Feature flags**: Tier 1 has no optional features. Reintroduce the technology.md `FEATURE_*` pattern when Tier 2 adds one.
-- **Object storage, Redis, email, backup service, CSP, IP-based rate limiting**: revisit when the deployed instance grows beyond one user (AD-1, AD-20).
+- **Object storage, Redis, email, backup service, CSP, IP-based rate limiting beyond signup**: revisit when the deployed instance grows beyond one user (AD-1, AD-20).
 - **CI pipeline**: Railway auto-deploys from `main` (AD-28). Tests run locally per AD-27 before each push.
 - **Child photo upload** (Tier 2): dropped from Tier 1 on 2026-12-13 (AD-21). The create-child screen is designed as `22-barn-ny`.
 - **Tier 2 statistics handling of `not_rated`** (PRD open question 3): Tier 1 has no statistics.
