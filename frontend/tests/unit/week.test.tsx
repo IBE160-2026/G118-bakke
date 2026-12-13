@@ -14,7 +14,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const apiError = (status: number, code: string) => json(status, { error: { code, message: code } });
 const emma = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-01T10:00:00Z" };
-const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, sleeps: [], meals: [] };
+const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, last_diaper_changed_at: null, diapers: [], sleeps: [], meals: [] };
 
 const local = (d: number, h: number, m: number, month = 11) => new Date(2026, month, d, h, m);
 const at = (d: number, h: number, m: number) => local(d, h, m).toISOString();
@@ -46,7 +46,7 @@ const WIDE_AXIS = 560; // a 640 px column: 640 - 32 - 14 - 34
 const week: Overview = {
   open_sleep: null,
   last_sleep_ended_at: at(12, 3, 15),
-  last_meal_started_at: at(11, 17, 40),
+  last_meal_started_at: at(11, 17, 40), last_diaper_changed_at: null, diapers: [],
   sleeps: [
     sleep("fri-nap", at(11, 9, 10), at(11, 10, 5), 55),
     sleep("fri-night", at(11, 22, 40), at(12, 3, 15), 275),

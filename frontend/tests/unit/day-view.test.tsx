@@ -21,7 +21,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const apiError = (status: number, code: string) => json(status, { error: { code, message: code } });
 const emma = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-01T10:00:00Z" };
-const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, sleeps: [], meals: [] };
+const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, last_diaper_changed_at: null, diapers: [], sleeps: [], meals: [] };
 
 const local = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m);
 const at = (d: number, h: number, m: number) => local(d, h, m).toISOString();
@@ -50,7 +50,7 @@ const item = (name: string, first = false) => ({ id: `i-${name}`, food_id: `f-${
 const week: Overview = {
   open_sleep: null,
   last_sleep_ended_at: at(12, 10, 15),
-  last_meal_started_at: at(12, 12, 0),
+  last_meal_started_at: at(12, 12, 0), last_diaper_changed_at: null, diapers: [],
   sleeps: [
     sleep("s-10", at(10, 19, 30), at(11, 6, 10), 640),
     sleep("s1", at(11, 9, 15), at(11, 10, 0), 45),

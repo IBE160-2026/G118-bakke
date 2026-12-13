@@ -20,7 +20,7 @@ const json = (status: number, body: unknown) =>
 const apiError = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   json(status, { error: { code, message: code, ...extra } });
 const emma = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-01T10:00:00Z" };
-const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, sleeps: [], meals: [] };
+const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, last_diaper_changed_at: null, diapers: [], sleeps: [], meals: [] };
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 type Call = { url: string; method: string; body?: Record<string, unknown> };

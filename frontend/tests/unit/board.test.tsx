@@ -16,7 +16,7 @@ const json = (status: number, body: unknown) =>
 const apiError = (status: number, code: string, details?: unknown) =>
   json(status, { error: { code, message: code, ...(details ? { details } : {}) } });
 const emma = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-01T10:00:00Z" };
-const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, sleeps: [], meals: [] };
+const empty: Overview = { open_sleep: null, last_sleep_ended_at: null, last_meal_started_at: null, last_diaper_changed_at: null, diapers: [], sleeps: [], meals: [] };
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const local = (d: number, h: number, m: number, s = 0) => new Date(2026, 11, d, h, m, s);
@@ -46,7 +46,7 @@ const item = (name: string) => ({ id: `i-${name}`, food_id: `f-${name}`, name, a
 const screen02: Overview = {
   open_sleep: sleep("s-live", at(12, 13, 5), null),
   last_sleep_ended_at: at(12, 10, 15),
-  last_meal_started_at: at(12, 12, 20),
+  last_meal_started_at: at(12, 12, 20), last_diaper_changed_at: null, diapers: [],
   sleeps: [sleep("s-night", at(11, 19, 5), at(12, 6, 20), 675), sleep("s-nap", at(12, 9, 30), at(12, 10, 15), 45)],
   meals: [
     meal("m1", at(12, 6, 40), { meal_type: "bottle", amount_ml: 180, bottle_subtype: "formula" }),
