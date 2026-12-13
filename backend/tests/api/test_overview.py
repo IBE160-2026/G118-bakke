@@ -11,6 +11,8 @@ from sqlalchemy import event
 
 from app.modules.children import service as children_service
 from app.modules.children.schemas import ChildCreate
+from app.modules.diapers import service as diapers_service
+from app.modules.diapers.schemas import DiaperCreate
 from app.modules.identity import service as identity_service
 from app.modules.meals import service as meals_service
 from app.modules.meals.schemas import BottleCreate, BreastfeedingCreate, SolidsCreate
@@ -87,8 +89,10 @@ async def test_empty_child(signed_in, url):
         "open_sleep": None,
         "last_sleep_ended_at": None,
         "last_meal_started_at": None,
+        "last_diaper_changed_at": None,
         "sleeps": [],
         "meals": [],
+        "diapers": [],
     }
 
 
@@ -186,6 +190,9 @@ async def test_overview_reads_each_slice_in_one_statement(session, child, add):
         session, child.user_id, child.id,
         SolidsCreate(meal_type="solids", started_at=FROM + timedelta(hours=4), items=[{"name": "Banan"}, {"name": "Eple"}]),
     )
+    diaper, _ = await diapers_service.create_diaper(
+        session, child.id, DiaperCreate(changed_at=FROM + timedelta(hours=5), kind="wet")
+    )
     statements: list[str] = []
 
     def record(conn, cursor, statement, *args):
@@ -198,10 +205,12 @@ async def test_overview_reads_each_slice_in_one_statement(session, child, add):
     finally:
         event.remove(sync_engine, "before_cursor_execute", record)
     selects = [s for s in statements if s.lstrip().upper().startswith("SELECT")]
-    assert len(selects) == 2, statements
+    assert len(selects) == 3, statements
     # One statement per slice: one snapshot each (AD-25).
     assert len([s for s in selects if "sleep_entries" in s]) == 1
     assert len([s for s in selects if "meal_entries" in s]) == 1
+    assert len([s for s in selects if "diaper_entries" in s]) == 1
+    assert [d.id for d in result.diapers] == [diaper.id]
     assert result.open_sleep is not None and len(result.sleeps) == 1
     assert [m.id for m in result.meals] == [meal.id] and len(result.meals[0].items) == 2
 
@@ -314,6 +323,70 @@ async def test_meals_with_the_same_start_tie_break_on_id(signed_in, url, add_mea
     assert [i["first_for_child"] for i in high_items] == [False, False]
 
 
+# --- diapers ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def add_diaper(session, child, monkeypatch):
+    monkeypatch.setattr(diapers_service, "now", lambda: TO + timedelta(days=30))
+
+    async def _add(changed_at: datetime, kind: str = "wet", child_id=None, **kw):
+        entry, created = await diapers_service.create_diaper(
+            session, child_id or child.id, DiaperCreate(changed_at=changed_at, kind=kind, **kw)
+        )
+        assert created
+        await session.commit()
+        return entry
+
+    return _add
+
+
+async def test_diapers_in_the_window_and_the_latest_change(signed_in, url, add_diaper):
+    await add_diaper(FROM - timedelta(minutes=1))  # before from
+    at_from = await add_diaper(FROM, "dirty", colour="brown", consistency="soft", comment="Etter grøt")
+    inside = await add_diaper(FROM + timedelta(days=3), "both", colour="yellow", consistency="runny")
+    await add_diaper(TO)  # exactly at to: excluded
+    await add_diaper(TO + timedelta(days=2))  # after the window, the latest change
+
+    body = (await get(signed_in, url)).json()
+    assert [d["id"] for d in body["diapers"]] == [str(at_from.id), str(inside.id)]
+    assert body["diapers"][0] == {
+        "id": str(at_from.id),
+        "child_id": str(at_from.child_id),
+        "changed_at": iso(FROM),
+        "kind": "dirty",
+        "colour": "brown",
+        "consistency": "soft",
+        "comment": "Etter grøt",
+    }
+    # last_diaper_changed_at ignores the window.
+    assert body["last_diaper_changed_at"] == iso(TO + timedelta(days=2))
+
+
+async def test_latest_diaper_before_the_window(signed_in, url, add_diaper):
+    await add_diaper(FROM - timedelta(days=10))
+    body = (await get(signed_in, url)).json()
+    assert body["diapers"] == [] and body["last_diaper_changed_at"] == iso(FROM - timedelta(days=10))
+
+
+async def test_diapers_are_ordered_by_time_then_id(signed_in, url, add_diaper):
+    at = FROM + timedelta(hours=8)
+    ids = sorted([uuid.uuid4(), uuid.uuid4()])
+    later = await add_diaper(at + timedelta(minutes=1))
+    high = await add_diaper(at, id=ids[1])
+    low = await add_diaper(at, id=ids[0])
+    body = (await get(signed_in, url)).json()
+    assert [d["id"] for d in body["diapers"]] == [str(low.id), str(high.id), str(later.id)]
+
+
+async def test_diapers_of_other_children_are_not_mixed_in(signed_in, url, add_diaper, session, real_user):
+    sibling = await children_service.create_child(session, real_user.id, ChildCreate(name="Ola", birth_date=date(2025, 1, 1)))
+    await session.commit()
+    await add_diaper(FROM + timedelta(hours=1), child_id=sibling.id)
+    body = (await get(signed_in, url)).json()
+    assert body["diapers"] == [] and body["last_diaper_changed_at"] is None
+
+
 # --- bad windows --------------------------------------------------------------------------
 
 
@@ -405,6 +478,8 @@ ALLOWED_SLICE_IMPORTS = {
     "app.modules.sleep.schemas",
     "app.modules.meals.repository",
     "app.modules.meals.schemas",
+    "app.modules.diapers.repository",
+    "app.modules.diapers.schemas",
 }
 
 
@@ -431,16 +506,25 @@ def test_overview_reads_sleep_and_meals_only_through_their_repositories():
             if not name.startswith("app.modules.") or _within(name, "app.modules.overview"):
                 continue
             # `from app.modules.sleep import repository` yields both the package and the member.
-            if name in {"app.modules.sleep", "app.modules.meals"} or any(_within(name, a) for a in ALLOWED_SLICE_IMPORTS):
+            if name in {"app.modules.sleep", "app.modules.meals", "app.modules.diapers"} or any(_within(name, a) for a in ALLOWED_SLICE_IMPORTS):
                 continue
             pytest.fail(f"{path.name} imports {name}")
     service_imports = _imports(OVERVIEW_DIR / "service.py")
     assert "app.modules.sleep.repository" in service_imports
     assert "app.modules.meals.repository" in service_imports
+    assert "app.modules.diapers.repository" in service_imports
     # The schemas modules are used only for the read models.
     for path in files:
-        schema_members = {n for n in _imports(path) if n.startswith(("app.modules.sleep.schemas.", "app.modules.meals.schemas."))}
-        assert schema_members <= {"app.modules.sleep.schemas.SleepResponse", "app.modules.meals.schemas.MealResponse"}, (
+        schema_members = {
+            n
+            for n in _imports(path)
+            if n.startswith(("app.modules.sleep.schemas.", "app.modules.meals.schemas.", "app.modules.diapers.schemas."))
+        }
+        assert schema_members <= {
+            "app.modules.sleep.schemas.SleepResponse",
+            "app.modules.meals.schemas.MealResponse",
+            "app.modules.diapers.schemas.DiaperResponse",
+        }, (
             path.name,
             schema_members,
         )

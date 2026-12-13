@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from app.core.config import get_settings
 from app.core.db import Base
 from app.modules.children import models as _children_models  # noqa: F401  (register tables)
+from app.modules.diapers import models as _diapers_models  # noqa: F401
 from app.modules.identity import models as _identity_models  # noqa: F401
 from app.modules.meals import models as _meals_models  # noqa: F401
 from app.modules.sleep import models as _sleep_models  # noqa: F401

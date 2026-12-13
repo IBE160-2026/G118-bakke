@@ -30,6 +30,15 @@ seven days always hold first-time foods); the same cutoff and empty day apply. M
 draw from the day's meal RNG and food choices from a separate food RNG, so a calendar day's
 meal times are the same from any "now" (with the same exceptions as the sleeps), while its
 foods follow the schedule, which moves with "now".
+
+``generate_demo_diapers(now, tz)`` plans the diaper changes for the same days from the same
+sleep draws, with its own per-day RNG (``DIAPER_RNG_SEED``): five changes a day (after the
+morning feed, after nap 1, before nap 2, after nap 2 and before bed), one optional afternoon
+change and, when a night is split by a waking, an optional night change at the waking. That
+is 5-8 changes per local day, mostly wet, dirty and both with a colour and a consistency, a
+few with a short comment. The same cutoff and empty day apply; when "now" is so early that
+today has no planned change before the cutoff, one wet change is added at the cutoff, so today
+always has a diaper.
 """
 
 import random
@@ -38,6 +47,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from app.modules.diapers.domain import DiaperColour, DiaperConsistency, DiaperKind
 from app.modules.meals.domain import BottleSubtype, MealType, Side, Unit
 from app.modules.sleep.domain import Quality, overlaps
 
@@ -408,4 +418,121 @@ def generate_demo_meals(now: datetime, tz: ZoneInfo) -> list[DemoMeal]:
         if kept and overlaps(start, end, *_meal_span(kept[-1])):
             continue
         kept.append(meal)
+    return kept
+
+
+# ---------------------------------------------------------------------------------------------
+# Diapers (Story 7.2)
+
+# Own RNG stream per day, so the diaper draws never change the sleeps or the meals.
+DIAPER_RNG_SEED = RNG_SEED + 2
+
+_DIAPER_KINDS: tuple[DiaperKind, ...] = ("wet", "dirty", "both")
+_DIAPER_KIND_WEIGHTS = (70, 12, 18)
+# A nine-month-old on solids: mostly brown, some yellow and green; never black (that would worry a reader).
+_DIAPER_COLOURS: tuple[DiaperColour, ...] = ("brown", "yellow", "green", "other")
+_DIAPER_COLOUR_WEIGHTS = (55, 25, 15, 5)
+_DIAPER_CONSISTENCIES: tuple[DiaperConsistency, ...] = ("soft", "firm", "runny")
+_DIAPER_CONSISTENCY_WEIGHTS = (60, 25, 15)
+# Fictional, short and harmless.
+DIAPER_COMMENTS: tuple[str, ...] = (
+    "Litt rød i huden, smurt med krem",
+    "Lekket litt ut i bodyen",
+    "Byttet på farten",
+    "Ny pakke bleier",
+    "Sov videre etterpå",
+)
+_DIAPER_COMMENT_CHANCE = 0.06
+# Five changes every day, one optional in the afternoon, one optional at a night waking.
+_DIAPER_SLOTS = 7
+
+
+@dataclass(frozen=True)
+class DemoDiaper:
+    changed_at: datetime  # UTC
+    kind: DiaperKind
+    colour: DiaperColour | None = None  # dirty and both only
+    consistency: DiaperConsistency | None = None  # dirty and both only
+    comment: str | None = None
+
+
+def _diaper_rng(day: date) -> random.Random:
+    return random.Random(DIAPER_RNG_SEED * 10_000_000 + day.toordinal())
+
+
+def _draw_diaper(rng: random.Random) -> tuple[DiaperKind, DiaperColour | None, DiaperConsistency | None, str | None]:
+    """One change's contents. Always the same number of draws, so later slots never shift."""
+    kind = rng.choices(_DIAPER_KINDS, weights=_DIAPER_KIND_WEIGHTS)[0]
+    colour = rng.choices(_DIAPER_COLOURS, weights=_DIAPER_COLOUR_WEIGHTS)[0]
+    consistency = rng.choices(_DIAPER_CONSISTENCIES, weights=_DIAPER_CONSISTENCY_WEIGHTS)[0]
+    comment = rng.choice(DIAPER_COMMENTS) if rng.random() < _DIAPER_COMMENT_CHANCE else None
+    if kind == "wet":
+        return kind, None, None, comment
+    return kind, colour, consistency, comment
+
+
+def _plan_day_diapers(day: date, draws: _Day, night: _Night | None, tz: ZoneInfo) -> list[DemoDiaper]:
+    """One day's changes (see ``_draw_day`` for the sleep times and ``_plan_day_meals`` for the feeds)."""
+    rng = _diaper_rng(day)
+    wake, bedtime = draws.wake, draws.bedtime
+    nap1_start, nap1_len, _ = draws.naps[0]
+    nap2_start, nap2_len, _ = draws.naps[1]
+    nap1_end, nap2_end = nap1_start + nap1_len, nap2_start + nap2_len
+    last_end = draws.naps[-1][0] + draws.naps[-1][1]
+
+    # Every value is drawn whether or not it is used, in a fixed order.
+    morning = wake + rng.randint(31, 40)  # after the morning feed (ends <= wake + 30), before breakfast
+    after_nap1 = nap1_end + rng.randint(1, 4)  # before the feed after nap 1 (>= nap1_end + 5)
+    before_nap2 = nap2_start - rng.randint(5, 15)
+    after_nap2 = nap2_end + rng.randint(1, 4)  # before the bottle or feed after nap 2
+    before_bed = bedtime - rng.randint(31, 40)  # before the bedtime feed or bottle (>= bedtime - 30)
+    after_catnap = last_end + rng.randint(1, 4)
+    afternoon_roll, afternoon = rng.random(), (nap2_end + before_bed) // 2 + rng.randint(-10, 10)
+    night_roll = rng.random()
+    contents = [_draw_diaper(rng) for _ in range(_DIAPER_SLOTS)]
+
+    times = [morning, after_nap1, before_nap2, after_nap2, before_bed]
+    if len(draws.naps) > 2:
+        times.append(after_catnap)
+    elif afternoon_roll < 0.6:
+        times.append(afternoon)
+    instants = [_local(day, t, tz) for t in sorted(times)]
+    # A night change right at the waking, before the night feed (elapsed time: DST-safe).
+    if night is not None and night.waking is not None and night_roll < 0.7:
+        instants.append(night.waking[0] + timedelta(minutes=1))
+    return [DemoDiaper(at, *content) for at, content in zip(instants, contents, strict=False)]
+
+
+def _diaper_plan(today: date, tz: ZoneInfo) -> list[DemoDiaper]:
+    """Every planned change for the local days ``today - DEMO_DAYS + 1`` … ``today``, before the cutoff."""
+    empty_day = today - timedelta(days=EMPTY_DAY_OFFSET)
+    plan: list[DemoDiaper] = []
+    for offset in range(DEMO_DAYS - 1, -1, -1):
+        day = today - timedelta(days=offset)
+        if day == empty_day:
+            continue
+        draws = _draw_day(day)
+        plan.extend(_plan_day_diapers(day, draws, _night(day, draws, tz, empty_day), tz))
+    return plan
+
+
+def generate_demo_diapers(now: datetime, tz: ZoneInfo) -> list[DemoDiaper]:
+    """About four weeks of fictional diaper changes up to ``now`` (aware), sorted by time.
+
+    Nothing after the cutoff and nothing on the empty day. When the cutoff falls on today and no
+    planned change of today lies before it (just after midnight, or before the morning wake-up),
+    one wet change is added at the cutoff, so today is never without a diaper.
+    """
+    cutoff, today = _cutoff_and_today(now, tz)
+    empty_day = today - timedelta(days=EMPTY_DAY_OFFSET)
+    kept = sorted(
+        (
+            d
+            for d in _diaper_plan(today, tz)
+            if d.changed_at <= cutoff and d.changed_at.astimezone(tz).date() != empty_day
+        ),
+        key=lambda d: d.changed_at,
+    )
+    if cutoff.astimezone(tz).date() == today and not any(d.changed_at.astimezone(tz).date() == today for d in kept):
+        kept.append(DemoDiaper(cutoff, "wet"))
     return kept

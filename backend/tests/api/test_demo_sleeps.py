@@ -33,6 +33,7 @@ def cheap_bcrypt(monkeypatch):
 def no_demo_meals(monkeypatch):
     """These tests are about the sleeps; the meals (~3 s per reset) are tested in test_demo_meals.py."""
     monkeypatch.setattr(demo_seed, "generate_demo_meals", lambda now, tz: [])
+    monkeypatch.setattr(demo_seed, "generate_demo_diapers", lambda now, tz: [])
 
 
 def use_clock(monkeypatch, now: datetime) -> None:
