@@ -1,7 +1,25 @@
 // App paths used by more than one module.
+import { isIsoDate } from "./time";
+
 export const LOGIN_PATH = "/logg-inn";
 export const HOME_PATH = "/oversikt";
 /** Where an account with no child goes (AD-5). The tab bar is hidden there. */
 export const NEW_CHILD_PATH = "/barn/ny";
 /** Log a sleep after the fact (Story 2.5). */
 export const SLEEP_NEW_PATH = "/sovn/ny";
+/** The Mat tab (Story 3.3) and the manual meal form (Story 3.2). */
+export const MEALS_PATH = "/mat";
+export const MEAL_NEW_PATH = "/mat/ny";
+
+const RETURN_PATHS = new Set([HOME_PATH, MEALS_PATH, "/sovn"]);
+
+/**
+ * Where a form returns to: `fra` when it is one of the app's own screens (`/oversikt`,
+ * `/mat`, `/sovn` or a day view `/oversikt/YYYY-MM-DD`), else `fallback`. Never an outside URL.
+ */
+export function safeReturnPath(fra: string | null | undefined, fallback: string = MEALS_PATH): string {
+  if (!fra) return fallback;
+  if (RETURN_PATHS.has(fra)) return fra;
+  const day = /^\/oversikt\/(\d{4}-\d{2}-\d{2})$/.exec(fra);
+  return day && isIsoDate(day[1]) ? fra : fallback;
+}

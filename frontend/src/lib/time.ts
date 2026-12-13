@@ -181,3 +181,28 @@ export function resolveDraftTime(hhmm: string, now: Date = new Date()): Date | n
   }
   return best;
 }
+
+// --- Dates passed in the URL (Story 3.2, `mat/ny?dato=`) --------------------------------
+
+/** Whether `text` is exactly "YYYY-MM-DD" and names a real calendar day from 1900 on. */
+export function isIsoDate(text: string | null | undefined): text is string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? "");
+  // Before 1900 is a typo here, and the Date constructor reads years 0-99 as 1900-1999.
+  return match !== null && Number(match[1]) >= 1900 && isRealDate(Number(match[1]), Number(match[2]), Number(match[3]));
+}
+
+/**
+ * The local instant at `hhmm` ("HH:MM", seconds 0) on the local calendar day `localDate`
+ * ("YYYY-MM-DD"). A wall time skipped by spring-forward moves forward by the gap; a repeated
+ * one on fall-back is the earlier instant (as the Date constructor does). Null when either
+ * text is not valid.
+ */
+export function atLocalTime(localDate: string, hhmm: string): Date | null {
+  if (!isIsoDate(localDate)) return null;
+  const match = /^(\d{1,2}):(\d{2})(?::00(?:\.0+)?)?$/.exec(hhmm.trim());
+  if (!match) return null;
+  const [hours, minutes] = [Number(match[1]), Number(match[2])];
+  if (hours > 23 || minutes > 59) return null;
+  const [y, m, d] = parts(localDate);
+  return new Date(y, m - 1, d, hours, minutes, 0, 0);
+}
