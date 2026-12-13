@@ -108,9 +108,9 @@ export function DraftStep({
         }}
       />
       <FormBlock>
-        <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={save.pending || undefined}>
+        <form ref={save.formRef} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={save.pending || undefined}>
           {save.retrying ? (
-            <Banner kind="error" title={DRAFT_MESSAGES.saveFailed} lines={[DRAFT_MESSAGES.draftKept]} />
+            <Banner key={save.failures} kind="error" title={DRAFT_MESSAGES.saveFailed} lines={[DRAFT_MESSAGES.draftKept]} />
           ) : null}
           {save.message ? <Banner kind="error" title={save.message} /> : null}
           {questionIgnored && !save.retrying && !save.message ? (

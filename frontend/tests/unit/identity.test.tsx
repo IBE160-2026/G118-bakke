@@ -100,6 +100,31 @@ describe("LoginForm", () => {
     expect(nav.replace).not.toHaveBeenCalled();
   });
 
+  it("wrong credentials put focus on Passord, described by its error; Enter in it reads it again", async () => {
+    fetchMock.mockImplementation(async () => json(401, wrong));
+    wrap(<LoginForm />);
+    fireEvent.change(screen.getByLabelText("E-post"), { target: { value: "ola@eksempel.no" } });
+    const password = screen.getByLabelText("Passord");
+    fireEvent.change(password, { target: { value: "feil-passord" } });
+    fireEvent.click(screen.getByRole("button", { name: "Logg inn" }));
+    await waitFor(() => expect(document.activeElement).toBe(password));
+    expect(document.getElementById(password.getAttribute("aria-describedby")!)?.textContent).toBe("Sjekk e-post og passord.");
+    // A second try from inside the field (Enter): already focused, so focus is given again.
+    const blur = vi.spyOn(password, "blur");
+    fireEvent.submit(password.closest("form")!);
+    await waitFor(() => expect(blur).toHaveBeenCalled());
+    expect(document.activeElement).toBe(password);
+  });
+
+  it("a failed demo start marks no field and leaves focus alone", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    wrap(<LoginForm />);
+    const before = document.activeElement;
+    fireEvent.click(screen.getByRole("button", { name: "Prøv demo" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(document.activeElement).toBe(before);
+  });
+
   it("Prøv demo starts the demo session with no input", async () => {
     fetchMock.mockResolvedValueOnce(json(200, { ...me, email: "demo@barneloggen.local", is_demo: true }));
     wrap(<LoginForm />);

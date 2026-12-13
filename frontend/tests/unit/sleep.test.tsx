@@ -164,14 +164,21 @@ describe("awake (screen 19)", () => {
     expect(banner.textContent).toContain("Starttid kl. 15:40 er tatt vare på.");
     expect(banner.textContent).toContain("Sjekk nettet og trykk Prøv igjen.");
 
+    // A retry that fails again is a new alert (remounted), so it is announced again.
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await waitFor(() => expect(writes("POST")).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole("alert")).not.toBe(banner));
+    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke startet søvnen");
+
     setNow(local(12, 15, 43));
     server.post = ({ body }) => {
       server.state = { ...empty, open_sleep: openSleep(body!.started_at as string) };
       return json(200, server.state.open_sleep);
     };
-    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Prøv igjen" }));
     await screen.findByText("Sover nå");
-    const [first, retry] = writes("POST");
+    const [first, again, retry] = writes("POST");
+    expect(again.body).toEqual(first.body);
     expect(retry.body).toEqual(first.body);
     expect(screen.getByText("Startet kl. 15:40")).toBeTruthy();
   });
@@ -299,6 +306,8 @@ describe("sleeping (screen 05)", () => {
     expect(writes("PATCH")[0].body).toEqual({ ended_at: "2026-12-12T06:30:00.000Z" });
     expect(wakeField().getAttribute("aria-invalid")).toBe("true");
     expect(screen.queryByRole("alert")).toBeNull();
+    // Focus goes to the field, so its error (aria-describedby) is read.
+    await waitFor(() => expect(document.activeElement).toBe(wakeField()));
 
     // Editing the field clears the error.
     fireEvent.change(wakeField(), { target: { value: "06:45" } });
@@ -322,6 +331,8 @@ describe("sleeping (screen 05)", () => {
     fireEvent.change(await screen.findByLabelText("Våknet kl."), { target: { value: "" } });
     fireEvent.click(await saveButton());
     await screen.findByText("Skriv inn når Emma våknet.");
+    expect(document.activeElement).toBe(wakeField());
+    expect(document.getElementById(wakeField().getAttribute("aria-describedby")!)?.textContent).toBe("Skriv inn når Emma våknet.");
     expect(writes("PATCH")).toHaveLength(0);
   });
 
@@ -344,11 +355,12 @@ describe("sleeping (screen 05)", () => {
     expect(wakeField().value).toBe("14:30");
     expect(screen.queryByText("Satt til nå. Trykk for å endre.")).toBeNull();
 
-    // A 5xx keeps the retry too.
+    // A 5xx keeps the retry too, and the failure is a new alert, so it is announced again.
     server.patch = () => apiError(503, "internal_error");
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
     await waitFor(() => expect(writes("PATCH")).toHaveLength(2));
     await screen.findByRole("button", { name: "Prøv igjen" });
+    await waitFor(() => expect(screen.getByRole("alert")).not.toBe(banner));
     const [first, second] = writes("PATCH");
     expect(second.body).toEqual(first.body);
     expect(first.body).toEqual({ ended_at: local(12, 14, 30, 5).toISOString() });

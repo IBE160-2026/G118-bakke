@@ -61,8 +61,10 @@ export function FillYourselfStep({ childId, childName, sentence, type, lines, da
         }}
       />
       <FormBlock>
-        <form className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={save.pending || undefined}>
-          {save.retrying ? <Banner kind="error" title={MEAL_MESSAGES.saveFailed} lines={[MEAL_MESSAGES.saveKept]} /> : null}
+        <form ref={save.formRef} className="flex flex-col gap-stack" onSubmit={onSubmit} noValidate aria-busy={save.pending || undefined}>
+          {save.retrying ? (
+            <Banner key={save.failures} kind="error" title={MEAL_MESSAGES.saveFailed} lines={[MEAL_MESSAGES.saveKept]} />
+          ) : null}
           {save.message ? <Banner kind="error" title={save.message} /> : null}
           {failed ? null : <Banner kind="info" title={DRAFT_MESSAGES.noDraftTitle} lines={lines} />}
           <YouWrote sentence={sentence} />

@@ -31,16 +31,26 @@ test("sign up from Logg inn and land on the add-child screen", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1, name: "Opprett konto" })).toBeVisible();
   await checkScreen(page, "registrer");
 
-  // Mismatched passwords stop before any request.
   let registerCalls = 0;
   page.on("request", (request) => {
     if (request.url().endsWith("/api/auth/register")) registerCalls += 1;
   });
-  await page.getByLabel("E-post").fill(email);
+  // An empty form stops before any request, and focus lands on the first invalid field with
+  // its error as the accessible description, so a screen reader reads it (retro action 4).
+  await page.getByRole("button", { name: "Opprett konto" }).click();
+  const emailField = page.getByLabel("E-post");
+  await expect(emailField).toBeFocused();
+  await expect(emailField).toHaveAttribute("aria-invalid", "true");
+  await expect(emailField).toHaveAccessibleDescription("Skriv inn e-posten din.");
+  await checkScreen(page, "registrer empty");
+
+  // Mismatched passwords stop before any request; focus goes to Gjenta passord.
+  await emailField.fill(email);
   await page.getByLabel("Passord", { exact: true }).fill(password);
   await page.getByLabel("Gjenta passord").fill(`${password}x`);
   await page.getByRole("button", { name: "Opprett konto" }).click();
   await expect(page.getByText("Passordene er ikke like.")).toBeVisible();
+  await expect(page.getByLabel("Gjenta passord")).toBeFocused();
   await checkScreen(page, "registrer with an error");
   expect(registerCalls).toBe(0);
 

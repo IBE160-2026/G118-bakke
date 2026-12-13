@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -179,6 +179,74 @@ describe("RegisterForm", () => {
     submit();
     expect(await screen.findByText(/For mange forsøk/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+  });
+});
+
+describe("RegisterForm focus on field errors", () => {
+  it("an empty form puts focus on E-post, marked invalid with its error as description", () => {
+    wrap(<RegisterForm />);
+    submit();
+    const email = screen.getByLabelText("E-post");
+    expect(document.activeElement).toBe(email);
+    expect(email.getAttribute("aria-invalid")).toBe("true");
+    expect(helpOf("E-post")).toBe(MESSAGES.emailMissing);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("the errors follow the typing without moving focus", () => {
+    wrap(<RegisterForm />);
+    submit();
+    const password = screen.getByLabelText("Passord");
+    password.focus();
+    fireEvent.change(password, { target: { value: "hemmelig1" } });
+    fireEvent.change(screen.getByLabelText("Gjenta passord"), { target: { value: "x" } });
+    password.focus();
+    fireEvent.change(password, { target: { value: "hemmelig12" } });
+    expect(document.activeElement).toBe(password);
+    expect(helpOf("E-post")).toBe(MESSAGES.emailMissing);
+  });
+
+  it("mismatched passwords put focus on Gjenta passord", () => {
+    wrap(<RegisterForm />);
+    fill("ny@eksempel.no", "hemmelig1", "hemmelig2");
+    submit();
+    expect(document.activeElement).toBe(screen.getByLabelText("Gjenta passord"));
+  });
+
+  it("a taken email from the server puts focus on E-post", async () => {
+    fetchMock.mockResolvedValueOnce(json(409, taken));
+    wrap(<RegisterForm />);
+    fill("ola@eksempel.no", "hemmelig1", "hemmelig1");
+    submit();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("E-post")));
+    expect(helpOf("E-post")).toBe(MESSAGES.emailTaken);
+  });
+
+  it("a failed request leaves focus alone and the banner is an alert", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    wrap(<RegisterForm />);
+    fill("ny@eksempel.no", "hemmelig1", "hemmelig1");
+    const before = document.activeElement;
+    submit();
+    expect((await screen.findByRole("alert")).textContent).toContain(MESSAGES.saveFailed);
+    expect(document.activeElement).toBe(before);
+  });
+
+  it("a banner-only failure does not move focus to a field the parent broke while it was sent", async () => {
+    let fail: (error: Error) => void = () => {};
+    fetchMock.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)));
+    wrap(<RegisterForm />);
+    fill("ny@eksempel.no", "hemmelig1", "hemmelig1");
+    submit();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    // While the request runs the rules follow the typing: clearing E-post marks it.
+    fireEvent.change(screen.getByLabelText("E-post"), { target: { value: "" } });
+    const password = screen.getByLabelText("Passord");
+    password.focus();
+    await act(async () => fail(new TypeError("offline")));
+    expect(await screen.findByText(MESSAGES.saveFailed)).toBeTruthy();
+    expect(helpOf("E-post")).toBe(MESSAGES.emailMissing);
+    expect(document.activeElement).toBe(password);
   });
 });
 

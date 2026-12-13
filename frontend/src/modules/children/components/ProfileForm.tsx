@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Banner } from "@/components/ui/banner";
 import { PrimaryButton, TextLink } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
+import { Field, useFocusFirstInvalid } from "@/components/ui/field";
 import { FormBlock } from "@/components/ui/layout";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ApiError } from "@/lib/api/client";
@@ -89,6 +89,8 @@ export function ProfileForm({ child }: { child: Child }) {
   const serverErrors = serverFieldErrors(update.error);
   const errors: FormErrors = { name: localErrors.name ?? serverErrors?.name, birth: localErrors.birth ?? serverErrors?.birth };
   const saveFailed = update.isError && !serverErrors;
+  // A failed tap (the local rules, or a 422) takes focus to the first invalid field.
+  const { ref, focusFirstInvalid } = useFocusFirstInvalid(serverErrors ? update.error : null);
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -98,6 +100,7 @@ export function ProfileForm({ child }: { child: Child }) {
     const found = validateChild(draft.name, draft.birthText, localToday());
     if (found.name || found.birth) {
       update.reset();
+      focusFirstInvalid();
       return;
     }
     const body = changedFields(base, draft);
@@ -139,7 +142,7 @@ export function ProfileForm({ child }: { child: Child }) {
     <FormBlock>
       {saveFailed ? <Banner kind="error" title={saveFailureTitle(update.error)} lines={[PROFILE_MESSAGES.editsKept]} /> : null}
       <ChildCard name={child.name} birthDate={child.birth_date} today={today} demo={isDemo} />
-      <form className="flex flex-col gap-stack pt-2" onSubmit={onSubmit} noValidate>
+      <form ref={ref} className="flex flex-col gap-stack pt-2" onSubmit={onSubmit} noValidate>
         <Field
           label="Navn"
           name="name"

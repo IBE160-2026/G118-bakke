@@ -255,6 +255,24 @@ describe("Flaske", () => {
     expect(posts()).toHaveLength(0);
     expect(helpOf(input("Mengde"))).toBe("Skriv mengden i hele ml, fra 1 til 2000.");
     expect(screen.getByText("Velg hva som var i flasken.")).toBeTruthy();
+    // Focus goes to the first invalid field, so its error is read.
+    expect(document.activeElement).toBe(input("Mengde"));
+  });
+
+  it("without content marks the Innhold chips and puts focus on the first, described by the error", async () => {
+    await renderNewMeal({ type: "bottle" });
+    type("Mengde", "120");
+    await save();
+    expect(posts()).toHaveLength(0);
+    expect(screen.getByRole("radiogroup", { name: "Innhold" }).getAttribute("aria-invalid")).toBe("true");
+    const first = screen.getByRole("radio", { name: "Morsmelk" });
+    expect(document.activeElement).toBe(first);
+    expect(helpOf(first)).toBe("Velg hva som var i flasken.");
+    expect(helpOf(screen.getByRole("radio", { name: "Morsmelkerstatning" }))).toBe("Velg hva som var i flasken.");
+    // Picking one clears the mark.
+    pick("Morsmelkerstatning");
+    expect(screen.getByRole("radiogroup", { name: "Innhold" }).getAttribute("aria-invalid")).toBeNull();
+    expect(screen.getByRole("radio", { name: "Morsmelk" }).getAttribute("aria-describedby")).toBeNull();
   });
 
   it("follows the clock until the time is tapped into", async () => {
@@ -296,6 +314,7 @@ describe("Fast føde", () => {
     expect(input("Mengde, matvare 2").getAttribute("aria-invalid")).toBe("true");
     expect(input("Mengde, matvare 1").getAttribute("aria-invalid")).toBeNull();
     expect(helpOf(input("Mengde, matvare 2"))).toBe("Skriv mengden som 2, 1,5, ½ eller 2 ss.");
+    expect(document.activeElement).toBe(input("Mengde, matvare 2"));
   });
 
   it("needs at least one named food, said on the first name", async () => {
@@ -304,6 +323,7 @@ describe("Fast føde", () => {
     await save();
     expect(posts()).toHaveLength(0);
     expect(helpOf(input("Matvare 1"))).toBe("Skriv inn minst én matvare.");
+    expect(document.activeElement).toBe(input("Matvare 1"));
   });
 
   it("removes a row with x, clears the last one, and hides 'Legg til matvare' at 20 rows", async () => {
@@ -437,6 +457,9 @@ describe("saving", () => {
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
     await act(async () => {});
     expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+    // The same failure again is a new alert (remounted), so it is announced again.
+    expect(screen.getByRole("alert")).not.toBe(banner);
+    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke lagret");
 
     post = ({ body }) => saved(body!);
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
@@ -478,6 +501,22 @@ describe("saving", () => {
     expect(helpOf(input("Mengde, matvare 3"))).toBe("Skriv mengden som 2, 1,5, ½ eller 2 ss.");
     expect(input("Mengde, matvare 1").getAttribute("aria-invalid")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(input("Mengde, matvare 3"));
+  });
+
+  it("a server 422 on the whole list marks Matvarer and puts focus on its first row", async () => {
+    await renderNewMeal({ type: "solids" });
+    fireEvent.click(screen.getByRole("button", { name: "Legg til matvare" }));
+    type("Matvare 1", "Banan");
+    type("Matvare 2", "Eple");
+    post = () => apiError(422, "validation_error", { items: "List should have at most 20 items" });
+    await save();
+    const list = screen.getByRole("group", { name: "Matvarer" });
+    expect(list.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(input("Matvare 1"));
+    // The focused first row reads the list's error; the other rows do not.
+    expect(helpOf(input("Matvare 1"))).toBe("Skriv inn fra 1 til 20 matvarer.");
+    expect(input("Matvare 2").getAttribute("aria-describedby")).toBeNull();
   });
 
   it("puts in_future on the time field and drops the id", async () => {
@@ -487,6 +526,7 @@ describe("saving", () => {
     post = () => apiError(422, "in_future", { started_at: "Is in the future" });
     await save();
     expect(helpOf(input("Tid"))).toBe("Tidspunktet kan ikke være frem i tid.");
+    expect(document.activeElement).toBe(input("Tid"));
     expect(screen.queryByRole("button", { name: "Prøv igjen" })).toBeNull();
     post = ({ body }) => saved(body!);
     await save();

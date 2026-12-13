@@ -178,6 +178,8 @@ describe("sentence step (screen 07)", () => {
     expect(draftPosts()).toHaveLength(0);
     expect(box().getAttribute("aria-invalid")).toBe("true");
     expect(helpOf(box())).toContain("Skriv en setning først.");
+    // Focus goes to the box, so its error is read.
+    expect(document.activeElement).toBe(box());
     await makeDraft("Emma spiste banan");
     expect(draftPosts()[0].body).toEqual({ sentence: "Emma spiste banan", client_local_time: "14:30" });
   });
@@ -353,6 +355,8 @@ describe("draft step", () => {
     // A confirm stopped by field errors: the errors replace those marks, the untouched time keeps its own.
     expect(mealPosts()).toHaveLength(0);
     expect(input("Mengde").getAttribute("aria-invalid")).toBe("true");
+    // Focus goes to the first field in error inside the draft card; the time keeps its mark.
+    expect(document.activeElement).toBe(input("Mengde"));
     expect(isMissing(input("Mengde"))).toBe(false);
     expect(screen.queryByText("Innholdet står ikke i setningen. Velg.")).toBeNull();
     expect(screen.getByText("Velg hva som var i flasken.")).toBeTruthy();
@@ -429,6 +433,7 @@ describe("draft step", () => {
     await save();
     expect(mealPosts()).toHaveLength(0);
     expect(input("Startet kl.").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(input("Startet kl."));
   });
 
   it("ignores back while the save is on its way", async () => {
@@ -510,11 +515,19 @@ describe("draft step", () => {
     await save();
     expect(screen.getByText("Fikk ikke lagret")).toBeTruthy();
     expect(screen.getByText("Utkastet er tatt vare på. Sjekk nettet.")).toBeTruthy();
-    fail = false;
+    // A retry that fails again is a new alert (remounted), so it is announced again.
+    const firstAlert = screen.getByRole("alert");
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
     await act(async () => {});
     expect(mealPosts()).toHaveLength(2);
+    expect(screen.getByRole("alert")).not.toBe(firstAlert);
+    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke lagret");
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await act(async () => {});
+    expect(mealPosts()).toHaveLength(3);
     expect(mealPosts()[1].body).toEqual(mealPosts()[0].body);
+    expect(mealPosts()[2].body).toEqual(mealPosts()[0].body);
     expect(nav.replace).toHaveBeenCalledWith("/mat");
   });
 });
@@ -660,11 +673,19 @@ describe("no draft: fill it yourself (screen 16)", () => {
     // Above "Du skrev".
     expect(error.compareDocumentPosition(screen.getByText("Du skrev")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(input("Matvare 1").value).toBe("Banan");
-    fail = false;
+    // A retry that fails again is a new alert (remounted), so it is announced again.
+    const firstAlert = screen.getByRole("alert");
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
     await act(async () => {});
     expect(mealPosts()).toHaveLength(2);
+    expect(screen.getByRole("alert")).not.toBe(firstAlert);
+    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke lagret");
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await act(async () => {});
+    expect(mealPosts()).toHaveLength(3);
     expect(mealPosts()[1].body).toEqual(mealPosts()[0].body);
+    expect(mealPosts()[2].body).toEqual(mealPosts()[0].body);
     expect(nav.replace).toHaveBeenCalledWith("/mat");
   });
 
@@ -708,6 +729,7 @@ describe("no draft: fill it yourself (screen 16)", () => {
     await save();
     expect(mealPosts()).toHaveLength(0);
     expect(input("Tid").getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(input("Tid"));
     fireEvent.change(input("Tid"), { target: { value: "10:00" } });
     await save();
     expect(mealPosts()[0].body!.started_at).toBe(local(10, 10, 0).toISOString());
