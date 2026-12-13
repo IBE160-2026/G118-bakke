@@ -134,3 +134,50 @@ export function formatDate(localDate: string): string {
 export function msUntilNextLocalMidnight(now: Date = new Date()): number {
   return localMidnight(localToday(now), 1).getTime() - now.getTime();
 }
+
+// --- Clock times typed by the parent (Story 2.3, AD-7) ----------------------------------
+
+/** Whole minutes from `fromIso` to `now`, floored and never negative (the live sleep timer). */
+export function elapsedMinutes(fromIso: string, now: Date = new Date()): number {
+  const ms = now.getTime() - new Date(fromIso).getTime();
+  return Number.isFinite(ms) ? Math.max(0, Math.floor(ms / 60_000)) : 0;
+}
+
+const sameWallTime = (at: Date, day: Date, hours: number, minutes: number) =>
+  at.getFullYear() === day.getFullYear() &&
+  at.getMonth() === day.getMonth() &&
+  at.getDate() === day.getDate() &&
+  at.getHours() === hours &&
+  at.getMinutes() === minutes;
+
+/**
+ * The latest local instant at `hhmm` ("HH:MM", seconds 0) at or before `now`: today's when it
+ * has passed, else yesterday's. A time typed at 07:10 as "03:15" is today 03:15, as "07:30"
+ * yesterday 07:30. On a DST fall-back day the later of the two equal wall times wins when
+ * both have passed; a wall time skipped by spring-forward moves forward by the gap (as the
+ * Date constructor does). Null when the text is not a 24-hour clock time.
+ */
+export function resolveDraftTime(hhmm: string, now: Date = new Date()): Date | null {
+  const match = /^(\d{1,2}):(\d{2})(?::00(?:\.0+)?)?$/.exec(hhmm.trim());
+  if (!match) return null;
+  const [hours, minutes] = [Number(match[1]), Number(match[2])];
+  if (hours > 23 || minutes > 59) return null;
+
+  let best: Date | null = null;
+  for (const offset of [0, -1]) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12);
+    // For a repeated wall time the constructor gives the earlier instant; the later one is
+    // the same wall time one DST shift on.
+    const first = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes, 0, 0);
+    const candidates = [first];
+    for (const shiftMs of [1_800_000, 3_600_000, 7_200_000]) {
+      const later = new Date(first.getTime() + shiftMs);
+      if (sameWallTime(later, day, hours, minutes)) candidates.push(later);
+    }
+    for (const at of candidates) {
+      if (at.getTime() <= now.getTime() && (!best || at.getTime() > best.getTime())) best = at;
+    }
+    if (best) return best;
+  }
+  return best;
+}
