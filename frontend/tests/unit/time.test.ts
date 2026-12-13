@@ -11,7 +11,9 @@ import {
   localToday,
   msUntilNextLocalMidnight,
   parseNbDate,
+  parseLocalDate,
   resolveDraftTime,
+  resolveLoggedSleep,
   sevenDayWindow,
 } from "@/lib/time";
 
@@ -257,5 +259,75 @@ describe("resolveDraftTime", () => {
 
   it.each(["", " ", "24:00", "12:60", "7:5", "0730", "12.30", "12:30:15", "abc", "-1:00"])("%j is not a time", (text) => {
     expect(resolveDraftTime(text, new Date(2026, 11, 13, 7, 10))).toBeNull();
+  });
+});
+
+describe("parseLocalDate", () => {
+  it("keeps a real YYYY-MM-DD day", () => {
+    expect(parseLocalDate("2026-12-10")).toBe("2026-12-10");
+    expect(parseLocalDate("2028-02-29")).toBe("2028-02-29");
+  });
+
+  it.each([null, undefined, "", "2026-13-40", "2026-02-29", "2026-1-5", "10.12.2026", "1899-12-31", "2026-12-10T00:00", " 2026-12-10"])(
+    "%j is not a day",
+    (text) => {
+      expect(parseLocalDate(text)).toBeNull();
+    },
+  );
+});
+
+describe("resolveLoggedSleep", () => {
+  const now = new Date(2026, 11, 12, 7, 10);
+
+  it("without a date: Våknet at or before now, Sovnet the latest before it (across midnight)", () => {
+    expect(resolveLoggedSleep("22:40", "03:15", now)).toEqual({
+      start: new Date(2026, 11, 11, 22, 40),
+      end: new Date(2026, 11, 12, 3, 15),
+    });
+    expect(resolveLoggedSleep("09:30", "10:15", now)).toEqual({
+      start: new Date(2026, 11, 11, 9, 30),
+      end: new Date(2026, 11, 11, 10, 15),
+    });
+  });
+
+  it("a Våknet later than now is yesterday's", () => {
+    expect(resolveLoggedSleep("06:00", "07:30", now)).toEqual({
+      start: new Date(2026, 11, 11, 6, 0),
+      end: new Date(2026, 11, 11, 7, 30),
+    });
+  });
+
+  it("with a date: Sovnet on that day, Våknet the first such time at or after it", () => {
+    expect(resolveLoggedSleep("22:40", "03:15", now, "2026-12-10")).toEqual({
+      start: new Date(2026, 11, 10, 22, 40),
+      end: new Date(2026, 11, 11, 3, 15),
+    });
+    expect(resolveLoggedSleep("09:30", "10:15", now, "2026-12-10")).toEqual({
+      start: new Date(2026, 11, 10, 9, 30),
+      end: new Date(2026, 11, 10, 10, 15),
+    });
+    // Month and year ends roll over.
+    expect(resolveLoggedSleep("23:00", "01:00", now, "2026-12-31")!.end).toEqual(new Date(2027, 0, 1, 1, 0));
+  });
+
+  it("equal times give an empty sleep, which the form rejects", () => {
+    const same = resolveLoggedSleep("09:00", "09:00", now)!;
+    expect(same.end.getTime()).toBe(same.start.getTime());
+    const pinned = resolveLoggedSleep("09:00", "09:00", now, "2026-12-10")!;
+    expect(pinned.end.getTime()).toBe(pinned.start.getTime());
+  });
+
+  it("spans a DST change by real elapsed time", () => {
+    // 2026-10-25: 03:00 CEST -> 02:00 CET; 22:00 -> 06:00 is 9 hours.
+    const autumn = resolveLoggedSleep("22:00", "06:00", new Date(2026, 9, 25, 12, 0))!;
+    expect(elapsedMinutes(autumn.start.toISOString(), autumn.end)).toBe(9 * 60);
+    // 2026-03-29: 02:00 CET -> 03:00 CEST; 22:00 -> 06:00 is 7 hours.
+    const spring = resolveLoggedSleep("22:00", "06:00", new Date(2026, 2, 29, 12, 0), "2026-03-28")!;
+    expect(elapsedMinutes(spring.start.toISOString(), spring.end)).toBe(7 * 60);
+  });
+
+  it("is null when a time is not a clock time", () => {
+    expect(resolveLoggedSleep("", "03:15", now)).toBeNull();
+    expect(resolveLoggedSleep("22:40", "25:00", now, "2026-12-10")).toBeNull();
   });
 });

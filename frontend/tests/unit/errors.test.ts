@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ERROR_MESSAGES, errorMessage, sleepOverlapMessage } from "@/lib/errors";
+import { ERROR_MESSAGES, errorMessage, SLEEP_OVERLAP_TITLE, sleepOverlapMessage } from "@/lib/errors";
 
 // Every code in the generated ErrorCode union must have bokmål text.
 const schema = readFileSync(new URL("../../src/lib/api/schema.d.ts", import.meta.url), "utf8");
@@ -22,5 +22,16 @@ describe("error messages", () => {
     expect(sleepOverlapMessage(null)).toBe(ERROR_MESSAGES.sleep_overlap);
     expect(sleepOverlapMessage({ start: "09:30", end: "10:15" })).toContain("09:30–10:15");
     expect(sleepOverlapMessage({ start: "13:05", end: null })).toContain("pågår");
+  });
+
+  it("words the screen 06 banner line with the child's name", () => {
+    expect(SLEEP_OVERLAP_TITLE).toBe("Overlapper med en annen søvn");
+    expect(sleepOverlapMessage({ start: "09:30", end: "10:15" }, "Emma")).toBe(
+      "Emma sov 09:30–10:15. Endre tidene, eller slett den andre søvnen først.",
+    );
+    expect(sleepOverlapMessage({ start: "13:05", end: null }, "Emma")).toBe(
+      "Emma sover fortsatt – søvnen pågår siden kl. 13:05. Avslutt den eller slett den først.",
+    );
+    expect(sleepOverlapMessage(null, "Emma")).toBe("Endre tidene, eller slett den andre søvnen først.");
   });
 });

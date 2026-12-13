@@ -29,16 +29,16 @@ export function isRetryable(error: unknown): boolean {
   return error.code === "network_error" || error.status >= 500;
 }
 
+/** The clashing sleep of a sleep_overlap as clock times for sleepOverlapMessage; null without details. */
+export function overlapClock(error: ApiError): { start: string; end: string | null } | null {
+  const conflict = error.details?.conflict;
+  if (!conflict?.started_at) return null;
+  return { start: formatClock(conflict.started_at), end: conflict.ended_at ? formatClock(conflict.ended_at) : null };
+}
+
 /** The message for an error that is not retryable; a sleep_overlap names the clashing sleep. */
 export function failureMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return errorMessage("internal_error");
-  if (error.code === "sleep_overlap") {
-    const conflict = error.details?.conflict as { started_at?: string; ended_at?: string | null } | undefined;
-    return sleepOverlapMessage(
-      conflict?.started_at
-        ? { start: formatClock(conflict.started_at), end: conflict.ended_at ? formatClock(conflict.ended_at) : null }
-        : null,
-    );
-  }
+  if (error.code === "sleep_overlap") return sleepOverlapMessage(overlapClock(error));
   return errorMessage(error.code);
 }

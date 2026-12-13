@@ -4,13 +4,15 @@ Every non-2xx response is ``{"error": {"code", "message", "fields"?, "details"?}
 ``message`` is English and meant for debugging; the frontend maps ``code`` to bokmål.
 """
 
+import uuid
+from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -29,11 +31,27 @@ class ErrorCode(StrEnum):
     internal_error = "internal_error"
 
 
+class SleepConflict(BaseModel):
+    """The sleep a write would overlap (AD-8). ``ended_at`` is null while that sleep is open."""
+
+    id: uuid.UUID
+    started_at: datetime
+    ended_at: datetime | None
+
+
+class ErrorDetails(BaseModel):
+    """Machine-readable extras of an error. Typed so the generated client needs no hand-written type (AD-4)."""
+
+    conflict: SleepConflict | None = Field(
+        default=None, description="sleep_overlap only; absent when the database constraint caught the overlap."
+    )
+
+
 class ErrorBody(BaseModel):
     code: ErrorCode
     message: str
     fields: dict[str, str] | None = None
-    details: dict[str, Any] | None = None
+    details: ErrorDetails | None = None
 
 
 class ErrorEnvelope(BaseModel):
@@ -50,7 +68,7 @@ class ApiError(Exception):
         message: str,
         *,
         fields: dict[str, str] | None = None,
-        details: dict[str, Any] | None = None,
+        details: ErrorDetails | None = None,
         headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
@@ -101,18 +119,20 @@ def error_response(
     message: str,
     *,
     fields: dict[str, str] | None = None,
-    details: dict[str, Any] | None = None,
+    details: ErrorDetails | None = None,
     request: Request | None = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     if request is not None:
         request.state.error_code = code.value
     body = ErrorEnvelope(error=ErrorBody(code=code, message=message, fields=fields, details=details))
-    return JSONResponse(
-        status_code=status_code,
-        content=body.model_dump(mode="json", exclude_none=True),
-        headers=headers,
-    )
+    content = body.model_dump(mode="json", exclude_none=True, exclude={"error": {"details"}})
+    if details is not None:
+        # Empty extras are left out, but a null inside one is data (an open conflict's ended_at).
+        extras = {key: value for key, value in details.model_dump(mode="json").items() if value is not None}
+        if extras:
+            content["error"]["details"] = extras
+    return JSONResponse(status_code=status_code, content=content, headers=headers)
 
 
 def _sqlstate(exc: IntegrityError) -> str | None:

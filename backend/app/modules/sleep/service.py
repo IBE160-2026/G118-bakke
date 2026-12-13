@@ -6,11 +6,10 @@ never check overlap against a stale view. The exclusion constraint is the backst
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import ApiError, ErrorCode
+from app.core.errors import ApiError, ErrorCode, ErrorDetails, SleepConflict
 from app.modules.sleep import domain, repository
 from app.modules.sleep.models import SleepEntry
 from app.modules.sleep.schemas import SleepCreate, SleepUpdate
@@ -21,10 +20,6 @@ FUTURE_TOLERANCE = timedelta(minutes=5)
 def now() -> datetime:
     """The server clock; the one helper tests patch."""
     return datetime.now(UTC)
-
-
-def _iso(value: datetime | None) -> str | None:
-    return None if value is None else value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 def _check_times(started_at: datetime, ended_at: datetime | None, *, given: tuple[str, ...]) -> None:
@@ -66,13 +61,10 @@ async def _ensure_no_conflict(
     candidates = await repository.overlapping_candidates(session, child_id, started_at, ended_at)
     conflict = domain.find_conflict(candidate_id, started_at, ended_at, candidates)
     if conflict is not None:
-        details: dict[str, Any] = {
-            "conflict": {
-                "id": str(conflict.id),
-                "started_at": _iso(conflict.started_at),
-                "ended_at": _iso(conflict.ended_at),
-            }
-        }
+        ended = conflict.ended_at.astimezone(UTC) if conflict.ended_at else None
+        details = ErrorDetails(
+            conflict=SleepConflict(id=conflict.id, started_at=conflict.started_at.astimezone(UTC), ended_at=ended)
+        )
         raise ApiError(409, ErrorCode.sleep_overlap, "Sleep interval overlaps another sleep", details=details)
 
 

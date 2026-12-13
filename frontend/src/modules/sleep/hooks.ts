@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { Overview } from "@/modules/overview/api";
+import { sevenDayWindow } from "@/lib/time";
 import { invalidateAfterWrite, OVERVIEW } from "@/modules/overview/hooks";
 import { createSleep, updateSleep, type Sleep, type SleepCreate, type SleepUpdate } from "./api";
 
@@ -45,6 +46,42 @@ export function useEndSleep(childId: string, sleepId: string) {
         open_sleep: prev.open_sleep?.id === sleep.id ? null : prev.open_sleep,
         last_sleep_ended_at: later(prev.last_sleep_ended_at, sleep.ended_at),
       }));
+      void invalidateAfterWrite(client, "sleep", childId);
+    },
+  });
+}
+
+/**
+ * Log a completed sleep after the fact (POST with both times and a client id). On success every
+ * cached overview of the child whose window holds the sleep's start lists it at once, and the
+ * last wake-up moves on if it is later; then the overview and sleep queries are refetched.
+ */
+export function useLogSleep(childId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SleepCreate) => createSleep(childId, body),
+    onSuccess: async (sleep: Sleep) => {
+      await client.cancelQueries({ queryKey: [OVERVIEW, childId] });
+      const startMs = new Date(sleep.started_at).getTime();
+      for (const [key, prev] of client.getQueriesData<Overview>({ queryKey: [OVERVIEW, childId] })) {
+        if (!prev) continue;
+        const localDate = key[2];
+        let sleeps = prev.sleeps;
+        if (typeof localDate === "string" && sleep.ended_at && !sleeps.some((s) => s.id === sleep.id)) {
+          const window = sevenDayWindow(localDate);
+          if (startMs >= new Date(window.from).getTime() && startMs < new Date(window.to).getTime()) {
+            sleeps = [...sleeps, sleep].sort(
+              (a, b) =>
+                new Date(a.started_at).getTime() - new Date(b.started_at).getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+            );
+          }
+        }
+        client.setQueryData<Overview>(key, {
+          ...prev,
+          sleeps,
+          last_sleep_ended_at: later(prev.last_sleep_ended_at, sleep.ended_at),
+        });
+      }
       void invalidateAfterWrite(client, "sleep", childId);
     },
   });
