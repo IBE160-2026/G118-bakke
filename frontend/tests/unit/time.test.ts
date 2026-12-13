@@ -15,7 +15,6 @@ import {
   localToday,
   msUntilNextLocalMidnight,
   parseNbDate,
-  parseLocalDate,
   resolveDraftTime,
   resolveLoggedSleep,
   sevenDayWindow,
@@ -312,20 +311,6 @@ describe("resolveDraftTime", () => {
   });
 });
 
-describe("parseLocalDate", () => {
-  it("keeps a real YYYY-MM-DD day", () => {
-    expect(parseLocalDate("2026-12-10")).toBe("2026-12-10");
-    expect(parseLocalDate("2028-02-29")).toBe("2028-02-29");
-  });
-
-  it.each([null, undefined, "", "2026-13-40", "2026-02-29", "2026-1-5", "10.12.2026", "1899-12-31", "2026-12-10T00:00", " 2026-12-10"])(
-    "%j is not a day",
-    (text) => {
-      expect(parseLocalDate(text)).toBeNull();
-    },
-  );
-});
-
 describe("resolveLoggedSleep", () => {
   const now = new Date(2026, 11, 12, 7, 10);
 
@@ -383,11 +368,11 @@ describe("resolveLoggedSleep", () => {
 });
 
 describe("isIsoDate", () => {
-  it.each(["2026-12-10", "2024-02-29", "1999-01-01"])("%s is a date", (text) => {
+  it.each(["2026-12-10", "2024-02-29", "2028-02-29", "1999-01-01", "1900-01-01"])("%s is a date", (text) => {
     expect(isIsoDate(text)).toBe(true);
   });
 
-  it.each(["", null, undefined, "2026-02-29", "2026-13-01", "2026-12-00", "2026-12-1", "10.12.2026", "2026-12-10T08:00", " 2026-12-10", "0099-01-01", "1899-12-31"])(
+  it.each(["", null, undefined, "2026-02-29", "2026-13-01", "2026-12-00", "2026-12-1", "2026-1-5", "2026-13-40", "10.12.2026", "2026-12-10T08:00", " 2026-12-10", "0099-01-01", "1899-12-31"])(
     "%j is not a date",
     (text) => {
       expect(isIsoDate(text)).toBe(false);

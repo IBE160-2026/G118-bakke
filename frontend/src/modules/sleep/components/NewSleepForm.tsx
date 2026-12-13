@@ -12,7 +12,7 @@ import { ApiError } from "@/lib/api/client";
 import { newClientId } from "@/lib/client-id";
 import { errorMessage, SLEEP_OVERLAP_TITLE, sleepOverlapMessage } from "@/lib/errors";
 import { SLEEP_PATH } from "@/lib/routes";
-import { formatClock, formatDate, parseLocalDate, resolveDraftTime, resolveLoggedSleep } from "@/lib/time";
+import { formatClock, formatDate, isIsoDate, resolveDraftTime, resolveLoggedSleep } from "@/lib/time";
 import { useActiveChild } from "@/modules/children/hooks";
 import { useLocalDate } from "@/modules/overview/hooks";
 import type { Quality, SleepCreate } from "../api";
@@ -39,8 +39,8 @@ export function NewSleepForm() {
   const searchParams = useSearchParams();
   const { child } = useActiveChild();
   const today = useLocalDate();
-  const pinned = parseLocalDate(searchParams.get("dato"));
-  const dato = pinned && pinned <= today ? pinned : null;
+  const pinned = searchParams.get("dato");
+  const dato = isIsoDate(pinned) && pinned <= today ? pinned : null;
 
   return (
     <>

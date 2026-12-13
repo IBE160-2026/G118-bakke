@@ -7,7 +7,6 @@ Rules that need more than one field (exactly one of ``ended_at``/``duration_minu
 after start, a unit needs an amount, nothing in the future) live in the service.
 """
 
-import re
 import unicodedata
 import uuid
 from datetime import UTC, datetime
@@ -15,6 +14,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
+from app.core.instants import iso_text_only
 from app.modules.meals.domain import (
     AMOUNT_MAX,
     AMOUNT_ML_MAX,
@@ -26,17 +26,6 @@ from app.modules.meals.domain import (
     Side,
     Unit,
 )
-
-
-_NUMBER = re.compile(r"^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$")
-
-
-def _iso_text_only(value: object) -> object:
-    """Only ISO-8601 text (or a datetime): no Unix numbers, bare or as a numeric string,
-    that Pydantic would coerce."""
-    if value is None or isinstance(value, datetime) or (isinstance(value, str) and not _NUMBER.match(value)):
-        return value
-    raise ValueError("Use an ISO-8601 date-time with an offset")
 
 
 def _to_utc(value: datetime | None) -> datetime | None:
@@ -66,7 +55,7 @@ class _MealCreateBase(BaseModel):
     )
     started_at: AwareDatetime = Field(description="When the meal started: ISO-8601 date-time with an offset.")
 
-    _iso_only = field_validator("started_at", mode="before")(_iso_text_only)
+    _iso_only = field_validator("started_at", mode="before")(iso_text_only)
     _utc = field_validator("started_at")(_to_utc)
 
 
@@ -78,7 +67,7 @@ class BreastfeedingCreate(_MealCreateBase):
     )
     side: Side | None = None
 
-    _iso_only_end = field_validator("ended_at", mode="before")(_iso_text_only)
+    _iso_only_end = field_validator("ended_at", mode="before")(iso_text_only)
     _utc_end = field_validator("ended_at")(_to_utc)
 
 

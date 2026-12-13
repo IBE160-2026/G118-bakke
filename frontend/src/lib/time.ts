@@ -40,18 +40,6 @@ export function parseNbDate(text: string): string | null {
   return isoDate(year, month, day);
 }
 
-/**
- * A calendar date written as "YYYY-MM-DD" (e.g. a `?dato=` URL parameter): the same string when
- * it names a real day from 1900 on, else null.
- */
-export function parseLocalDate(text: string | null | undefined): string | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? "");
-  if (!match) return null;
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  if (year < 1900 || !isRealDate(year, month, day)) return null;
-  return match[0];
-}
-
 /** "2026-03-12" -> "12.03.2026". */
 export function formatNbDate(iso: string): string {
   const [y, m, d] = parts(iso);
@@ -292,9 +280,12 @@ export function resolveLoggedSleep(
   return end && start ? { start, end } : null;
 }
 
-// --- Dates passed in the URL (Story 3.2, `mat/ny?dato=`) --------------------------------
+// --- Dates passed in the URL (`?dato=` on `sovn/ny` and `mat/ny`, `fra=` back links) ---
 
-/** Whether `text` is exactly "YYYY-MM-DD" and names a real calendar day from 1900 on. */
+/**
+ * Whether `text` is exactly "YYYY-MM-DD" and names a real calendar day from 1900 on. The one
+ * check for every date read from a URL.
+ */
 export function isIsoDate(text: string | null | undefined): text is string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? "");
   // Before 1900 is a typo here, and the Date constructor reads years 0-99 as 1900-1999.
