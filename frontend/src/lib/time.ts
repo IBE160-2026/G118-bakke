@@ -40,6 +40,18 @@ export function parseNbDate(text: string): string | null {
   return isoDate(year, month, day);
 }
 
+/**
+ * A calendar date written as "YYYY-MM-DD" (e.g. a `?dato=` URL parameter): the same string when
+ * it names a real day from 1900 on, else null.
+ */
+export function parseLocalDate(text: string | null | undefined): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? "");
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (year < 1900 || !isRealDate(year, month, day)) return null;
+  return match[0];
+}
+
 /** "2026-03-12" -> "12.03.2026". */
 export function formatNbDate(iso: string): string {
   const [y, m, d] = parts(iso);
@@ -150,6 +162,32 @@ const sameWallTime = (at: Date, day: Date, hours: number, minutes: number) =>
   at.getHours() === hours &&
   at.getMinutes() === minutes;
 
+/** "HH:MM" (seconds 0 allowed, as some time inputs send them) -> [hours, minutes]; null if not a 24-hour clock time. */
+function parseClock(hhmm: string): [number, number] | null {
+  const match = /^(\d{1,2}):(\d{2})(?::00(?:\.0+)?)?$/.exec(hhmm.trim());
+  if (!match) return null;
+  const [hours, minutes] = [Number(match[1]), Number(match[2])];
+  return hours > 23 || minutes > 59 ? null : [hours, minutes];
+}
+
+/**
+ * The instants on the local day `year`-`monthIndex`-`date` (overflowing dates roll over) with
+ * the wall time hours:minutes, earliest first: one, or two on a DST fall-back day. A wall time
+ * skipped by spring-forward gives the instant the Date constructor moves it to (02:30 -> 03:30).
+ */
+function wallTimes(year: number, monthIndex: number, date: number, hours: number, minutes: number): Date[] {
+  const day = new Date(year, monthIndex, date, 12);
+  // For a repeated wall time the constructor gives the earlier instant; the later one is the
+  // same wall time one DST shift on.
+  const first = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes, 0, 0);
+  const all = [first];
+  for (const shiftMs of [1_800_000, 3_600_000, 7_200_000]) {
+    const later = new Date(first.getTime() + shiftMs);
+    if (sameWallTime(later, day, hours, minutes)) all.push(later);
+  }
+  return all;
+}
+
 /**
  * The latest local instant at `hhmm` ("HH:MM", seconds 0) at or before `now`: today's when it
  * has passed, else yesterday's. A time typed at 07:10 as "03:15" is today 03:15, as "07:30"
@@ -158,26 +196,45 @@ const sameWallTime = (at: Date, day: Date, hours: number, minutes: number) =>
  * Date constructor does). Null when the text is not a 24-hour clock time.
  */
 export function resolveDraftTime(hhmm: string, now: Date = new Date()): Date | null {
-  const match = /^(\d{1,2}):(\d{2})(?::00(?:\.0+)?)?$/.exec(hhmm.trim());
-  if (!match) return null;
-  const [hours, minutes] = [Number(match[1]), Number(match[2])];
-  if (hours > 23 || minutes > 59) return null;
-
-  let best: Date | null = null;
+  const clock = parseClock(hhmm);
+  if (!clock) return null;
   for (const offset of [0, -1]) {
-    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12);
-    // For a repeated wall time the constructor gives the earlier instant; the later one is
-    // the same wall time one DST shift on.
-    const first = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes, 0, 0);
-    const candidates = [first];
-    for (const shiftMs of [1_800_000, 3_600_000, 7_200_000]) {
-      const later = new Date(first.getTime() + shiftMs);
-      if (sameWallTime(later, day, hours, minutes)) candidates.push(later);
-    }
-    for (const at of candidates) {
-      if (at.getTime() <= now.getTime() && (!best || at.getTime() > best.getTime())) best = at;
-    }
-    if (best) return best;
+    const passed = wallTimes(now.getFullYear(), now.getMonth(), now.getDate() + offset, ...clock).filter(
+      (at) => at.getTime() <= now.getTime(),
+    );
+    if (passed.length > 0) return passed[passed.length - 1];
   }
-  return best;
+  return null;
+}
+
+/**
+ * The two times of a sleep logged after the fact ("Sovnet", "Våknet", both "HH:MM").
+ * - No `date`: "Våknet" is the latest such time at or before `now` (resolveDraftTime) and
+ *   "Sovnet" the latest such time at or before that, so 22:40 / 03:15 spans midnight.
+ * - With `date` ("YYYY-MM-DD", the day the sleep belongs to; days group sleeps by start):
+ *   "Sovnet" is on that day and "Våknet" the first such time at or after it, that day or the next.
+ * Equal clock times give `end` equal to `start`, which the caller rejects. Null when either
+ * text is not a clock time.
+ */
+export function resolveLoggedSleep(
+  startHhmm: string,
+  endHhmm: string,
+  now: Date = new Date(),
+  date?: string | null,
+): { start: Date; end: Date } | null {
+  const startClock = parseClock(startHhmm);
+  const endClock = parseClock(endHhmm);
+  if (!startClock || !endClock) return null;
+  if (date) {
+    const [y, m, d] = parts(date);
+    const start = wallTimes(y, m - 1, d, ...startClock)[0];
+    for (const offset of [0, 1]) {
+      const end = wallTimes(y, m - 1, d + offset, ...endClock).find((at) => at.getTime() >= start.getTime());
+      if (end) return { start, end };
+    }
+    return null;
+  }
+  const end = resolveDraftTime(endHhmm, now);
+  const start = end && resolveDraftTime(startHhmm, end);
+  return end && start ? { start, end } : null;
 }

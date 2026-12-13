@@ -227,6 +227,10 @@ async def test_five_minutes_ahead_is_still_allowed(signed_in, sleeps):
         ({}, "started_at"),
         ({"started_at": None}, "started_at"),
         ({"started_at": 1765620000}, "started_at"),
+        ({"started_at": "1765620000"}, "started_at"),
+        ({"started_at": " +1765620000.5 "}, "started_at"),
+        ({"started_at": ".5"}, "started_at"),
+        ({"started_at": at(hours=-2), "ended_at": "1765620000"}, "ended_at"),
         ({"started_at": "i går"}, "started_at"),
         ({"started_at": "0001-01-01T00:30:00+01:00"}, "started_at"),
         ({"started_at": "9999-12-31T23:30:00-01:00"}, "started_at"),
@@ -343,6 +347,8 @@ async def test_patch_ended_at_on_completed_sleep(signed_in, sleeps):
         ({"quality": None}, "quality"),
         ({"started_at": "2026-12-13T09:00:00Z"}, "started_at"),
         ({"ended_at": "2026-12-13T11:00:00"}, "ended_at"),
+        ({"ended_at": "1765620000"}, "ended_at"),
+        ({"ended_at": 1765620000}, "ended_at"),
         ({"ended_at": "9999-12-31T23:30:00-01:00"}, "ended_at"),
         ({"ended_at": "0001-01-01T00:30:00+01:00"}, "ended_at"),
         ({"quality": "sleepy"}, "quality"),
@@ -543,7 +549,8 @@ async def test_two_overlapping_creates_race_and_exactly_one_wins(committed_child
     error = next(r[1] for r in results if r[0] == "error")
     # The child lock serializes the two writes, so the loser sees the winner in the domain check.
     assert isinstance(error, ApiError) and error.code == "sleep_overlap"
-    assert error.details["conflict"]["id"] == str(winner)
+    assert error.details is not None and error.details.conflict is not None
+    assert str(error.details.conflict.id) == str(winner)
     async with maker() as s:
         assert await count_sleeps(s, c.id) == 1
 

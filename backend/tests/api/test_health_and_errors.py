@@ -1,5 +1,8 @@
 """Health, docs and the AD-16 error envelope (I/O matrix rows)."""
 
+import uuid
+from datetime import UTC, datetime
+
 import pytest
 from fastapi import Depends
 from pydantic import BaseModel
@@ -8,9 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.db import get_session
-from app.core.errors import ApiError, ErrorCode
+from app.core.errors import ApiError, ErrorCode, ErrorDetails, SleepConflict
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
+
+
+CONFLICT_ID = uuid.UUID("0b9b8c1e-4a3f-4c2e-9d6a-1f2e3d4c5b6a")
 
 
 class _Item(BaseModel):
@@ -43,7 +49,12 @@ def app(app):
 
     @app.get("/api/_test/api-error")
     async def _api_error() -> dict:
-        raise ApiError(409, ErrorCode.sleep_overlap, "overlap", details={"conflict": {"id": "x"}})
+        conflict = SleepConflict(id=CONFLICT_ID, started_at=datetime(2026, 12, 12, 9, 30, tzinfo=UTC), ended_at=None)
+        raise ApiError(409, ErrorCode.sleep_overlap, "overlap", details=ErrorDetails(conflict=conflict))
+
+    @app.get("/api/_test/empty-details")
+    async def _empty_details() -> dict:
+        raise ApiError(409, ErrorCode.sleep_overlap, "overlap", details=ErrorDetails())
 
     @app.get("/api/_test/forbidden")
     async def _forbidden() -> dict:
@@ -115,7 +126,29 @@ async def test_unique_violation_returns_conflict(client):
 async def test_api_error_passes_code_and_details(client):
     res = await client.get("/api/_test/api-error")
     assert res.status_code == 409
-    assert res.json() == {"error": {"code": "sleep_overlap", "message": "overlap", "details": {"conflict": {"id": "x"}}}}
+    # An open conflict keeps its explicit null; unset extras and fields stay out.
+    assert res.json() == {
+        "error": {
+            "code": "sleep_overlap",
+            "message": "overlap",
+            "details": {"conflict": {"id": str(CONFLICT_ID), "started_at": "2026-12-12T09:30:00Z", "ended_at": None}},
+        }
+    }
+
+
+async def test_empty_details_are_left_out(client):
+    res = await client.get("/api/_test/empty-details")
+    assert res.json() == {"error": {"code": "sleep_overlap", "message": "overlap"}}
+
+
+async def test_error_details_are_typed_in_openapi(client):
+    """The generated client gets a type for details.conflict (AD-4, AD-8)."""
+    schemas = (await client.get("/api/openapi.json")).json()["components"]["schemas"]
+    details = schemas["ErrorBody"]["properties"]["details"]
+    assert {"$ref": "#/components/schemas/ErrorDetails"} in details["anyOf"]
+    conflict = schemas["SleepConflict"]
+    assert set(conflict["required"]) == {"id", "started_at", "ended_at"}
+    assert {"type": "null"} in conflict["properties"]["ended_at"]["anyOf"]
 
 
 async def test_forbidden_maps_to_unauthorized(client):

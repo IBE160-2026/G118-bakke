@@ -392,16 +392,21 @@ export interface components {
             fields?: {
                 [key: string]: string;
             } | null;
-            /** Details */
-            details?: {
-                [key: string]: unknown;
-            } | null;
+            details?: components["schemas"]["ErrorDetails"] | null;
         };
         /**
          * ErrorCode
          * @enum {string}
          */
         ErrorCode: "validation_error" | "unauthorized" | "invalid_credentials" | "not_found" | "rate_limited" | "conflict" | "sleep_overlap" | "sleep_end_before_start" | "sleep_already_completed" | "in_future" | "internal_error";
+        /**
+         * ErrorDetails
+         * @description Machine-readable extras of an error. Typed so the generated client needs no hand-written type (AD-4).
+         */
+        ErrorDetails: {
+            /** @description sleep_overlap only; absent when the database constraint caught the overlap. */
+            conflict?: components["schemas"]["SleepConflict"] | null;
+        };
         /** ErrorEnvelope */
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
@@ -602,6 +607,24 @@ export interface components {
          * @enum {string}
          */
         Quality: "calm" | "restless" | "not_rated";
+        /**
+         * SleepConflict
+         * @description The sleep a write would overlap (AD-8). ``ended_at`` is null while that sleep is open.
+         */
+        SleepConflict: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+        };
         /** SleepCreate */
         SleepCreate: {
             /**

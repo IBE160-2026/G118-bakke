@@ -30,11 +30,17 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-1-sleep-entries-that-can-never-overlap.md`
   summary: Type the error envelope's `details` (e.g. a `SleepConflictDetails {id, started_at, ended_at}` model) so `schema.d.ts` describes `details.conflict` and Story 2.5 needs no hand-written type (AD-4).
   evidence: Blind Hunter review; `ErrorBody.details` is `dict[str, Any]` since Story 1.1, so the generated client has no type for the `sleep_overlap` conflict.
+  resolved: Story 2.5 (`spec-2-5-log-a-sleep-after-the-fact.md`) -- `app/core/errors.py` `ErrorDetails {conflict?: SleepConflict {id, started_at, ended_at}}`, `ApiError.details` typed, `schema.d.ts` regenerated; the frontend reads `ApiError.details.conflict` without a cast.
 
 - source_spec: `.docs/implementation-artifacts/spec-2-2-one-shared-read-of-the-day-and-week.md`
   summary: Refuse bare numeric strings (e.g. "1765062000", ".5") for `started_at`/`ended_at` on `POST/PATCH /sleeps`, as the overview query already does, ideally with one shared ISO-only validator in `app/core`.
   evidence: Blind Hunter review of Story 2.2; `sleep/schemas.py::_iso_text_only` passes any `str`, and Pydantic's `AwareDatetime` reads numeric strings as Unix times (verified with `TypeAdapter(AwareDatetime).validate_python("1765062000")`).
+  resolved: Story 2.5 -- one `app/core/instants.py` (`iso_text_only`, `Instant`) refuses numbers and number-only text; used by `sleep/schemas.py` (POST/PATCH) and the overview query; API tests added.
 
 - source_spec: `.docs/implementation-artifacts/spec-2-4-rate-and-delete-today-s-sleeps.md`
   summary: Let the parent delete the open (running) sleep on the Søvn tab, so a sleep started by mistake or left running for over a day can be removed and re-logged.
   evidence: Story 2.4 planning; screen 05 has no delete control on the live sleep card and the AC covers completed sleep cards only, while 'Tidspunkter rettes ved å slette og legge inn på nytt.' assumes every sleep can be deleted (the API already allows DELETE of an open sleep).
+
+- source_spec: `.docs/implementation-artifacts/spec-2-5-log-a-sleep-after-the-fact.md`
+  summary: Announce form field errors to screen readers (move focus to the first invalid field or add a live error summary) across all forms, starting with `components/ui/field.tsx`.
+  evidence: Blind Hunter review of Story 2.5; field help is only linked via `aria-describedby` and no form calls `focus()`, so a screen-reader user tapping "Lagre søvn" with an empty or clashing time hears nothing (WCAG AA aim, NFR).

@@ -3,17 +3,8 @@ from datetime import UTC, datetime
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, computed_field, field_validator
 
+from app.core.instants import iso_text_only
 from app.modules.sleep.domain import Quality, duration_minutes
-
-
-def _iso_text_only(value: object) -> object:
-    """Only ISO-8601 text (or a datetime): no Unix numbers that Pydantic would coerce.
-
-    None passes through; the field type decides (nullable on create, refused on PATCH).
-    """
-    if value is None or isinstance(value, (str, datetime)):
-        return value
-    raise ValueError("Use an ISO-8601 date-time with an offset")
 
 
 def _to_utc(value: datetime | None) -> datetime | None:
@@ -41,7 +32,7 @@ class SleepCreate(BaseModel):
         json_schema_extra=lambda schema: schema.pop("default", None),
     )
 
-    _iso_only = field_validator("started_at", "ended_at", mode="before")(_iso_text_only)
+    _iso_only = field_validator("started_at", "ended_at", mode="before")(iso_text_only)
     _utc = field_validator("started_at", "ended_at")(_to_utc)
 
 
@@ -54,7 +45,7 @@ class SleepUpdate(BaseModel):
     ended_at: AwareDatetime = None  # type: ignore[assignment]
     quality: Quality = None  # type: ignore[assignment]
 
-    _iso_only = field_validator("ended_at", mode="before")(_iso_text_only)
+    _iso_only = field_validator("ended_at", mode="before")(iso_text_only)
     _utc = field_validator("ended_at")(_to_utc)
 
 

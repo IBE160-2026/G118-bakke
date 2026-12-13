@@ -6,6 +6,9 @@ import type { components } from "./schema";
 type ErrorEnvelope = components["schemas"]["ErrorEnvelope"];
 export type ServerErrorCode = components["schemas"]["ErrorCode"];
 export type ApiErrorCode = ServerErrorCode | "network_error";
+/** Typed extras of an error, e.g. `conflict` on a sleep_overlap (AD-8). */
+export type ApiErrorDetails = components["schemas"]["ErrorDetails"];
+export type SleepConflict = components["schemas"]["SleepConflict"];
 
 export class ApiError extends Error {
   constructor(
@@ -13,7 +16,7 @@ export class ApiError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly fields?: Record<string, string>,
-    readonly details?: Record<string, unknown>,
+    readonly details?: ApiErrorDetails,
   ) {
     super(message);
     this.name = "ApiError";
