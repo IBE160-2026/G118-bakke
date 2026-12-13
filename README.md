@@ -57,7 +57,7 @@ Setningen har ingen klokkeslett, så måltidet havner på dagens dato uansett n�
 
 ## Målt: logging på under 10 sekunder (SM-1)
 
-Suksessmålet SM-1 i PRD-en er at en forelder skal kunne logge en søvn eller et måltid på under 10 sekunder på mobil. Ole målte tiden med stoppeklokke på telefonen 13.12.2026. Med appen åpen og knappene klare tok en registrering under 10 sekunder. Tiden det tar å låse opp telefonen og åpne appen er ikke med i målingen.
+Suksessmålet SM-1 i PRD-en er at en forelder skal kunne logge en søvn eller et måltid på under 10 sekunder, med én hånd, på mobil. Ole målte tiden med stoppeklokke på telefonen 13.12.2026, med én hånd. Med appen åpen og knappene klare tok en registrering under 10 sekunder. Tiden det tar å låse opp telefonen og åpne appen er ikke med i målingen.
 
 ## KI-utkast: Mock Mode og OpenRouter
 
