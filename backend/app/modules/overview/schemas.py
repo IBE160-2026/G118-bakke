@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.modules.meals.schemas import MealResponse
 from app.modules.sleep.schemas import SleepResponse
 
 
@@ -13,9 +13,12 @@ class OverviewResponse(BaseModel):
     last_sleep_ended_at: datetime | None = Field(
         description="Latest end of any completed sleep, regardless of the window."
     )
-    last_meal_started_at: datetime | None = Field(description="Always null until meals exist (Epic 3).")
+    last_meal_started_at: datetime | None = Field(
+        description="Latest start of any meal, regardless of the window."
+    )
     sleeps: list[SleepResponse] = Field(
         description="Completed sleeps with from <= started_at < to, ordered by (started_at, id)."
     )
-    # Typed as unknown items so Epic 3 can narrow it without breaking callers.
-    meals: list[Any] = Field(description="Always empty until meals exist (Epic 3).")
+    meals: list[MealResponse] = Field(
+        description="Meals with from <= started_at < to, ordered by (started_at, id); items in the order sent."
+    )

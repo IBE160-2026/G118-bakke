@@ -13,6 +13,9 @@ from app.modules.children.models import Child
 from app.modules.children.schemas import ChildCreate
 from app.modules.identity import service
 from app.modules.identity.models import User
+from app.modules.meals import service as meals_service
+from app.modules.meals.models import Food, MealItem
+from app.modules.meals.schemas import SolidsCreate
 from app.seed.demo import DEMO_CHILD_NAME, demo_today, reset_demo_in
 
 
@@ -60,6 +63,31 @@ async def test_reset_demo_replaces_demo_edits(session):
     await session.commit()
     names = (await session.execute(select(Child.name).where(Child.user_id == demo.id))).scalars().all()
     assert names == [DEMO_CHILD_NAME]
+
+
+async def test_reset_demo_deletes_demo_foods_and_keeps_real_foods(session):
+    real = await service.create_user(session, "ola@eksempel.no", "riktig-passord")
+    real_child = await children_service.create_child(session, real.id, ChildCreate(name="Ekte", birth_date=date(2026, 1, 2)))
+    started = datetime.now(UTC) - timedelta(hours=1)
+    real_meal, _ = await meals_service.create_meal(
+        session, real.id, real_child.id, SolidsCreate(meal_type="solids", started_at=started, items=[{"name": "Banan"}])
+    )
+    await reset_demo_in(session)
+    demo = await service.ensure_demo_user(session)
+    demo_child = (await session.execute(select(Child).where(Child.user_id == demo.id))).scalar_one()
+    await meals_service.create_meal(
+        session, demo.id, demo_child.id, SolidsCreate(meal_type="solids", started_at=started, items=[{"name": "Kiwi"}])
+    )
+    await session.commit()
+
+    await reset_demo_in(session)
+    await session.commit()
+
+    foods = (await session.execute(select(Food.user_id, Food.name).order_by(Food.name))).all()
+    assert (demo.id, "Kiwi") not in foods
+    assert [(u, n) for u, n in foods if u in (real.id, demo.id)] == [(real.id, "Banan")]
+    real_items = (await session.execute(select(MealItem.id).where(MealItem.meal_entry_id == real_meal.id))).scalars().all()
+    assert real_items == [real_meal.items[0].id]
 
 
 def test_demo_today_uses_the_demo_time_zone():
