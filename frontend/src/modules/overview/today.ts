@@ -34,7 +34,8 @@ export function todayEntries(overview: Overview, localDate: string): BoardEntry[
   return entries.sort(byStart);
 }
 
-const SIDE_TEXT: Record<NonNullable<Meal["side"]>, string> = {
+/** The amming side as detail text ("venstre side"). */
+export const SIDE_TEXT: Record<NonNullable<Meal["side"]>, string> = {
   left: "venstre side",
   right: "høyre side",
   both: "begge sider",
