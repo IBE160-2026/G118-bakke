@@ -51,8 +51,11 @@ async def demo_user(session: AsyncSession) -> User:
     ratelimit.demo_logins_global.check_and_hit(ratelimit.GLOBAL_KEY)
     user = await repository.get_demo(session)
     if user is None:  # reset-demo runs at startup, so this only happens on a broken setup
+        # The full demo reset, so the demo child exists too and "Prøv demo" never lands on /barn/ny.
+        from app.seed.demo import reset_demo_in  # local import: the seed imports this module
+
         try:
-            user = await ensure_demo_user(session)
+            user = await reset_demo_in(session)
             await session.commit()
         except IntegrityError:
             # A parallel first tap created it; use that one.

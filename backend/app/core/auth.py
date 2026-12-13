@@ -105,3 +105,21 @@ async def current_user(
     if user is None:
         raise unauthorized()
     return user
+
+
+async def require_owned_child(
+    child_id: uuid.UUID,
+    user=Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Resolve ``{child_id}`` to a child the signed-in user owns, or 404 ``not_found`` (AD-5).
+
+    Every child-scoped route depends on this. A child of another account and an unknown id
+    answer the same way, so ids of other accounts cannot be probed.
+    """
+    from app.modules.children import repository  # local import, as in current_user
+
+    child = await repository.get_owned(session, user.id, child_id)
+    if child is None:
+        raise ApiError(404, ErrorCode.not_found, "Child not found")
+    return child

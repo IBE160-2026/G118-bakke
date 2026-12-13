@@ -8,7 +8,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import get_settings
 from app.core.db import Base
-from app.modules.identity import models as _identity_models  # noqa: F401  (register tables)
+from app.modules.children import models as _children_models  # noqa: F401  (register tables)
+from app.modules.identity import models as _identity_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configure_logger", True):

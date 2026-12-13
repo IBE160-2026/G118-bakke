@@ -121,6 +121,9 @@ async def test_demo_creates_missing_demo_user(client, session):
     assert again.json()["id"] == res.json()["id"]
     count = (await session.execute(select(func.count()).select_from(User).where(User.is_demo))).scalar_one()
     assert count == 1
+    # The fallback runs the full reset, so the demo never lands on /barn/ny.
+    children = await client.get("/api/children")
+    assert [c["name"] for c in children.json()] == ["Emma"]
 
 
 async def test_demo_global_cap(client, demo):

@@ -1,6 +1,12 @@
-import { ScreenHeader } from "@/components/ui/screen-header";
+"use client";
 
-// Placeholder until the story that builds this tab.
+import { Avatar } from "@/components/ui/avatar";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { formatDayHeading } from "@/lib/time";
+import { useActiveChild } from "@/modules/children/hooks";
+
+// Header with the active child (screen 03); the day band and week rows come with Epic 5.
 export default function Page() {
-  return <ScreenHeader title="Oversikt" subline="Dagens søvn og måltider kommer her." />;
+  const { child } = useActiveChild();
+  return <ScreenHeader title={child?.name ?? "Oversikt"} subline={formatDayHeading()} right={<Avatar name={child?.name} />} />;
 }

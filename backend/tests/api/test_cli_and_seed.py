@@ -1,5 +1,6 @@
 import asyncio
 import uuid
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from click.testing import CliRunner
@@ -7,9 +8,12 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from app.modules.children import service as children_service
+from app.modules.children.models import Child
+from app.modules.children.schemas import ChildCreate
 from app.modules.identity import service
 from app.modules.identity.models import User
-from app.seed.demo import reset_demo_in
+from app.seed.demo import DEMO_CHILD_NAME, demo_today, reset_demo_in
 
 
 async def test_reset_demo_is_idempotent_and_leaves_real_users(session):
@@ -22,6 +26,45 @@ async def test_reset_demo_is_idempotent_and_leaves_real_users(session):
     assert demos == 1
     again = await session.get(User, real.id)
     assert again is not None and again.password_hash == real.password_hash and not again.is_demo
+
+
+async def test_reset_demo_recreates_one_demo_child_and_leaves_real_children(session):
+    real = await service.create_user(session, "ola@eksempel.no", "riktig-passord")
+    real_child = await children_service.create_child(
+        session, real.id, ChildCreate(name="Ekte", birth_date=date(2026, 1, 2), nickname="Ekta", comment="Notat")
+    )
+    before = (real_child.id, real_child.name, real_child.birth_date, real_child.nickname, real_child.comment, real_child.created_at)
+    await session.commit()
+
+    # A fixed clock, so the check below cannot cross midnight in Oslo.
+    now = datetime(2026, 12, 12, 11, 0, tzinfo=UTC)
+    for _ in range(2):
+        demo = await reset_demo_in(session, now)
+        await session.commit()
+
+    demo_children = (await session.execute(select(Child).where(Child.user_id == demo.id))).scalars().all()
+    assert len(demo_children) == 1 and demo_children[0].name == DEMO_CHILD_NAME
+    assert demo_children[0].birth_date == date(2026, 3, 7) == demo_today(now) - timedelta(days=280)
+    real_id = real.id
+    session.expire_all()
+    real_rows = (await session.execute(select(Child).where(Child.user_id == real_id))).scalars().all()
+    assert [(c.id, c.name, c.birth_date, c.nickname, c.comment, c.created_at) for c in real_rows] == [before]
+
+
+async def test_reset_demo_replaces_demo_edits(session):
+    await reset_demo_in(session)
+    demo = await service.ensure_demo_user(session)
+    await children_service.create_child(session, demo.id, ChildCreate(name="Ekstra", birth_date=date(2026, 1, 1)))
+    await session.commit()
+    await reset_demo_in(session)
+    await session.commit()
+    names = (await session.execute(select(Child.name).where(Child.user_id == demo.id))).scalars().all()
+    assert names == [DEMO_CHILD_NAME]
+
+
+def test_demo_today_uses_the_demo_time_zone():
+    # 23:30 UTC on 31 December is already 1 January in Oslo.
+    assert demo_today(datetime(2026, 12, 31, 23, 30, tzinfo=UTC)) == date(2027, 1, 1)
 
 
 async def test_create_user_rejects_duplicates_and_demo_email(session):

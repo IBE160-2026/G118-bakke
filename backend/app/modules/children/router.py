@@ -1,0 +1,41 @@
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.auth import current_user, require_owned_child, require_same_origin
+from app.core.db import get_session
+from app.modules.children import service
+from app.modules.children.models import Child
+from app.modules.children.schemas import ChildCreate, ChildResponse
+from app.modules.identity.models import User
+
+router = APIRouter(prefix="/api/children", tags=["children"])
+
+
+@router.post(
+    "",
+    response_model=ChildResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_same_origin)],
+)
+async def create_child(
+    body: ChildCreate,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Child:
+    child = await service.create_child(session, user.id, body)
+    await session.commit()
+    return child
+
+
+@router.get("", response_model=list[ChildResponse])
+async def list_children(
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+) -> list[Child]:
+    """The signed-in user's children, oldest first. The first one is the active child (AD-5)."""
+    return await service.list_children(session, user.id)
+
+
+@router.get("/{child_id}", response_model=ChildResponse)
+async def get_child(child: Child = Depends(require_owned_child)) -> Child:
+    return child

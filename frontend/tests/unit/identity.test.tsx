@@ -22,6 +22,7 @@ const json = (status: number, body: unknown) =>
 const me = { id: "u1", email: "ola@eksempel.no", is_demo: false };
 const wrong = { error: { code: "invalid_credentials", message: "Invalid email or password" } };
 const noSession = { error: { code: "unauthorized", message: "Not signed in" } };
+const child = { id: "c1", name: "Emma", birth_date: "2026-03-12", nickname: null, comment: null, created_at: "2026-12-13T10:00:00Z" };
 
 function wrap(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -156,9 +157,9 @@ describe("(app) layout", () => {
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("with a session it renders the screen inside the shell with the tab bar", async () => {
+  it("with a session and a child it renders the screen inside the shell with the tab bar", async () => {
     nav.pathname = "/oversikt";
-    fetchMock.mockResolvedValueOnce(json(200, me));
+    fetchMock.mockResolvedValueOnce(json(200, me)).mockResolvedValueOnce(json(200, [child]));
     wrap(<AppLayout><p>skjerm</p></AppLayout>);
     expect(await screen.findByText("skjerm")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Hovedmeny" })).toBeTruthy();

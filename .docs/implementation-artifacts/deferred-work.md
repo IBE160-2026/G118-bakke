@@ -14,3 +14,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-3-sign-in-and-one-tap-demo.md`
   summary: Server-side session revocation (token version on `users`, checked in `current_user`) so logout and "sign out everywhere" end a copied token before its 30-day expiry.
   evidence: Blind Hunter review; AD-6 chose stateless HS256 cookies, so logout only clears the cookie.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-4-add-the-first-child.md`
+  summary: Decide whether the shared demo account should stay writable by every visitor (children now, profile edits and entries later) or become read-only / per-visitor, since one visitor's input (possibly a real name) is visible to all demo visitors until the next reset-demo.
+  evidence: Blind Hunter review; `POST /api/children` (and Story 1.5's PATCH) accept writes on the single demo user, which AD-6/AD-17 define as one ordinary shared account wiped only at startup.

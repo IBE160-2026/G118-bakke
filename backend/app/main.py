@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from app.core.db import dispose_engine
 from app.core.errors import ErrorEnvelope, register_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
+from app.modules.children.router import router as children_router
 from app.modules.health.router import router as health_router
 from app.modules.identity.router import router as identity_router
 
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestLogMiddleware)
     app.include_router(health_router)
     app.include_router(identity_router)
+    app.include_router(children_router)
     return app
 
 
