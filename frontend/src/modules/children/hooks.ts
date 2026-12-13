@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { HOME_PATH } from "@/lib/routes";
-import { createChild, listChildren, type Child, type ChildCreate } from "./api";
+import { createChild, listChildren, updateChild, type Child, type ChildCreate, type ChildUpdate } from "./api";
 
 export const CHILDREN_KEY = ["children"] as const;
 
@@ -34,6 +34,21 @@ export function useCreateChild() {
       client.setQueryData<Child[]>(CHILDREN_KEY, (prev) => [...(prev ?? []), child]);
       void client.invalidateQueries({ queryKey: CHILDREN_KEY });
       router.replace(HOME_PATH);
+    },
+  });
+}
+
+/**
+ * Save changed fields of one child. On success the cached list holds the saved child, so
+ * every screen (the Oversikt header, the profile card) shows it at once.
+ */
+export function useUpdateChild(childId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ChildUpdate) => updateChild(childId, body),
+    onSuccess: (saved) => {
+      client.setQueryData<Child[]>(CHILDREN_KEY, (prev) => prev?.map((c) => (c.id === saved.id ? saved : c)));
+      void client.invalidateQueries({ queryKey: CHILDREN_KEY });
     },
   });
 }
