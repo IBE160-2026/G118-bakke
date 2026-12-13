@@ -23,6 +23,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-4-add-the-first-child.md`
   summary: Make child creation retry-safe (client_id per AD-26) so 'Prøv igjen' after a lost reply cannot create a second child.
   evidence: Story 1.4 build note; AD-26 currently covers only sleeps and meals, and the app keeps using the earliest child.
+  resolved: Retro action 7 (2026-12-13, `8e77ba8`, spec `spec-retro-7-retry-safe-child-create.md`) -- `POST /api/children` takes an optional client `id`; the same id from the same user returns 200 with the stored child, another user's id is 409 `conflict`; `/barn/ny` reuses the id only for an unchanged retry after a network error or 5xx and blocks double taps. Leftover: see the retro-7 entry below.
 
 - source_spec: `.docs/implementation-artifacts/spec-2-1-sleep-entries-that-can-never-overlap.md`
   summary: Add a migration round-trip test (downgrade to the previous revision and upgrade to head, on an isolated database) covering 0001-0003.
@@ -45,10 +46,12 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-5-log-a-sleep-after-the-fact.md`
   summary: Announce form field errors to screen readers (move focus to the first invalid field or add a live error summary) across all forms, starting with `components/ui/field.tsx`.
   evidence: Blind Hunter review of Story 2.5; field help is only linked via `aria-describedby` and no form calls `focus()`, so a screen-reader user tapping "Lagre søvn" with an empty or clashing time hears nothing (WCAG AA aim, NFR).
+  resolved: Retro action 4 (2026-12-13, `0863b08`, spec `spec-retro-4-announce-field-errors.md`) -- `useFocusFirstInvalid` in `components/ui/field.tsx` moves focus to the first `aria-invalid` control after a submit with field errors (client or server) in sign-in, sign-up, new child, profile, new sleep, wake-up and every meal step; error banners remount so `role="alert"` speaks on every failure. Leftovers: see the retro-4 entries below.
 
 - source_spec: `.docs/implementation-artifacts/spec-3-2-log-a-meal-by-hand.md`
   summary: Merge the duplicate local-date validators `parseLocalDate` (Story 2.5) and `isIsoDate` (Story 3.2) in `frontend/src/lib/time.ts` into one, and use it for every `?dato=` reader.
   evidence: Stories 2.5 and 3.2 were built in parallel and each added its own YYYY-MM-DD check (2.5 also rejects dates before 1900; 3.2 checks that in the caller).
+  resolved: Retro action 3 (2026-12-13, `fba7ebd`) -- `isIsoDate` is the one check (`parseLocalDate` removed; `NewSleepForm` reads `?dato=` with it); also `meals/schemas.py` now uses `app.core.instants.iso_text_only` instead of its own copy.
 
 - source_spec: `.docs/implementation-artifacts/spec-4-4-from-sentence-to-confirmed-meal.md`
   summary: Move focus to the new heading (or the sentence box) when `/mat/ny` changes step (sentence, draft, manual), so keyboard and screen-reader users hear "Sjekk utkastet" and keep their place.
@@ -100,3 +103,15 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-6-create-an-account-in-the-app.md`
   summary: On Railway, check that the per-IP sign-up key is the real client: two sign-ups from different networks land in different buckets, and a forged X-Forwarded-For does not escape the bucket.
   evidence: Story 1.6 confirmed locally that the Next rewrite passes X-Forwarded-For through unchanged and adds none; whether Railway's edge appends the client IP as the rightmost entry is unverified without a deploy (Story 6.3). If it does not, the global cap (50/h) is the only bound. Unverified severity: medium.
+
+- source_spec: `.docs/implementation-artifacts/spec-retro-7-retry-safe-child-create.md`
+  summary: After a lost reply on `/barn/ny`, editing a field before "Prøv igjen" sends a new id (AD-26 drops it after any edit), so a second, hidden child can be created; the earliest child stays active and children cannot be deleted. Fix idea: while the form holds an unconfirmed id and the content changed, GET that id and PATCH the change instead of a new POST.
+  evidence: Retro action 7 build review; the same rule is harmless for sleeps (the overlap check refuses the copy) and meals (visible and deletable), but not for children. Severity: medium, needs a lost reply plus an edit.
+
+- source_spec: `.docs/implementation-artifacts/spec-retro-4-announce-field-errors.md`
+  summary: Check with NVDA + Chrome and VoiceOver on iOS that a field which already had focus (Enter pressed in it) is announced again after blur-then-focus; if a reader stays silent, refocus in the next animation frame.
+  evidence: Retro action 4 build review; jsdom and Playwright confirm the focus moves, but not what a screen reader speaks.
+
+- source_spec: `.docs/implementation-artifacts/spec-retro-4-announce-field-errors.md`
+  summary: Link the draft's "Mangler" notes under «Side» and «Innhold» on `/mat/ny` to their choice groups (`aria-describedby`), so the note is read when focus lands on the group.
+  evidence: Retro action 4 build review; carried over from Story 4.4, the notes are plain text beside the choices.

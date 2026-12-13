@@ -338,13 +338,14 @@ Dependency rules:
 
 ### AD-26: Idempotent create
 
-- **Binds:** FR-3, FR-8…FR-14, the "Prøv igjen" path
+- **Binds:** FR-2 (create child), FR-3, FR-8…FR-14, the "Prøv igjen" path
 - **Prevents:** a retried save creating a duplicate, colliding with itself as an overlap, or silently dropping an edit.
 - **Rule:**
   - **Client id:** the client generates a UUID `id` at the first submit. It reuses the id only for "Prøv igjen" with an unchanged payload, and drops it on success or after any edit.
   - **Server lookup:** the server looks up `id` before validation, locking or the overlap check.
     - If it exists for the same child, the server returns 200 with the stored entry and ignores the payload.
     - If it exists for another child, the server returns 409 `conflict`.
+  - **Children (added 2026-12-13, retro action 7):** the owner takes the place of the child. The same id from the same user returns 200 with the stored child; another user's id is 409 `conflict`. Body validation runs before the lookup, as for sleeps.
 
 ### AD-27: Dev and test environment
 
@@ -477,7 +478,7 @@ erDiagram
 | Capability / Area | Lives in | Governed by |
 | --- | --- | --- |
 | FR-1 Sign-in and Demo login | `identity` | AD-5, AD-6, AD-17, AD-20 |
-| FR-2 Child profile | `children` | AD-5, AD-21 |
+| FR-2 Child profile | `children` | AD-5, AD-21, AD-26 |
 | FR-3, FR-4 Start, complete or after-the-fact sleep | `sleep` | AD-7, AD-8, AD-9, AD-26 |
 | FR-5 Overlap rejection | `sleep/domain.py` + DB constraint | AD-8, AD-22, AD-24 |
 | FR-6 Sleep quality | `sleep` | AD-8, AD-9 |

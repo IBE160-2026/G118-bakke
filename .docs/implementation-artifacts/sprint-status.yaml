@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-13-2026 09:39
-last_updated: 12-13-2026 20:33
+last_updated: 12-13-2026 22:31
 project: G118-bakke
 project_key: NOKEY
 tracking_system: file-system
@@ -93,20 +93,20 @@ action_items:
     action: "Gjør oppretting av barn trygg ved nytt forsøk med client_id (deferred
       1.4)"
     owner: "utviklingssløyfen"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-6-retro-2026-12-13.md"
   - id: "epic-2-retro-item-3-les-feltfeil-opp-for-skjermlesere-i-alle"
     epic: 2
     action: "Les feltfeil opp for skjermlesere i alle skjemaene (deferred 2.5)"
     owner: "utviklingssløyfen"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-6-retro-2026-12-13.md"
   - id: "epic-3-retro-item-4-slå-sammen-parselocaldate-isisodate-fron"
     epic: 3
     action: "Slå sammen parseLocalDate/isIsoDate (frontend) og meals._iso_text_only/core.instants.iso_text_only
       (backend)"
     owner: "utviklingssløyfen"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-1-6-retro-2026-12-13.md"
   - id: "epic-6-retro-item-5-legg-til-resolved-linjer-for-tre-løste-p"
     epic: 6
