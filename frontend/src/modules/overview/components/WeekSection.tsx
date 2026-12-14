@@ -46,12 +46,13 @@ const LEGEND: ReadonlyArray<[Role, string]> = [
 /**
  * The legend on its own line under the heading (generator `week_legend`): each mark centred in
  * a slot as wide as it is (18 px for the sleep band, 12 px for the others), the label 4 px after
- * it, 10 px between items, so all five fit on one line from 360 px. Below that it wraps whole
- * items. Decorative: the rows' lanes are too.
+ * it, 10 px between items from a 400 px viewport and 8 px below it, so all five fit on one line
+ * at 360 px with about 12 px to spare (10 px left only 4). Below 360 px it wraps whole items.
+ * Decorative: the rows' lanes are too.
  */
 function Legend() {
   return (
-    <ul aria-hidden="true" data-slot="week-legend" className="mt-px flex flex-wrap gap-x-2.5 px-inset text-[11.5px] leading-4 text-ink-sub">
+    <ul aria-hidden="true" data-slot="week-legend" className="mt-px flex flex-wrap gap-x-2 px-inset min-[400px]:gap-x-2.5 text-[11.5px] leading-4 text-ink-sub">
       {LEGEND.map(([role, label]) => (
         <li key={role} className="flex h-4 shrink-0 items-center gap-1 whitespace-nowrap">
           <span className={cn("flex shrink-0 justify-center", role === "sleep" ? "w-[18px]" : "w-3")}>
