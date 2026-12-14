@@ -59,7 +59,7 @@ FR-20 (added 2026-12-13, Epic 7): A parent can delete a Diaper Entry, sees diape
 NFR1 (Performance, SM-1): A parent completes a Sleep or Meal Entry in under 10 seconds, one-handed, on a phone.
 NFR2 (Accessibility): WCAG AA contrast; every tap target at least 44×44 px; logging works with no horizontal page scrolling or overlap at 360 px viewport width. The lecturer explicitly asked for checkable basic universal design.
 NFR3 (Correctness): Sleep-overlap rejection holds in 100% of test cases, including cross-midnight (SM-C1: never relaxed for UX). AI Draft accuracy holds in ≥ 8/10 test sentences per Meal Type (SM-2).
-NFR4 (Local runnability, SM-4): The full core flow, including Demo login and an AI Draft, runs after cloning and following the README, with zero API keys, zero paid accounts and zero network calls to the AI provider when no key is configured.
+NFR4 (Local runnability, SM-4): The full core flow, including Demo login and an AI Draft, runs after cloning and following the README, with zero API keys, zero paid accounts and zero network calls to the AI provider when no key is configured. Clarified 2026-12-14: that is Mock Mode; full AI functionality needs the grader's own OpenRouter API key (PRD SM-4).
 NFR5 (Empty and error states): Every feature has a visible empty state and a visible error state (failed save, network error), not just the happy path.
 NFR6 (Test coverage): Sleep-interval correctness (FR-5, incl. cross-midnight) and AI Draft safety (FR-15) are covered by automated tests before Tier 1 is complete. A guardrail test set of "is this normal?"-style input always gets a non-judgmental, descriptive result.
 NFR7 (Safety, PRD §6.1): No medical advice, diagnosis or dosage guidance anywhere. Enforced by a fixed-schema AI output with no free-text advice path, not by a disclaimer alone.
@@ -1087,6 +1087,7 @@ So that I can grade the project with zero keys, accounts or guesswork.
 **Given** the README
 **When** a grader follows it on a fresh clone with only Docker installed
 **Then** `docker compose up`, opening `http://localhost:3000` and tapping "Prøv demo" reaches a full demo, and "Skriv en setning" produces a mock draft, with no `.env`, key or account
+**And** (clarified 2026-12-14) the README gives the key path as the way to test full AI functionality: the grader puts their own `OPENROUTER_API_KEY` in `.env`, and `/api/health` then shows `ai_mode: "openrouter"`; without a key the app still starts, in Mock Mode
 
 **Given** the README
 **When** a developer reads it

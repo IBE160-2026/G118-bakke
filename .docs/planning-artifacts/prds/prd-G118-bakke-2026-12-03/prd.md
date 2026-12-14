@@ -2,7 +2,7 @@
 title: Barneloggen
 status: final
 created: 2026-12-03
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # PRD: Barneloggen
@@ -70,7 +70,7 @@ Diaper logging, in-place history editing, a dashboard/statistics view, a calenda
 - **Food Catalog** — the growing set of Foods for a user, built incrementally as Solids Meal Entries are logged; shows when a Food was first logged and how often it has been logged since.
 - **MealItem** — one Food plus an optional amount/unit, attached to a `Solids` Meal Entry; a Solids entry can carry several MealItems.
 - **AI Draft** — the structured, editable proposal the AI returns from a parent's typed or dictated sentence, for any Meal Type. Never saved until the parent confirms it; never contains an invented amount or food.
-- **Mock Mode** — the app's behavior when no `OPENROUTER_API_KEY` is configured: the AI Draft step returns deterministic mock responses instead of a real model call, so the full entry flow works with no key, no paid account, and no network call to the provider.
+- **Mock Mode** — the app's behavior when no `OPENROUTER_API_KEY` is configured: the AI Draft step returns deterministic mock responses instead of a real model call, so the full entry flow works with no key, no paid account, and no network call to the provider. Mock Mode is a rule-based stand-in, not a language model: full AI functionality needs an OpenRouter API key (clarified 2026-12-14, see SM-4).
 - **Demo Account** / **Real Account** — two separate accounts in the one application. The Demo Account is seeded with fictional data and reachable via Demo login; the Real Account holds the author's actual child's data. Server-side access control keeps them apart; Demo login never reaches the Real Account.
 - **7-Day Overview** — the single view showing the last 7 days of Sleep Entries and Meal Entries, grouped per day.
 - **Tier 1 / Tier 2 / Tier 3** — the three scope levels defined in `product_brief.md`. This PRD specifies Tier 1 only; Tier 2/3 items are named in §8 for traceability but not specified here.
@@ -181,6 +181,7 @@ When `OPENROUTER_API_KEY` is not set, the system returns deterministic mock resp
 
 **Consequences (testable):**
 - A fresh local checkout with no `.env` values for the AI key can still complete UJ-1 end-to-end.
+- Mock Mode keeps the flow runnable, but it is not the app's AI functionality: its drafts come from fixed rules and a word list. A draft from the real model (FR-13) needs `OPENROUTER_API_KEY` to be set (clarified 2026-12-14).
 - An `.env.example` file at the repo root documents every environment variable the app uses, making it explicit that `OPENROUTER_API_KEY` is optional and that its absence triggers Mock Mode rather than an error.
 - If a configured AI call fails or times out (provider error or outage), the system falls back to an empty, manually-fillable AI Draft rather than blocking the entry — a live-call failure never prevents logging.
 
@@ -207,7 +208,7 @@ A parent can delete a mis-logged Sleep Entry or Meal Entry directly from the 7-D
 - **Performance:** a parent can complete a Sleep or Meal Entry in under 10 seconds, one-handed, on mobile (SM-1).
 - **Accessibility:** WCAG AA contrast; tap targets at least 44×44px; logging works with no horizontal scrolling or overlap at a 360px viewport width.
 - **Correctness:** sleep-overlap rejection (FR-5) holds in 100% of test cases, including cross-midnight; AI Draft accuracy (FR-13) holds in ≥8/10 test sentences per Meal Type.
-- **Local runnability:** the full core flow, including Demo login and an AI Draft, runs after cloning and following the README, with zero API keys, zero paid accounts, and zero network calls when no AI key is configured (Mock Mode, FR-16).
+- **Local runnability:** the full core flow, including Demo login and an AI Draft, runs after cloning and following the README, with zero API keys, zero paid accounts, and zero network calls when no AI key is configured (Mock Mode, FR-16). Full AI functionality, a draft from the real model, needs an OpenRouter API key in `.env` (clarified 2026-12-14).
 - **Empty and error states:** every feature in §4 defines a visible empty state (e.g. no entries logged yet) and a visible error state (e.g. failed save, network error) — not just the happy path.
 - **Test coverage:** sleep-interval correctness (FR-5), including cross-midnight cases, and AI Draft safety (FR-15) are covered by automated tests before Tier 1 is considered complete.
 
@@ -242,7 +243,7 @@ A parent can delete a mis-logged Sleep Entry or Meal Entry directly from the 7-D
 - AI-assisted entry for all Meal Types, with mandatory confirmation, no invented data, and Mock Mode.
 - 7-Day Overview with per-day grouping and delete.
 - A consistent UI built on an existing component library (not a from-scratch design system).
-- Local runnability per README with zero API keys or paid accounts.
+- Local runnability per README with zero API keys or paid accounts (Mock Mode); full AI functionality with an OpenRouter API key (clarified 2026-12-14).
 
 ### 8.2 Out of Scope for MVP
 - Diaper logging — Tier 2. A low-regret cut, not just a time-pressure one: the author's own stated daily-use priority is sleep and meals, not diapers.
@@ -260,7 +261,7 @@ A parent can delete a mis-logged Sleep Entry or Meal Entry directly from the 7-D
 
 **Secondary**
 - **SM-3**: Weekly pattern visibility — the 7-Day Overview shows last week's sleep and meals at a glance, with no digging through raw history needed. Validates FR-17.
-- **SM-4**: Grader runnability — the full core flow (incl. Demo login and an AI Draft) runs locally per README with zero API keys or paid accounts. A deployed/published version is a bonus on top of this, not a requirement. Validates FR-16 and the Mock Mode / Demo Account design.
+- **SM-4**: Grader runnability — the full core flow (incl. Demo login and an AI Draft) runs locally per README with zero API keys or paid accounts. A deployed/published version is a bonus on top of this, not a requirement. Validates FR-16 and the Mock Mode / Demo Account design. Clarified 2026-12-14: with zero keys the AI Draft comes from Mock Mode, which is not AI. To test the app with full AI functionality, the grader creates their own OpenRouter API key, as the assignment states, and the README gives that as the test path. The deployed version is not part of the hand-in.
 - **SM-5**: Freeze readiness — Tier 1 is feature-complete and polished by the ~10 December feature freeze, and a roughly three-minute demo runs error-free on fictional/Demo data. Validates §8 MVP Scope as a whole.
 
 **Counter-metrics (do not optimize)**
