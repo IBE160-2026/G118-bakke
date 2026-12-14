@@ -1,7 +1,7 @@
 ---
 stepsCompleted: [1, 2, 3, 4]
 status: final
-updated: '2026-12-13'
+updated: '2026-12-14'
 courseCorrections:
   - '2026-12-13: Epic 7 (diaper logging) moved from Tier 2 into this release at the author''s request; built on branch feature/bleier'
 inputDocuments:
@@ -1237,7 +1237,7 @@ So that logging a diaper takes under 10 seconds with one hand.
 **Given** `/bleier/ny`
 **When** it opens
 **Then** the back header is "Nytt bleieskift" with the date and time, "Tid" is pre-filled with now, the "Type" chips are "Våt / Skitten / Begge" (required, none selected), and when Skitten or Begge is selected the optional "Farge" and "Konsistens" chips appear; "Kommentar" is an optional text field (at most 500 characters)
-**And** `?dato=YYYY-MM-DD` (validated with `isIsoDate`, not after today) resolves the time on that date and shows that date in the subline
+**And** `?dato=YYYY-MM-DD` (validated with `isIsoDate`) counts only when it is before today: the subline shows that date, "Tid" starts empty and is required (a pre-filled current clock on a past day would be a guess), and the typed time is saved on that date; today, a future date or an invalid value is ignored and gives the normal form, as on `/mat/ny` (reconciled with the build 2026-12-14, Epic 7 retro action 5)
 
 **Given** a filled form
 **When** I tap "Lagre bleieskift" (check)
