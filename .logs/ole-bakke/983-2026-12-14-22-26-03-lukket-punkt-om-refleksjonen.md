@@ -29,6 +29,7 @@ Ole oppdaterte `refleksjon/refleksjonsrapport.md` selv og ba om commit og push t
 
 ### Resultat
 - Rapporten er committet (`1510623`) og pushet til GitHub sammen med denne loggen. Teksten er Oles egen, og Claude har ikke endret fila.
+- Kl. 23:20 ba Ole om at formateringen i rapporten ble rettet, fordi slutten ble vist som en overskrift på GitHub. Rettingen er committet (`d39e05f`) og pushet. Overskriftene og etikettene i malen er kontrollert mot versjonen før endringen.
 - Innholdet i rapporten er ikke omtalt her, etter Oles ønske om at arbeid med rapportens innhold ikke logges.
 
 ### Åpne punkter
