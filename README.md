@@ -22,9 +22,66 @@ Barneloggen kjører på Railway: **<https://frontend-production-b16ff4c0.up.rail
 
 Trykk **«Prøv demo»** for å se appen med demodata, uten konto. Der bruker «Skriv en setning» den ekte modellen (`mistralai/mistral-small-2603` via OpenRouter); lokalt brukes Mock Mode. Demokontoen deles av alle som trykker «Prøv demo», og den lages på nytt ved hver deploy. Du kan også opprette en egen konto med «Opprett konto». Bruk aldri ekte data om et barn i demoen.
 
+## For sensor: programvare og API-er
+
+**Kort sagt:** For å kjøre appen trenger du bare Git og Docker. Du trenger ingen API-nøkkel, ingen konto og ingen `.env`. Du trenger heller ikke installere Python, Node.js eller PostgreSQL, for de kjører inne i containerne. Uten nøkkel lager backend KI-utkastene selv (Mock Mode).
+
+### Programvare
+
+| Programvare | Trengs til | Merknad |
+| --- | --- | --- |
+| Git | Hente koden | Du kan også laste ned koden som ZIP fra GitHub («Code» → «Download ZIP»). |
+| Docker med Compose v2 | Bygge og kjøre de tre tjenestene | Docker Desktop på Windows og macOS, eller Docker Engine med Compose-tillegget på Linux. Kommandoen er `docker compose`, med mellomrom. Docker Desktop må være startet før du kjører den. Testet med Docker Compose v5.5.1. |
+| En nettleser | Bruke appen | Appen er laget for mobil, men virker også på PC. Der er kolonnen inntil 640 px bred. |
+| Nettilgang under bygget | Laste ned images og pakker | Bygget henter `postgres:18`, `python:3.14-slim`, `node:26-alpine` og `ghcr.io/astral-sh/uv:0.13`, og pakkene fra npm og PyPI. I Mock Mode kaller appen selv ingen tjenester utenfor maskinen. |
+| Ledig port 3000 | Frontend | Er porten opptatt, velg en annen med `FRONTEND_PORT` (se neste seksjon). |
+
+Inne i containerne kjører PostgreSQL 18, Python 3.14 med FastAPI og Node.js 26 med Next.js 16. Versjonene av pakkene er låst i `backend/uv.lock` og `frontend/package-lock.json`.
+
+Bare for å kjøre testene eller utvikle videre trenger du også [uv](https://docs.astral.sh/uv/) (Python 3.14), Node.js 26 med npm og Playwright med Chromium. Se [Utvikling](#utvikling).
+
+### Eksterne API-er
+
+| API | Trengs for sensor? | Brukes til |
+| --- | --- | --- |
+| [OpenRouter](https://openrouter.ai) | Nei | Ekte KI-utkast av måltider, med modellen `mistralai/mistral-small-2603`. Uten nøkkel brukes Mock Mode, som lager utkastene i backend uten nettverk. |
+
+Appen bruker ingen andre eksterne API-er. Skrifttypen (Lexend) følger med i bygget, og appen har ingen analyse eller sporing. Det eneste unntaket er API-dokumentasjonen på `/api/docs`, som henter filene sine fra et CDN (se under).
+
+Den ekte modellen er enklest å prøve i [appen på nett](#for-sensor-appen-på-nett), der nøkkelen allerede er satt. Lokalt trenger du en egen OpenRouter-konto med kreditt:
+
+1. Lag en API-nøkkel under «Keys» på <https://openrouter.ai>.
+2. Lag fila `.env` i rotmappen med linjen `OPENROUTER_API_KEY=<nøkkelen>`. Fila er i `.gitignore`.
+3. Kjør `docker compose up --build`. <http://localhost:3000/api/health> skal da vise `"ai_mode":"openrouter"`.
+
+Forespørslene trekkes fra kreditten på OpenRouter-kontoen. Ta nøkkelen ut av `.env` igjen før du kjører Playwright-testene, for de krever Mock Mode. Se [KI-utkast: Mock Mode og OpenRouter](#ki-utkast-mock-mode-og-openrouter) for hvordan nøkkelen og svarene håndteres.
+
+### Appens eget API
+
+Backend er et REST-API laget med FastAPI. Det nås gjennom frontend under `/api`, både lokalt og på nett:
+
+- <http://localhost:3000/api/docs>: interaktiv dokumentasjon (Swagger UI), der hvert endepunkt kan prøves. Nettleseren henter Swagger UI fra `cdn.jsdelivr.net`, så denne siden trenger nett.
+- <http://localhost:3000/api/openapi.json>: OpenAPI-skjemaet.
+- På nett: <https://frontend-production-b16ff4c0.up.railway.app/api/docs>.
+
+Innloggingen er en sesjonskapsel (HttpOnly). Logg derfor inn i appen først, for eksempel med «Prøv demo», og åpne `/api/docs` i den samme nettleseren. Da sender «Try it out» kapselen med. `GET /api/children` gir id-en til barnet, som de andre endepunktene trenger.
+
+| Område | Endepunkter |
+| --- | --- |
+| Helse | `GET /api/health`, som også viser KI-modus og modell |
+| Innlogging | `POST /api/auth/login`, `/api/auth/register`, `/api/auth/demo` og `/api/auth/logout`, og `GET /api/auth/me` |
+| Barn | `GET` og `POST /api/children`, `GET` og `PATCH /api/children/{child_id}` |
+| KI-utkast | `POST …/ai/meal-draft`, som lager et utkast og ikke lagrer noe |
+| Søvn | `POST …/sleeps`, `PATCH` og `DELETE …/sleeps/{id}` |
+| Måltider | `POST …/meals`, `DELETE …/meals/{id}`, og `GET …/foods` (matkatalogen) |
+| Bleier | `POST …/diapers` og `DELETE …/diapers/{id}` |
+| Oversikt | `GET …/overview` (dagen og de siste sju dagene) |
+
+`…` står for `/api/children/{child_id}`.
+
 ## For sensor: fra klone til KI-utkast
 
-Du trenger bare Docker (Docker Desktop eller Docker Engine med Compose). Ingen `.env`, nøkler eller kontoer.
+Du trenger bare Git og Docker (se [Programvare og API-er](#for-sensor-programvare-og-api-er)). Ingen `.env`, nøkler eller kontoer.
 
 ```sh
 git clone https://github.com/IBE160-2026/G118-bakke.git
