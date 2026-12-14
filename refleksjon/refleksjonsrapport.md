@@ -217,7 +217,7 @@ Jeg ba Claude om å handle framfor å spørre. Det ga fart, men også beslutning
 
 ### 6.2 Standarder og beste praksis
 - Følger KI alltid beste praksis og industristandarder?
-  - Stort sett, men ikke alltid. Claude la selv inn krav til universell utforming, hashing av passord og tester på flere nivåer. Samtidig gjorde den feil som en erfaren utvikler ville unngått.
+  - Stort sett, spvidt jeg har forutsetning for å mene noe. Claude la selv inn krav til universell utforming, hashing av passord og tester på flere nivåer. Samtidig gjorde den feil som en erfaren utvikler ville unngått.
 - Eksempler på hvor KI foreslo utdaterte eller dårlige løsninger
   - Serveren lyttet først bare på IPv6, noe som måtte rettes før utrullingen.
   - Grensen for antall registreringer per IP-adresse kunne omgås på Railway.
@@ -271,7 +271,7 @@ Neste gang vil jeg starte tidligere, spørre mer og godkjenne mindre på autopil
 
 ---
 
-## 8. Vedlegg (valgfritt)
+<## 8. Vedlegg (valgfritt)>
 
 - Skjermbilder av applikasjonen
   - Ni skjermbilder fra appen på Railway ligger i mappen `skjermbilder/`: [logg inn](skjermbilder/01-logg-inn.png), [oversikt](skjermbilder/02-oversikt.png), [siste 7 dager](skjermbilder/02b-oversikt-uke.png), [søvn](skjermbilder/03-sovn.png), [mat](skjermbilder/04-mat.png), [bleie](skjermbilder/05-bleie.png), [dagsvisning](skjermbilder/06-dagsvisning.png), [setning](skjermbilder/07-setning.png) og [KI-utkast](skjermbilder/08-ki-utkast.png).
@@ -285,6 +285,12 @@ Neste gang vil jeg starte tidligere, spørre mer og godkjenne mindre på autopil
   - `.docs/implementation-artifacts/`: en spesifikasjon per story og de to retrospektivene.
   - `.logs/ole-bakke/`: sesjonsloggene.
 
+
+## 9. API
+
+**Full funksjonalitet**
+For full funksjonalitet kreves API nøkkel mot Openrouter, som beskrevet i README. 
+Uten dette, vil appen kjøre i Mock Mode, uten KI-funksjonalitet.
 ---
 
 **Ordantall:** Ca. 4 900 ord
