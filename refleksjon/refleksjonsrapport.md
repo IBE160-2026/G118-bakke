@@ -297,5 +297,3 @@ Uten dette, vil appen kjøre i Mock Mode, uten KI-funksjonalitet.
 ---
 
 **Ordantall:** Ca. 4 900 ord
-
-**Forventet lengde:** 3000-5000 ord (avhengig av gruppestørrelse og prosjektets kompleksitet)
