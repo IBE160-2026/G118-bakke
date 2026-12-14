@@ -27,7 +27,7 @@ Ole ville at sensor skal få dokumentert hvilke API-er og hvilken programvare so
   - `POST /api/auth/demo` fulgt av `GET /api/children` med kapselen gir Emma med id i produksjon.
   - `.env` står i `.gitignore`.
 - Ingen endringer i `frontend/src`, så Playwright trengtes ikke.
-- `README.md` er ikke committet. Den venter på Oles ja til commit og push.
+- Committet som `a6ec2cb` og pushet til `main` etter Oles ja.
 
 ### Åpne punkter
 Ingen.
