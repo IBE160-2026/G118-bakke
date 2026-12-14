@@ -145,24 +145,29 @@ export async function checkScreen(page: Page, screen: string, { formBlock = true
 
 /**
  * The Oversikt board's own layout (deferred real-browser checks of Stories 5.1 and 5.2): the
- * day band spans the whole column, the week legend stays on one line, and the week rows span
- * the column less the 16 px gutters.
+ * day band spans the whole column, the week legend stays on one line with at least 8 px to spare
+ * (a few px of font metrics must not wrap it), and the week rows span the column less the 16 px
+ * gutters.
  */
 export async function checkBoard(page: Page, screen: string): Promise<void> {
   const board = await page.evaluate(() => {
     const width = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().width ?? null;
     const legend = document.querySelector('[data-slot="week-legend"]');
     const items = legend ? [...legend.children].map((li) => li.getBoundingClientRect().top) : [];
+    const last = legend?.lastElementChild?.getBoundingClientRect().right ?? null;
+    const legendEnd = legend ? legend.getBoundingClientRect().right - parseFloat(getComputedStyle(legend).paddingRight) : null;
     return {
       column: width('[data-slot="column"]'),
       band: width('[data-slot="day-band"]'),
       legendLines: new Set(items.map((top) => Math.round(top))).size,
+      legendSpare: last === null || legendEnd === null ? null : legendEnd - last,
       rows: [...document.querySelectorAll('[data-slot="week-row"]')].map((el) => el.getBoundingClientRect().width),
     };
   });
   const at = `${screen} at ${page.viewportSize()?.width} px`;
   expect(board.band, `${at}: the day band spans the column`).toBeCloseTo(board.column!, 0);
   expect(board.legendLines, `${at}: the week legend on one line`).toBe(1);
+  expect(board.legendSpare, `${at}: the week legend has room to spare`).toBeGreaterThanOrEqual(8);
   expect(board.rows.length, `${at}: six week rows`).toBe(6);
   for (const row of board.rows) expect(row, `${at}: a week row spans the column less its gutters`).toBeCloseTo(board.column! - 32, 0);
 }

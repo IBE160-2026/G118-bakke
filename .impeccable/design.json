@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T12:00:00Z",
+  "generatedAt": "2026-12-14T10:39:42Z",
   "title": "Design System: Barneloggen",
   "extensions": {
     "colorMeta": {
@@ -303,6 +303,36 @@
           "#f9caa3",
           "#ffe7ca"
         ]
+      },
+      "diaper-fill": {
+        "role": "secondary",
+        "displayName": "Lemon Bleie (fill)",
+        "canonical": "oklch(95.9% 0.109 103)",
+        "tonalRamp": [
+          "#0e0b00",
+          "#2a2600",
+          "#4a4302",
+          "#6c6306",
+          "#8f852d",
+          "#b0a860",
+          "#d1cc98",
+          "#f2f0d6"
+        ]
+      },
+      "diaper-ink": {
+        "role": "secondary",
+        "displayName": "Lemon Bleie (ink)",
+        "canonical": "oklch(40.7% 0.083 90)",
+        "tonalRamp": [
+          "#0f0b01",
+          "#2f2402",
+          "#51400a",
+          "#735f23",
+          "#958046",
+          "#b6a471",
+          "#d6c8a3",
+          "#f5eedc"
+        ]
       }
     },
     "typographyMeta": {
@@ -361,6 +391,10 @@
       {
         "name": "design",
         "value": "390px"
+      },
+      {
+        "name": "legend",
+        "value": "400px"
       }
     ]
   },
@@ -409,9 +443,9 @@
       "name": "Day Tile",
       "kind": "custom",
       "refersTo": "tile-breast",
-      "description": "The magnet: one logged event in its role colour; the live sleep adds a dashed edge.",
-      "html": "<div class=\"ds-tiles\"><div class=\"ds-tile ds-tile-breast\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6e1d3b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c3 4 6 7.3 6 11a6 6 0 0 1-12 0c0-3.7 3-7 6-11z\"/></svg><b>11:30</b><span>Amming</span><small>12 min</small></div><div class=\"ds-tile ds-tile-sleep is-live\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f2a6b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg><b>13:05</b><span>Søvn</span><small>pågår</small></div></div>",
-      "css": ".ds-tiles{display:flex;gap:10px;padding:16px;background:#fff} .ds-tile{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;width:94px;height:104px;box-sizing:border-box;padding:12px 14px;border-radius:16px;display:flex;flex-direction:column} .ds-tile b{margin-top:auto;font-size:16px;font-weight:700} .ds-tile span{font-size:12px;font-weight:500} .ds-tile small{font-size:11px} .ds-tile-breast{background:#ffd6e1;color:#6e1d3b} .ds-tile-sleep{background:#cfd8ff;color:#1f2a6b} .ds-tile.is-live{border:2px dashed #1f2a6b}"
+      "description": "The magnet: one logged event in its role colour; the live sleep adds a dashed edge. Five roles, Bleie included.",
+      "html": "<div class=\"ds-tiles\"><div class=\"ds-tile ds-tile-breast\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6e1d3b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c3 4 6 7.3 6 11a6 6 0 0 1-12 0c0-3.7 3-7 6-11z\"/></svg><b>11:30</b><span>Amming</span><small>12 min</small></div><div class=\"ds-tile ds-tile-sleep is-live\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f2a6b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg><b>13:05</b><span>Søvn</span><small>pågår</small></div><div class=\"ds-tile ds-tile-diaper\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5b4700\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h16a1 1 0 0 1 1 1v4c-2.6 0-4.3 1.7-4.8 4.2-.6 3.2-2.3 5.3-4.2 5.3s-3.6-2.1-4.2-5.3C7.3 11.7 5.6 10 3 10V6a1 1 0 0 1 1-1z M7 5v4.5 M17 5v4.5\"/></svg><b>14:10</b><span>Bleie</span><small>Våt</small></div></div>",
+      "css": ".ds-tiles{display:flex;gap:10px;padding:16px;background:#fff} .ds-tile{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;width:94px;height:104px;box-sizing:border-box;padding:12px 14px;border-radius:16px;display:flex;flex-direction:column} .ds-tile b{margin-top:auto;font-size:16px;font-weight:700} .ds-tile span{font-size:12px;font-weight:500} .ds-tile small{font-size:11px} .ds-tile-breast{background:#ffd6e1;color:#6e1d3b} .ds-tile-sleep{background:#cfd8ff;color:#1f2a6b} .ds-tile-diaper{background:#fff59d;color:#5b4700} .ds-tile.is-live{border:2px dashed #1f2a6b}"
     },
     {
       "name": "Add Tile",
@@ -425,16 +459,16 @@
       "name": "Week Row",
       "kind": "card",
       "refersTo": "week-row",
-      "description": "One day on the 06→06 clock axis in two lanes: meal marks above, sleep bands on a quiet track below.",
-      "html": "<div class=\"ds-week\"><div class=\"ds-week-head\"><b>Fre 11.</b><span>13 t 50 søvn · 7 mål</span></div><div class=\"ds-lanes\"><div class=\"ds-meals\"><i class=\"ds-m ds-m-bottle\" style=\"left:2%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:9%\"></i><i class=\"ds-m ds-m-breast\" style=\"left:22%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:27%\"></i><i class=\"ds-m ds-m-bottle\" style=\"left:40%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:49%\"></i><i class=\"ds-m ds-m-breast\" style=\"left:54%\"></i></div><div class=\"ds-track\"><i class=\"ds-band\" style=\"left:13%;width:7%\"></i><i class=\"ds-band\" style=\"left:29%;width:8%\"></i><i class=\"ds-band\" style=\"left:54%;width:46%\"></i></div></div></div>",
-      "css": ".ds-week{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;width:340px;height:56px;box-sizing:border-box;padding:6px 14px 0;background:#fff;border-radius:16px;color:#221d3a} .ds-week-head{display:flex;justify-content:space-between;height:20px;align-items:center} .ds-week-head b{font-size:13px;font-weight:600} .ds-week-head span{font-size:12px;color:#5d5778} .ds-lanes{position:relative} .ds-meals{position:relative;height:14px;margin-top:0} .ds-track{position:relative;height:8px;margin-top:2px;background:#ebe6f7;border-radius:3px} .ds-band{position:absolute;top:-1px;height:10px;min-width:20px;box-sizing:border-box;background:#cfd8ff;border:1.2px solid #1f2a6b;border-radius:3px} .ds-m{position:absolute;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;border-width:1.5px;border-style:solid} .ds-m-breast{width:10px;height:10px;border-radius:50%;background:#ffd6e1;border-color:#6e1d3b} .ds-m-bottle{width:7px;height:14px;border-radius:3px;background:#cdeedc;border-color:#14532d} .ds-m-solids{width:10px;height:10px;border-radius:1.5px;background:#ffe1b6;border-color:#6b3c08}"
+      "description": "One day on the 06→06 clock axis in two lanes: meal marks and diaper droplets above, sleep bands on a quiet track below.",
+      "html": "<div class=\"ds-week\"><div class=\"ds-week-head\"><b>Fre 11.</b><span>13 t 50 søvn · 7 mål · 3 bleier</span></div><div class=\"ds-lanes\"><div class=\"ds-meals\"><i class=\"ds-m ds-m-bottle\" style=\"left:2%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:9%\"></i><i class=\"ds-m ds-m-diaper\" style=\"left:15%\"></i><i class=\"ds-m ds-m-breast\" style=\"left:22%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:27%\"></i><i class=\"ds-m ds-m-diaper\" style=\"left:34%\"></i><i class=\"ds-m ds-m-bottle\" style=\"left:40%\"></i><i class=\"ds-m ds-m-solids\" style=\"left:49%\"></i><i class=\"ds-m ds-m-breast\" style=\"left:54%\"></i><i class=\"ds-m ds-m-diaper\" style=\"left:61%\"></i></div><div class=\"ds-track\"><i class=\"ds-band\" style=\"left:13%;width:7%\"></i><i class=\"ds-band\" style=\"left:29%;width:8%\"></i><i class=\"ds-band\" style=\"left:54%;width:46%\"></i></div></div></div>",
+      "css": ".ds-week{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;width:340px;height:56px;box-sizing:border-box;padding:6px 14px 0;background:#fff;border-radius:16px;color:#221d3a} .ds-week-head{display:flex;justify-content:space-between;height:20px;align-items:center} .ds-week-head b{font-size:13px;font-weight:600} .ds-week-head span{font-size:12px;color:#5d5778} .ds-lanes{position:relative} .ds-meals{position:relative;height:14px;margin-top:0} .ds-track{position:relative;height:8px;margin-top:2px;background:#ebe6f7;border-radius:3px} .ds-band{position:absolute;top:-1px;height:10px;min-width:20px;box-sizing:border-box;background:#cfd8ff;border:1.2px solid #1f2a6b;border-radius:3px} .ds-m{position:absolute;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;border-width:1.5px;border-style:solid} .ds-m-breast{width:10px;height:10px;border-radius:50%;background:#ffd6e1;border-color:#6e1d3b} .ds-m-bottle{width:7px;height:14px;border-radius:3px;background:#cdeedc;border-color:#14532d} .ds-m-solids{width:10px;height:10px;border-radius:1.5px;background:#ffe1b6;border-color:#6b3c08} .ds-m-diaper{width:10px;height:10px;border-radius:50% 0 50% 50%;background:#fff59d;border-color:#5b4700;transform:translate(-50%,-50%) rotate(-45deg)}"
     },
     {
       "name": "Tab Bar",
       "kind": "nav",
       "refersTo": "tab-bar",
-      "description": "Four tabs; active item navy on a Quiet Lilac pill.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"is-on\" aria-current=\"page\"><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16 M4 12h16 M4 18h10\"/></svg></i>Oversikt</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg></i>Søvn</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 13.5v8 M12 13.5c-2.6 0-4.2-2.3-4.2-5.2S9.4 3 12 3s4.2 2.4 4.2 5.3-1.6 5.2-4.2 5.2z\"/></svg></i>Mat</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5\"/></svg></i>Profil</a></nav>",
+      "description": "Five tabs (Oversikt, Søvn, Mat, Bleie, Profil); active item navy on a Quiet Lilac pill. 72px each at 360px.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"is-on\" aria-current=\"page\"><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16 M4 12h16 M4 18h10\"/></svg></i>Oversikt</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/></svg></i>Søvn</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 13.5v8 M12 13.5c-2.6 0-4.2-2.3-4.2-5.2S9.4 3 12 3s4.2 2.4 4.2 5.3-1.6 5.2-4.2 5.2z\"/></svg></i>Mat</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5h16a1 1 0 0 1 1 1v4c-2.6 0-4.3 1.7-4.8 4.2-.6 3.2-2.3 5.3-4.2 5.3s-3.6-2.1-4.2-5.3C7.3 11.7 5.6 10 3 10V6a1 1 0 0 1 1-1z M7 5v4.5 M17 5v4.5\"/></svg></i>Bleie</a><a><i><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5\"/></svg></i>Profil</a></nav>",
       "css": ".ds-tabs{font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums;display:flex;height:70px;background:#fff;border-top:1px solid #e6e1f3} .ds-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;color:#5d5778;font-size:12px;text-decoration:none;cursor:pointer} .ds-tabs i{display:flex;justify-content:center;width:60px;height:32px;align-items:center;border-radius:9999px} .ds-tabs a:hover{color:#221d3a} .ds-tabs a:focus-visible{outline:3px solid #1f2a6b;outline-offset:-3px} .ds-tabs a.is-on{color:#1f2a6b;font-weight:600} .ds-tabs a.is-on i{background:#ebe6f7}"
     },
     {
@@ -448,10 +482,10 @@
   ],
   "narrative": {
     "northStar": "The Dagsrytme Board",
-    "overview": "Barneloggen shows a baby's day the way a Norwegian barnehage shows it on a rhythm board on the wall: as a row of coloured magnets in time order. Each logged event is a magnet tile with a pictogram, its time and one detail. The parent reads the day as a sequence. It is never laid out as a table, a stats hero or a dashboard. The week uses the same language at a smaller size: each day is a white row on a 06→06 clock axis, with sleep drawn as bands of real length and meals as small shaped magnets.\n\nThe ground is a pale lilac with white work surfaces and deep navy-violet ink. Colour belongs to four entry roles (Søvn, Amming, Flaske, Fast føde). Each role has a soft fill and a dark ink of the same hue, and everything else stays neutral. The density suits one thumb: 44 px is the smallest target, the primary action is a full-width 56 px pill, and each screen has a single clear next step. The type is Lexend throughout, with tabular numerals, because the content is mostly times and durations.\n\nThe surfaces are flat. Depth comes from tone (lilac ground, then white surface, then role fill) and never from shadow. A dashed border has one meaning: provisional. It marks the live sleep, an unsaved AI draft, a missing value or an empty slot.",
+    "overview": "Barneloggen shows a baby's day the way a Norwegian barnehage shows it on a rhythm board on the wall: as a row of coloured magnets in time order. Each logged event is a magnet tile with a pictogram, its time and one detail. The parent reads the day as a sequence. It is never laid out as a table, a stats hero or a dashboard. The week uses the same language at a smaller size: each day is a white row on a 06→06 clock axis, with sleep drawn as bands of real length and meals and diapers as small shaped magnets.\n\nThe ground is a pale lilac with white work surfaces and deep navy-violet ink. Colour belongs to five entry roles (Søvn, Amming, Flaske, Fast føde, Bleie). Each role has a soft fill and a dark ink of the same hue, and everything else stays neutral. The density suits one thumb: 44 px is the smallest target, the primary action is a full-width 56 px pill, and each screen has a single clear next step. The type is Lexend throughout, with tabular numerals, because the content is mostly times and durations.\n\nThe surfaces are flat. Depth comes from tone (lilac ground, then white surface, then role fill) and never from shadow. A dashed border has one meaning: provisional. It marks the live sleep, an unsaved AI draft, a missing value or an empty slot.",
     "keyCharacteristics": [
       "The role tile is the unit everywhere: the day band, add actions, the meal-type picker, day entry rows and the week marks.",
-      "Four role colour pairs (fill and ink). Everything that is not a role is lilac, white or navy.",
+      "Five role colour pairs (fill and ink). Everything that is not a role is lilac, white or navy.",
       "There is exactly one navy primary action per screen, as a full-width pill.",
       "Dashed means provisional. Solid means committed or actionable.",
       "Flat tonal layering with no shadows.",
@@ -505,7 +539,7 @@
       "**Do** keep one full-width navy pill (56px) as the single primary action on a screen.",
       "**Do** draw control boundaries in Control Edge and keep Hairline Lilac for decoration.",
       "**Do** use a dashed edge for provisional states only: the live sleep, an unsaved draft, a missing draft value, an empty slot.",
-      "**Do** mark week meals by shape as well as colour: circle, tall pill, square, each with a role-ink edge.",
+      "**Do** mark week meals and diapers by shape as well as colour: circle, tall pill, square, droplet, each with a role-ink edge.",
       "**Do** set every number in tabular Lexend and keep all copy in sentence-case bokmål.",
       "**Do** keep every tap target at 44×44 px or larger, and draw it: a delete control is a visible 44px circle, never a bare icon."
     ],

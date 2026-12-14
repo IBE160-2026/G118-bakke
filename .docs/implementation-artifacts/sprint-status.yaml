@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-13-2026 09:39
-last_updated: 12-13-2026 23:15
+last_updated: 12-14-2026 11:45
 project: G118-bakke
 project_key: NOKEY
 tracking_system: file-system
@@ -88,7 +88,7 @@ development_status:
   7-4-log-a-diaper-change-on-the-bleie-tab: done
   7-5-diapers-on-the-board-the-week-and-the-day-view: done
   7-6-journeys-readme-and-demo-script-with-diapers: done
-  epic-7-retrospective: optional
+  epic-7-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-bestem-om-demokontoen-skal-være-skrivbar"
     epic: 1
@@ -145,3 +145,38 @@ action_items:
     owner: "ole"
     status: done
     ref: ".docs/implementation-artifacts/epic-1-6-retro-2026-12-13.md"
+  - id: "epic-7-retro-item-9-legg-til-en-round-trip-test-for-migrerin"
+    epic: 7
+    action: "Legg til en round-trip-test for migreringene (ned til forrige revisjon
+      og opp til head, isolert database) som dekker 0001-0005"
+    owner: "utviklingssløyfen"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-10-trekk-ut-en-felles-lagre-hook-for-skjema"
+    epic: 7
+    action: "Trekk ut en felles lagre-hook for skjemaene (useMealSave og useDiaperSave)
+      og flytt isRetryable til lib/errors"
+    owner: "utviklingssløyfen"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-11-flytt-tekstrensingen-children-clean_text"
+    epic: 7
+    action: "Flytt tekstrensingen (children.clean_text og diapers.clean_comment) til
+      app/core"
+    owner: "utviklingssløyfen"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-12-når-en-plan-kjøres-uten-spørsmål-skal-re"
+    epic: 7
+    action: "Når en plan kjøres uten spørsmål, skal reviewen likevel være uavhengig:
+      egne reviewer-agenter eller en review av orkestratoren før merge"
+    owner: "ole"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"
+  - id: "epic-7-retro-item-13-avstem-akseptansekriteriet-for-story-7-4"
+    epic: 7
+    action: "Avstem akseptansekriteriet for Story 7.4 i epics.md med det som er bygget
+      (?dato= lik i dag gir vanlig skjema, tidligere dag gir tomt påkrevd Tid)"
+    owner: "ole"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-7-retro-2026-12-14.md"

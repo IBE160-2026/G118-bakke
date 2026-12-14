@@ -123,7 +123,13 @@
 - source_spec: `.docs/implementation-artifacts/spec-7-3-the-bleie-role-in-dagsrytme.md`
   summary: Bring `.impeccable/design.json` in line with root `DESIGN.md` (the Lemon Bleie pair, the droplet mark, the five-tab bar and the 2×2 add row), e.g. with `/impeccable document`.
   evidence: Story 7.3 and 7.4/7.5 build reports; DESIGN.md was updated by hand, the Impeccable sidecar was not.
+  resolved: Epic 7 retro (2026-12-14, `epic-7-retro-2026-12-14.md`) -- `.impeccable/design.json` regenerated: Lemon Bleie in `colorMeta`, five tabs, droplet marks and "· n bleier" in Week Row, a diaper Day Tile, the 400 px breakpoint, and the narrative taken verbatim from DESIGN.md.
 
 - source_spec: `.docs/implementation-artifacts/spec-7-4-7-5-diapers-frontend.md`
   summary: The week legend with five roles fits on one line at 360 px with about 4 px to spare; below 360 px whole items wrap to a second line.
   evidence: Story 7.5 build report and screenshot `b-360-oversikt.png`; 360 px is the smallest width NFR2 requires.
+  resolved: Epic 7 retro (2026-12-14, finding C2) -- 8 px between legend items below a 400 px viewport (10 px from it), about 12 px to spare at 360 px; `checkBoard` now requires at least 8 px to spare on every Playwright width. Below 360 px whole items still wrap (outside NFR2).
+
+- source_spec: `.docs/implementation-artifacts/epic-7-retro-2026-12-14.md`
+  summary: Extend the migration round-trip test above to 0004 and 0005 (`0005_diapers` downgrade drops `diaper_entries`); epic 7 retro action 1.
+  evidence: Epic 7 retro finding C3; `0005_diapers` was taken down and up by hand only (spec-7-1-7-2, Implementation Notes), and no test calls `alembic downgrade`.

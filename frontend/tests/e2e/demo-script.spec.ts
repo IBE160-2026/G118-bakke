@@ -133,6 +133,9 @@ test("demo script: login, sleep, meal by sentence, catalog, overview, diaper, de
   await openTab(page, "Oversikt");
 
   // 7. "I dag" opens today's day view; delete the demo meal there with the inline confirmation.
+  // count() does not wait: first wait for the band to show the demo meal (always today's), or a
+  // band still loading after the tab switch counts 0.
+  await expect(solidsTiles.filter({ hasText: /banan/i }).filter({ hasText: "+1" }).last()).toBeVisible();
   const tilesBefore = await solidsTiles.count();
   await band.getByRole("link", { name: "I dag" }).click();
   await expect(page).toHaveURL(new RegExp(`/oversikt/${today}$`));
